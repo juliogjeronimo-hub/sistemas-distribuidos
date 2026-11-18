@@ -15,7 +15,7 @@
 5. **Interrupção:** ao retomar, comece pela *Checagem* da primeira pendente. Não refaça `[x]`.
 6. **Resposta final:** no máximo 6 linhas.
 
-**Bloqueio de decisão:** antes da Tarefa 1, confirmar com o usuário "YOLO em C# (ONNX Runtime)" — opção padrão desta spec. Se a decisão for Python, parar e reescrever o design.
+**Decisão D1 (roadmap):** processamento em C# com ONNX Runtime. Se o modelo não rodar no ambiente (CPU, memória, bibliotecas nativas), marcar a tarefa como `[!]`, registrar o impedimento e parar; não trocar de linguagem sem aprovação.
 
 Legenda: `[ ]` pendente · `[x]` concluída · `[!]` bloqueada
 

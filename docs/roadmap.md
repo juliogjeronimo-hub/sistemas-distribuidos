@@ -1,6 +1,7 @@
 # Roadmap: AgroLens (antigo OrderHub)
 
-> **Status:** v2 (pivô de domínio). Substitui o roadmap de e-commerce do OrderHub.
+> **Status:** v2.1 (pivô de domínio + decisões D1 e D2). Substitui o roadmap de e-commerce do OrderHub.
+> **Perguntas em aberto:** `docs/perguntas-professor.md`.
 > **Fonte dos requisitos:** `docs/especificacao-monitoramento-agricola.md` (consolidação do briefing e das aulas).
 > **Nome proposto:** **AgroLens** (ver `.kiro/specs/03-rename-agrolens/`). Até a spec 03 ser executada, o código continua com o prefixo `OrderHub`.
 
@@ -38,16 +39,32 @@ O sistema deixa de ser um e-commerce (catálogo, estoque, pedido, pagamento) e p
 
 ## 3. Stack: o que entra e o que fica
 
-A stack de `tech.md` é mantida. Nenhuma ferramenta já integrada precisa ser trocada para atender à especificação. Entram componentes **novos** (não são migrações):
+A stack de `tech.md` é mantida, **inclusive C# no processamento de imagens**. Regra do grupo: a stack só muda se ela impedir um requisito. Nenhuma ferramenta já integrada precisa ser trocada. Entram componentes **novos** (não são migrações):
 
 | Necessidade da especificação | Escolha proposta | Observação |
 |---|---|---|
 | Ler temperaturas do InfluxDB | `HttpClient` tipado chamando a API HTTP do InfluxDB, com `Microsoft.Extensions.Http.Resilience` | Evita depender do SDK oficial e reaproveita o Polly da stack. Versão do InfluxDB ainda desconhecida: adapter por versão atrás de `ITemperatureReader` |
 | InfluxDB para desenvolvimento | Container `influxdb:2.7` só no profile `dev`, carregado com a amostra | Nunca escrever no InfluxDB do professor |
-| YOLO pré-treinado | `Microsoft.ML.OnnxRuntime` + modelo YOLO COCO (80 classes) exportado para ONNX, em C# | Mantém .NET. Alternativa em Python: **pendente de confirmação** (seção 8) |
+| YOLO pré-treinado | `Microsoft.ML.OnnxRuntime` + modelo YOLO COCO (80 classes) exportado para ONNX, em C# | **Decidido:** C#. Python descartado enquanto o C# não for impedimento |
 | OCR | Binário `tesseract-ocr` (pacotes `por` e `eng`) instalado na imagem do worker, chamado por processo com timeout | Sem wrapper nativo; o binário é a interface |
 | Decodificar imagem e EXIF | `SixLabors.ImageSharp` e `MetadataExtractor` | |
-| Arquivos de imagem na VPS | Volume nomeado (`images-data`) montado no Images (leitura e escrita) e no Vision (somente leitura), atrás da porta `IImageStorage` | MinIO, que já estava no roadmap antigo e ainda não foi integrado, fica para a fase 13 |
+| Arquivos de imagem na VPS | Porta `IImageStorage` com adapter de sistema de arquivos. Caminho raiz configurável (`Images__StoragePath`): em dev, volume nomeado `images-data`; na VPS, *bind mount* para um diretório do servidor. Images grava, Vision lê (somente leitura) | **Decidido:** compatível com a VPS do professor desde o início (seção 8). MinIO é contingência, não plano |
+
+### Compatibilidade com a VPS do professor
+
+Tudo o que depende do ambiente do professor fica em configuração, nunca em código ou em compose fixo:
+
+| Ponto de contato | Configuração | Dev (local) | VPS (fase 09) |
+|---|---|---|---|
+| Arquivos de imagem | `Images__StoragePath` | volume `images-data` | diretório da VPS (ex.: `/srv/agrolens/images`) via *bind mount* |
+| InfluxDB | `Influx__Url`, `Influx__ApiVersion`, `Influx__Org`, `Influx__Bucket`, `Influx__Measurement`, `Influx__Field`, `Influx__Token` | container `influxdb` (profile `dev`) | endereço e token somente leitura do professor |
+| Emissor dos tokens | `Auth__ValidIssuer`, `KC_HOSTNAME` | `http://localhost:8180` | domínio/IP público da VPS com HTTPS |
+| Portas expostas | `docker-compose.override.yml` (dev) × `docker-compose.vps.yml` (produção) | todas as de dev | só a borda (Gateway e Keycloak, atrás de proxy TLS) |
+| Recursos | `cpus`/`mem_limit` por serviço | valores atuais | ajustados à capacidade da VPS (pergunta ao professor) |
+
+O mesmo `docker-compose.yml` + `docker-compose.services.yml` sobe nos dois ambientes; muda só o arquivo de *override* e o `.env` (não versionado). As specs 05, 06 e 09 seguem esta tabela.
+
+Se o professor não permitir rodar os serviços na VPS e só liberar o armazenamento dela, o adapter local deixa de servir. Nesse caso entra um segundo adapter de `IImageStorage` (MinIO na VPS, já previsto na stack, ou SFTP) sem mudar a Application. A pergunta está em `docs/perguntas-professor.md`.
 
 ## 4. Arquitetura alvo do MVP
 
@@ -92,7 +109,7 @@ flowchart LR
 | 06 | `06-climate-influxdb` | Serviço Climate, `GET /v1/temperatures`, InfluxDB local com amostra | Integração externa, tolerância a falhas | Latência/queda injetadas no InfluxDB: timeout e circuito aberto medidos |
 | 07 | `07-vision-processing` | Worker com YOLO + Tesseract, estados `Pending → Processing → Completed/Failed`, resultados no Images | Competing consumers, at-least-once, idempotência, cgroups | Matar o worker no meio: reentrega sem resultado duplicado; vazão com 1 e 2 réplicas |
 | 08 | `08-monitoring-query` | `GET /v1/timeline`, foto ↔ medição mais próxima, tela de consulta e envio em `/app` | Composição, falha parcial, tempo | Climate parado: resposta 200 degradada; p95 paralelo × sequencial |
-| 09 | `09-vps-deploy` | Deploy na VPS do professor, segredos por ambiente, só Gateway e Keycloak expostos | Arquitetura física, segurança operacional | Fluxo ponta a ponta na VPS com o InfluxDB real; varredura de portas expostas |
+| 09 | `09-vps-deploy` | `docker-compose.vps.yml`, `.env` de produção, *bind mount* do diretório de imagens, segredos por ambiente, só Gateway e Keycloak expostos atrás de TLS | Arquitetura física, segurança operacional | Fluxo ponta a ponta na VPS com o InfluxDB real; varredura de portas expostas |
 
 ### Diferencial e aprofundamento (após o MVP)
 
@@ -101,7 +118,7 @@ flowchart LR
 | 10 | `10-alerts` | Serviço Alerts: regra de temperatura e/ou objeto detectado; deduplicação | Pub/sub, comunicação em grupo, idempotência | Evento duplicado não gera alerta duplicado |
 | 11 | `11-high-availability` | Réplicas de Images e Vision, balanceamento no YARP | Alta disponibilidade, balanceamento | k6 antes/depois; derrubar réplica |
 | 12 | `12-cache-consistency` | Cache Redis de intervalos fechados no Climate | Replicação, consistência | Janela de obsolescência medida |
-| 13 | `13-distributed-files` | `IImageStorage` com MinIO | Arquivos distribuídos | Upload/leitura com nó indisponível |
+| 13 | `13-distributed-files` | `IImageStorage` com MinIO (antecipada para o MVP só se o professor não liberar a execução dos serviços na VPS; ver D2) | Arquivos distribuídos | Upload/leitura com nó indisponível |
 | 14 | `14-grpc` | Monitoring → Climate por gRPC | Invocação remota | Latência e payload × REST |
 | 15 | `15-sync-and-os` | Lamport nos eventos, limites de CPU no Vision | Sincronização, suporte de SO | Ordenação de eventos; vazão × CPU |
 | 16 | `16-vms-swarm` | Stack em 2–3 VMs | Arquitetura física | Failover entre nós |
@@ -119,7 +136,7 @@ Cada passo remete à spec onde está detalhado. Os critérios de aceite da seç�
 4. **Temperaturas (spec 06).** Serviço Climate com `ITemperatureReader` sobre a API HTTP do InfluxDB, intervalo validado (máx. 31 dias), timeout, retry e circuit breaker. InfluxDB local com a amostra do professor (ou dados sintéticos até ela chegar). [backend consulta o InfluxDB]
 5. **Processamento (spec 07).** Worker Vision consome `ImageUploadedV1` (Inbox, prefetch 1, ack manual), publica `ImageProcessingStartedV1`, roda YOLO filtrando as classes configuradas (inicialmente `potted plant` e `cup`), roda Tesseract, grava a análise e publica `ImageAnalyzedV1` ou `ImageAnalysisFailedV1` via Outbox. Images consome e atualiza estado e resultados. [YOLO, Tesseract, resultados associados]
 6. **Consulta integrada (spec 08).** Monitoring chama Images e Climate em paralelo, repassando o token do usuário, associa cada foto à medição mais próxima (tolerância configurável) e informa fontes indisponíveis. `/app` ganha formulário de período, tabela/gráfico de temperaturas, cartões de fotos com detecções, texto OCR e estado; usuários `uploader` veem o formulário de envio. [consulta por intervalo, temperaturas e fotos, pendentes visíveis]
-7. **Implantação (spec 09).** Compose de produção na VPS, segredos por variável de ambiente, token do InfluxDB somente leitura, apenas Gateway e Keycloak expostos, TLS no proxy de borda. [funciona com o ambiente do professor]
+7. **Implantação (spec 09).** `docker-compose.vps.yml` sobre os mesmos arquivos base, `.env` não versionado, `Images__StoragePath` apontando para o diretório da VPS por *bind mount*, token do InfluxDB somente leitura, apenas Gateway e Keycloak expostos, TLS no proxy de borda. Antes do deploy, ensaiar o mesmo arquivo de *override* numa VM local. [funciona com o ambiente do professor]
 
 ## 7. Rastreabilidade: critérios de aceite da especificação → spec
 
@@ -140,14 +157,25 @@ Cada passo remete à spec onde está detalhado. Os critérios de aceite da seç�
 | Resultados mostrados, inclusive pendentes | 07, 08 |
 | Funciona com amostra local e com o ambiente do professor | 06, 09 |
 
-## 8. Decisões pendentes
+## 8. Decisões
 
-**Com o grupo (afetam a stack):**
+### Tomadas pelo grupo
 
-1. **YOLO em C# ou em Python.** A proposta mantém .NET (ONNX Runtime). Python com `ultralytics` é mais simples para o YOLO, mas adiciona uma segunda linguagem, outro padrão de projeto e outra forma de teste. Só mudar com confirmação.
-2. **Arquivos em volume local ou MinIO desde já.** Volume local atende "arquivos na VPS" e é mais simples; MinIO resolve o acesso ao arquivo quando Images e Vision estiverem em nós diferentes (fase 13).
+| # | Decisão | Consequência |
+|---|---|---|
+| D1 | **Processamento de imagens em C#** (ONNX Runtime + Tesseract por processo). A stack só muda se ela impedir um requisito. | Python descartado. A spec 07 não tem mais bloqueio de decisão. Se o ONNX Runtime não rodar o modelo escolhido na VPS (CPU, memória, glibc), o caso é registrado como impedimento e volta ao grupo |
+| D2 | **Armazenamento compatível com a VPS do professor desde o início.** Adapter de sistema de arquivos com caminho configurável; em dev, volume nomeado; na VPS, *bind mount* para um diretório do servidor. | Specs 05, 06 e 09 seguem a tabela "Compatibilidade com a VPS do professor" (seção 3). MinIO deixa de ser plano e vira contingência, caso só o armazenamento da VPS seja liberado. A fase 13 só é feita se sobrar tempo |
 
-**Com o professor (seção 13 da especificação):** classes YOLO definitivas e proibidas; fonte oficial do horário da foto; regra de associação temporal; versão, URL, bucket, measurement, campos, tags e fuso do InfluxDB; se Docker é permitido na VPS; regra de alarme; formato da entrega.
+### Pendentes com o professor
+
+As perguntas estão em `docs/perguntas-professor.md`, agrupadas por tema, com a decisão que cada uma destrava, a spec afetada e a suposição usada até a resposta. As que **bloqueiam** o MVP:
+
+| Pergunta | Bloqueia |
+|---|---|
+| Dados de acesso e esquema do InfluxDB (versão, URL, bucket, measurement, campos, fuso, token) | 06 contra o ambiente real; 09 |
+| Acesso à VPS: SO, Docker, recursos, portas, domínio/HTTPS, rede até o InfluxDB | 09; tamanho da imagem do Vision (07) |
+| Classes YOLO definitivas | validação final da 07 (a lista é configuração; não bloqueia o código) |
+| Fonte oficial do horário da foto | regra final da 05 (a suposição atual é cliente, depois EXIF) |
 
 ## 9. Laboratórios
 

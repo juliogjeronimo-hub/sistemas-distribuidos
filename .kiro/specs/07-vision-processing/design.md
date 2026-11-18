@@ -7,7 +7,7 @@ O Vision é um worker: consome `ImageUploadedV1`, lê o arquivo no volume compar
 - **ADR 0011 — YOLO em .NET com ONNX Runtime e Tesseract por processo:**
   - YOLO: `Microsoft.ML.OnnxRuntime` (CPU) com YOLO COCO pré-treinado exportado para ONNX (ex.: `yolo11n.onnx`, entrada 640×640). Pré-processamento (*letterbox*, normalização) e pós-processamento (decodificação, NMS) próprios, com `SixLabors.ImageSharp`. O arquivo `.onnx` não é versionado: `deploy/vision/download-model.ps1` baixa e confere o SHA-256; o compose o monta em `/models`.
   - OCR: binário `tesseract` (pacotes `tesseract-ocr`, `tesseract-ocr-por`, `tesseract-ocr-eng`) na imagem final, chamado via `Process` com argumentos em lista (sem shell), `stdout` como saída e timeout.
-  - Alternativa **pendente de confirmação**: worker em Python (`ultralytics` + `pytesseract`) consumindo a mesma fila e os mesmos contratos JSON. Só adotar com aprovação do grupo (muda a stack).
+  - **Decisão D1 do roadmap:** C# é mantido. Worker em Python (`ultralytics` + `pytesseract`) está descartado; só volta à discussão se o ONNX Runtime for impedimento na VPS (registrar no ADR).
 - **Banco próprio do Vision:** a análise é dado do Vision; Inbox e Outbox exigem persistência local (regras de `messaging-rabbitmq.md`). O Images guarda uma **projeção** dos resultados para a consulta não depender do Vision estar no ar.
 - **Host `Worker`:** `WebApplication` mínimo (sem endpoints de negócio) para health e métricas; Dockerfile em `AgroLens.Vision.Worker` (atualizar `structure.md`).
 - **Idempotência em dois níveis:** Inbox (`MessageId` + `Consumer`) no Vision e no Images; e, no Images, estados finais que não regridem (protege contra duplicatas com `MessageId` diferente).
