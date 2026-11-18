@@ -1,0 +1,100 @@
+# Tarefas 08: Consulta integrada por período
+
+**Objetivo:** serviço Monitoring com `GET /v1/timeline` (composição paralela de Climate e Images, associação temporal e degradação parcial) e tela de consulta e envio em `/app`.
+
+**Ambiente:** Windows + PowerShell, .NET 10, Docker Compose. Usar `curl.exe`. Código, comentários e logs em inglês.
+
+---
+
+## Protocolo de execução (ler antes de começar)
+
+1. **Retomada:** leia **apenas este arquivo**. Vá à primeira tarefa `[ ]`. Rode a *Checagem*: se já feita, marque `[x]` e siga.
+2. **Uma tarefa por vez.** Ao concluir, marque `[x]` e faça o commit indicado.
+3. **Economia de créditos:** sem docs extras, sem testes além dos listados, sem refatoração, sem pacotes extras, sem bibliotecas JS ou CDN. Cada arquivo escrito uma vez, completo.
+4. **Falhas:** no máximo **2 tentativas** por tarefa; persistindo, registre o erro, marque `[!]` e **pare**.
+5. **Interrupção:** ao retomar, comece pela *Checagem* da primeira pendente. Não refaça `[x]`.
+6. **Resposta final:** no máximo 6 linhas.
+
+Legenda: `[ ]` pendente · `[x]` concluída · `[!]` bloqueada
+
+---
+
+## Caminhos reais (preencher na Tarefa 0)
+
+- Projetos Climate (modelo sem banco): `...`
+- Gateway `wwwroot/app`: `...`
+- Compose: `...`
+
+---
+
+## Tarefas
+
+- [ ] **0. Mapear caminhos reais**
+  - *Checagem:* seção sem `...`.
+  - Commit: não necessário.
+
+- [ ] **1. Esqueleto Monitoring** _(Requisitos: 1)_
+  - `AgroLens.Monitoring.{Domain,Application,Infrastructure,Api}` no padrão do Climate; Dockerfile; solution.
+  - *Checagem:* `Get-ChildItem -Recurse -Filter AgroLens.Monitoring.*.csproj` retorna 4 projetos.
+  - Commit: `feat(monitoring): cria esqueleto do servico monitoring`
+
+- [ ] **2. Domínio: `TemporalMatcher` e testes** _(Requisitos: 2)_
+  - `Timeline`, `TimelineImage`, `TemperaturePoint`, `TemporalMatcher` com tolerância; testes unitários dos casos do design.
+  - *Checagem:* `dotnet test` do `AgroLens.Monitoring.Domain.UnitTests` passa.
+  - Commit: `feat(monitoring): adiciona associacao temporal entre fotos e medicoes`
+
+- [ ] **3. Caso de uso e portas** _(Requisitos: 1, 3, 4, 5)_
+  - `GetTimelineQuery`/handler; portas `IClimateClient`, `IImagesClient` retornando `Result`; chave `ParallelFetch`; validador do intervalo.
+  - *Checagem:* `Select-String src/Monitoring/**/GetTimelineHandler.cs -Pattern 'WhenAll'` retorna resultado.
+  - Commit: `feat(monitoring): adiciona consulta integrada por periodo`
+
+- [ ] **4. Clientes HTTP com propagação do token** _(Requisitos: 1, 3)_
+  - Clientes tipados, `DelegatingHandler` que repassa `Authorization`, `X-Correlation-Id`; `AddStandardResilienceHandler` (timeout 4 s); paginação de imagens até `MaxImages`.
+  - *Checagem:* `Select-String src/Monitoring/**/*.cs -Pattern 'AddStandardResilienceHandler'` retorna resultado.
+  - Commit: `feat(monitoring): adiciona clientes de climate e images com resiliencia`
+
+- [ ] **5. Endpoint, compose e Gateway** _(Requisitos: 1, 3)_
+  - `GET /v1/timeline` com `MonitoringRead`; `Result` → 200/400/503; serviço `monitoring` (5003:8080); rota `/monitoring/{**rest}`; job Prometheus.
+  - *Checagem:* `Select-String src/Gateway/**/appsettings.json -Pattern '/monitoring'` retorna resultado.
+  - Commit: `feat(gateway): roteia /monitoring para o servico monitoring`
+
+- [ ] **6. Tela de consulta em `/app`** _(Requisitos: 6, 8)_
+  - Formulário de período (fuso `America/Sao_Paulo`), tabela + gráfico SVG, cartões de fotos (blob com token, caixas em `<canvas>`/SVG sobre a imagem, OCR, estado), atualização a cada 5 s com pendentes.
+  - *Checagem:* `Select-String src/Gateway/**/wwwroot/app/app.js -Pattern 'monitoring/v1/timeline'` retorna resultado.
+  - Commit: `feat(gateway): adiciona tela de consulta integrada ao cliente web`
+
+- [ ] **7. Formulário de envio em `/app`** _(Requisitos: 7)_
+  - Visível só com role `uploader` no token; `FormData` com `file` e `capturedAt` (preenchido com o `lastModified` do arquivo, editável); mostra o status da resposta.
+  - *Checagem:* `Select-String src/Gateway/**/wwwroot/app/app.js -Pattern 'FormData'` retorna resultado.
+  - Commit: `feat(gateway): adiciona envio de fotos ao cliente web`
+
+- [ ] **8. Subir e validar ponta a ponta** _(Requisitos: 1–8)_
+  - Roteiro dos critérios de aceite no navegador e com `curl.exe`; parar Climate → degradado; parar os dois → 503.
+  - Se falhar: `docker compose logs monitoring climate images --tail 40`.
+
+- [ ] **9. Integração e arquitetura** _(Requisitos: 1, 3)_
+  - `WebApplicationFactory` com fontes simuladas (ok/falha nas 4 combinações, 403 propagado); NetArchTest; matriz de autorização.
+  - *Checagem:* `dotnet test AgroLens.slnx` passa.
+  - Commit: `test(monitoring): adiciona testes de falha parcial e arquitetura`
+
+- [ ] **10. ADR 0012** _(Requisitos: 1, 3)_
+  - `docs/adr/0012-consulta-por-composicao.md`.
+  - *Checagem:* `Test-Path docs/adr/0012-consulta-por-composicao.md`.
+  - Commit: `docs(adr): registra consulta integrada por composicao`
+
+- [ ] **11. Experimento e relatório** _(Requisitos: 1, 3)_
+  - k6 sequencial × paralelo; Climate parado por 30 s. Relatório `docs/experimentos/08-monitoring-query.md` com prints da tela.
+  - *Checagem:* `Test-Path docs/experimentos/08-monitoring-query.md`.
+  - Commit: `docs(monitoring): registra experimento de composicao e falha parcial`
+
+- [ ] **12. Fechamento**
+  - Resumo de até 6 linhas; marcar no `docs/roadmap.md` os critérios de aceite da especificação cobertos.
+  - Commit final, se restar algo: `chore(monitoring): conclui consulta integrada da fase 08`
+
+---
+
+## Registro de execução
+
+| Data/hora | Tarefa | Situação | Observação |
+|---|---|---|---|
+| | | | |
