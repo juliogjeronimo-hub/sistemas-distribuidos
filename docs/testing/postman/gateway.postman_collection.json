@@ -1,8 +1,8 @@
 {
   "info": {
-    "_postman_id": "orderhub-auth-collection",
-    "name": "OrderHub — OAuth 2.0 Authentication Tests",
-    "description": "Testes completos do fluxo de autenticação OAuth 2.0 (client_credentials) do OrderHub.\n\nFase 02a: Login com JWT validado pelo Keycloak.",
+    "_postman_id": "agrolens-auth-collection",
+    "name": "AgroLens — OAuth 2.0 Authentication Tests",
+    "description": "Testes completos do fluxo de autenticação OAuth 2.0 (client_credentials) do AgroLens.\n\nFase 02a: Login com JWT validado pelo Keycloak.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "item": [
@@ -12,11 +12,11 @@
         "method": "GET",
         "header": [],
         "url": {
-          "raw": "http://localhost:8180/realms/orderhub/.well-known/openid-configuration",
+          "raw": "http://localhost:8180/realms/agrolens/.well-known/openid-configuration",
           "protocol": "http",
           "host": ["localhost"],
           "port": "8180",
-          "path": ["realms", "orderhub", ".well-known", "openid-configuration"]
+          "path": ["realms", "agrolens", ".well-known", "openid-configuration"]
         },
         "description": "Verifica se o Keycloak está respondendo com os metadados OIDC.\n\nEsperado: `200` com JSON contendo endpoints do Keycloak."
       },
@@ -66,22 +66,22 @@
             },
             {
               "key": "client_id",
-              "value": "orderhub-cli"
+              "value": "agrolens-cli"
             },
             {
               "key": "client_secret",
-              "value": "orderhub-cli-dev-secret"
+              "value": "agrolens-cli-dev-secret"
             }
           ]
         },
         "url": {
-          "raw": "http://localhost:8180/realms/orderhub/protocol/openid-connect/token",
+          "raw": "http://localhost:8180/realms/agrolens/protocol/openid-connect/token",
           "protocol": "http",
           "host": ["localhost"],
           "port": "8180",
-          "path": ["realms", "orderhub", "protocol", "openid-connect", "token"]
+          "path": ["realms", "agrolens", "protocol", "openid-connect", "token"]
         },
-        "description": "Obtém um access token usando client_credentials.\n\nCliente: `orderhub-cli`\nSecret: `orderhub-cli-dev-secret`\n\nEsperado: `200` com JSON contendo `access_token`, `token_type: Bearer`, `expires_in: 300`\n\nO token é salvo automaticamente em `{{access_token}}` para usar nos próximos testes."
+        "description": "Obtém um access token usando client_credentials.\n\nCliente: `agrolens-cli`\nSecret: `agrolens-cli-dev-secret`\n\nEsperado: `200` com JSON contendo `access_token`, `token_type: Bearer`, `expires_in: 300`\n\nO token é salvo automaticamente em `{{access_token}}` para usar nos próximos testes."
       },
       "response": []
     },
@@ -244,11 +244,11 @@
               "pm.environment.set('jwt_iat', claims.iat);",
               "",
               "pm.test('Token contém issuer correto', function () {",
-              "    pm.expect(claims.iss).to.equal('http://localhost:8180/realms/orderhub');",
+              "    pm.expect(claims.iss).to.equal('http://localhost:8180/realms/agrolens');",
               "});",
               "",
               "pm.test('Token contém audience correto', function () {",
-              "    pm.expect(claims.aud).to.equal('orderhub-api');",
+              "    pm.expect(claims.aud).to.equal('agrolens-api');",
               "});",
               "",
               "pm.test('Token contém scopes', function () {",
@@ -269,11 +269,11 @@
         "method": "GET",
         "header": [],
         "url": {
-          "raw": "http://localhost:8180/realms/orderhub/.well-known/openid-configuration",
+          "raw": "http://localhost:8180/realms/agrolens/.well-known/openid-configuration",
           "protocol": "http",
           "host": ["localhost"],
           "port": "8180",
-          "path": ["realms", "orderhub", ".well-known", "openid-configuration"]
+          "path": ["realms", "agrolens", ".well-known", "openid-configuration"]
         },
         "description": "Decodifica o JWT armazenado em `{{access_token}}`."
       },

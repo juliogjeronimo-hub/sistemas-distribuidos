@@ -1,8 +1,8 @@
 {
   "info": {
-    "_postman_id": "orderhub-catalog-crud-collection",
-    "name": "OrderHub — Catalog: login e CRUD de produtos",
-    "description": "Sequência de testes do CRUD de produtos do Catalog, passando pelo Gateway.\n\nExecute em ordem pelo Collection Runner, com o environment `OrderHub — Development` (`orderhub.postman_environment.json`) ativo. O primeiro request obtém o token e os seguintes reaproveitam `{{access_token}}`, `{{product_id}}` e `{{product_sku}}`.\n\nLogin: `client_credentials` com o client `orderhub-cli`. Os usuários do realm (alice, bob) só entram por Authorization Code + PKCE no client `orderhub-web`, que não tem a URL de callback do Postman cadastrada e não permite password grant.",
+    "_postman_id": "agrolens-catalog-crud-collection",
+    "name": "AgroLens — Catalog: login e CRUD de produtos",
+    "description": "Sequência de testes do CRUD de produtos do Catalog, passando pelo Gateway.\n\nExecute em ordem pelo Collection Runner, com o environment `AgroLens — Development` (`AgroLens.postman_environment.json`) ativo. O primeiro request obtém o token e os seguintes reaproveitam `{{access_token}}`, `{{product_id}}` e `{{product_sku}}`.\n\nLogin: `client_credentials` com o client `agrolens-cli`. Os usuários do realm (alice, bob) só entram por Authorization Code + PKCE no client `agrolens-web`, que não tem a URL de callback do Postman cadastrada e não permite password grant.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "auth": {
