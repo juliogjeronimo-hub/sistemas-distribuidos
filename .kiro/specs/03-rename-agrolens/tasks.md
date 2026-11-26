@@ -1,4 +1,4 @@
-# Tarefas 03: Renomear OrderHub para AgroLens
+﻿# Tarefas 03: Renomear OrderHub para AgroLens
 
 **Objetivo:** trocar o prefixo `OrderHub`/`orderhub` por `AgroLens`/`agrolens` em código, identidade, infraestrutura e documentação viva, sem mudar comportamento.
 
@@ -91,7 +91,7 @@ Legenda: `[ ]` pendente · `[x]` concluída · `[!]` bloqueada
   - *Checagem:* `Test-Path docs/experimentos/03-rename-agrolens.md`.
   - Commit: `docs(auth): registra experimento de troca de emissor`
 
-- [~] **10. Fechamento**
+- [x] **10. Fechamento**
   - Resumo de até 6 linhas.
   - Commit final, se restar algo: `chore(infra): conclui renomeação para AgroLens`
 
@@ -113,3 +113,4 @@ Legenda: `[ ]` pendente · `[x]` concluída · `[!]` bloqueada
 | 2026-11-26 | 7 | concluída | Correção do realm autorizada pelo usuário: client scopes `profile` (mappers `preferred_username`, `given_name`, `family_name`, `name`) e `email` (`email`, `email_verified`) adicionados como `defaultClientScopes` de `agrolens-web`; `agrolens-cli` (só `client_credentials`, sem usuário) ficou sem eles. `alice`/`bob` com `firstName`/`lastName` (`Alice/Bob Test`) e `emailVerified: true`. PKCE, lifespan 300 s, mapper `roles`, audience e redirect URIs intocados; nenhum secret novo. `down -v` + `up --build -d` com `-f docker-compose.yml -f docker-compose.services.yml -f docker-compose.override.yml`: 8/8 `healthy`. Script PKCE (`curl.exe`) com `scope=openid profile email` (o mesmo de `SCOPES` em `app.js`), na 1ª tentativa: `alice` e `bob` sem `invalid_scope` e sem *required action*; `iss=http://localhost:8180/realms/agrolens`, `aud=agrolens-api`, `/me` → 200; `scope` do token inclui `profile email`, `email_verified=true`. Login pelo navegador não testado. Token antigo em `agrolens-exp` intocado. |
 | 2026-11-26 | 8 | concluída | `dotnet test AgroLens.slnx` rodado manualmente pelo usuário (o terminal do agente falhou): total 11, **10 aprovados, 1 com falha, 0 ignorados**, igual à linha de base da Tarefa 0. A falha é `AgroLens.Catalog.Architecture.Tests.CatalogArchitectureTests.Classes_Should_Be_In_Correct_Namespaces` (tipos gerados pelo compilador `<>f__AnonymousType` e `<>z__ReadOnlySingleElementList` fora do namespace Infrastructure), pré-existente. `AgroLens.Auth.IntegrationTests` (9 erros: CS9135, CS1729, CS0246, CS1503, CA1305) e `AgroLens.Catalog.Api.IntegrationTests` (4 erros: CS0105, CA1305, CA1001) continuam sem compilar, como na linha de base. Os demais projetos compilam, só com os avisos NU1902/NU1903 pré-existentes. Sem regressão nova. Nada mudou no código, então não há commit. Comandos não executados pelo agente. |
 | 2026-11-26 | 9 | concluída | Executado pelo agente com `agrolens-exp\t9-run.ps1` (token novo de `alice` via `pkce-login.ps1`, salvo fora do repo). Token novo (`iss=.../realms/agrolens`, `aud=agrolens-api`): `/me` 200 e `/catalog/v1/products` 200. Token antigo (`orderhub`): 401 nos dois, com `WWW-Authenticate: invalid_token, The token expired at '13:52:23'` (UTC); o token já estava vencido há ~33 min, então o experimento não isola a rejeição por emissor (limitação registrada). Os logs de `agrolens-catalog` e `agrolens-gateway` não têm linha do 401; o motivo vem do cabeçalho da resposta. Relatório `docs/experimentos/03-rename-agrolens.md` preenchido, sem tokens nem senhas. |
+| 2026-11-26 | 10 | concluída | Fechamento: resumo entregue ao usuário; push/PR ficam com o usuário. |
