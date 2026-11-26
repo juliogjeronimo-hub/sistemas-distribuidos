@@ -5,10 +5,10 @@ namespace AgroLens.BuildingBlocks.Auth;
 /// </summary>
 public static class Policies
 {
-    public const string CatalogRead = "CatalogRead";
-    public const string CatalogWrite = "CatalogWrite";
-    public const string InventoryRead = "InventoryRead";
-    public const string InventoryWrite = "InventoryWrite";
+    public const string ImagesRead = "ImagesRead";
+    public const string ImagesWrite = "ImagesWrite";
+    public const string ClimateRead = "ClimateRead";
+    public const string MonitoringRead = "MonitoringRead";
     public const string AdminOnly = "AdminOnly";
 }
 

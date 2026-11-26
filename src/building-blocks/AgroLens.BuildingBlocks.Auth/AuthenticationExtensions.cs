@@ -64,17 +64,23 @@ public static class AuthenticationExtensions
 
         services.AddAuthorization(options =>
         {
-            // Policies based on scope claim (space-separated scopes)
-            options.AddPolicy(Policies.CatalogRead, policy =>
-                policy.RequireAssertion(ctx => HasScope(ctx, "catalog.read")));
-            options.AddPolicy(Policies.CatalogWrite, policy =>
-                policy.RequireAssertion(ctx => HasScope(ctx, "catalog.write")));
-            options.AddPolicy(Policies.InventoryRead, policy =>
-                policy.RequireAssertion(ctx => HasScope(ctx, "inventory.read")));
-            options.AddPolicy(Policies.InventoryWrite, policy =>
-                policy.RequireAssertion(ctx => HasScope(ctx, "inventory.write")));
+            options.AddPolicy(Policies.ImagesRead, policy => policy
+                .RequireAuthenticatedUser()
+                .RequireAssertion(ctx => HasScope(ctx, "images.read"))
+                .RequireClaim(Claims.Roles, "viewer"));
+            options.AddPolicy(Policies.ImagesWrite, policy => policy
+                .RequireAuthenticatedUser()
+                .RequireAssertion(ctx => HasScope(ctx, "images.write"))
+                .RequireClaim(Claims.Roles, "uploader"));
+            options.AddPolicy(Policies.ClimateRead, policy => policy
+                .RequireAuthenticatedUser()
+                .RequireAssertion(ctx => HasScope(ctx, "climate.read"))
+                .RequireClaim(Claims.Roles, "viewer"));
+            options.AddPolicy(Policies.MonitoringRead, policy => policy
+                .RequireAuthenticatedUser()
+                .RequireAssertion(ctx => HasScope(ctx, "monitoring.read"))
+                .RequireClaim(Claims.Roles, "viewer"));
 
-            // Policy based on roles claim
             options.AddPolicy(Policies.AdminOnly, policy =>
                 policy.RequireClaim(Claims.Roles, "admin"));
         });

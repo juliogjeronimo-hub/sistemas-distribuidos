@@ -40,7 +40,7 @@ Legenda: `[ ]` pendente · `[x]` concluída · `[!]` bloqueada
   - *Checagem:* `Select-String deploy/keycloak/agrolens-realm.json -Pattern 'images.write','"registrationAllowed": false'` retorna 2 resultados.
   - Commit: `feat(auth)!: troca papéis e escopos para viewer e uploader`
 
-- [~] **2. Policies no BuildingBlocks.Auth** _(Requisitos: 3)_
+- [x] **2. Policies no BuildingBlocks.Auth** _(Requisitos: 3)_
   - Substituir as constantes e o registro de policies (`ImagesRead`, `ImagesWrite`, `ClimateRead`, `MonitoringRead`, `AdminOnly`).
   - *Checagem:* `Select-String src/building-blocks/AgroLens.BuildingBlocks.Auth/*.cs -Pattern 'ImagesWrite'` retorna resultado.
   - Commit: `feat(auth)!: adiciona policies de imagens, clima e monitoramento`
