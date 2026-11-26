@@ -46,7 +46,7 @@ jobs:
       # Testes de arquitetura (NetArchTest) + unitarios: nao dependem de Docker.
       - name: Architecture tests
         run: >-
-          dotnet test tests/AgroLens.Catalog.Architecture.Tests/AgroLens.Catalog.Architecture.Tests.csproj
+          dotnet test tests/AgroLens.Images.Architecture.Tests/AgroLens.Images.Architecture.Tests.csproj
           --no-build
           --configuration Release
           --logger "trx;LogFileName=architecture-results.trx"
@@ -55,7 +55,7 @@ jobs:
       # Testes de integracao com Testcontainers: exigem o Docker daemon do runner.
       - name: Integration tests (Testcontainers)
         run: >-
-          dotnet test tests/catalog/AgroLens.Catalog.Api.IntegrationTests/AgroLens.Catalog.Api.IntegrationTests.csproj
+          dotnet test tests/images/AgroLens.Images.Api.IntegrationTests/AgroLens.Images.Api.IntegrationTests.csproj
           --no-build
           --configuration Release
           --logger "trx;LogFileName=integration-results.trx"

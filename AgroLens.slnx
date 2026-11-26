@@ -1,10 +1,10 @@
 <Solution>
   <Folder Name="/src/">
-    <Folder Name="/src/Catalog/">
-      <Project Path="src/Catalog/AgroLens.Catalog.Domain/AgroLens.Catalog.Domain.csproj" />
-      <Project Path="src/Catalog/AgroLens.Catalog.Application/AgroLens.Catalog.Application.csproj" />
-      <Project Path="src/Catalog/AgroLens.Catalog.Infrastructure/AgroLens.Catalog.Infrastructure.csproj" />
-      <Project Path="src/Catalog/AgroLens.Catalog.Api/AgroLens.Catalog.Api.csproj" />
+    <Folder Name="/src/Images/">
+      <Project Path="src/Images/AgroLens.Images.Domain/AgroLens.Images.Domain.csproj" />
+      <Project Path="src/Images/AgroLens.Images.Application/AgroLens.Images.Application.csproj" />
+      <Project Path="src/Images/AgroLens.Images.Infrastructure/AgroLens.Images.Infrastructure.csproj" />
+      <Project Path="src/Images/AgroLens.Images.Api/AgroLens.Images.Api.csproj" />
     </Folder>
     <Folder Name="/src/Gateway/">
       <Project Path="src/Gateway/AgroLens.Gateway/AgroLens.Gateway.csproj" />
@@ -16,18 +16,18 @@
     </Folder>
   </Folder>
   <Folder Name="/tests/">
-    <Project Path="tests/AgroLens.Catalog.Architecture.Tests/AgroLens.Catalog.Architecture.Tests.csproj" />
+    <Project Path="tests/AgroLens.Images.Architecture.Tests/AgroLens.Images.Architecture.Tests.csproj" />
     <Project Path="tests/AgroLens.BuildingBlocks.Architecture.Tests/AgroLens.BuildingBlocks.Architecture.Tests.csproj" />
     <Project Path="tests/AgroLens.Auth.IntegrationTests/AgroLens.Auth.IntegrationTests.csproj" />
-    <Folder Name="/tests/catalog/">
-      <Project Path="tests/catalog/AgroLens.Catalog.Api.IntegrationTests/AgroLens.Catalog.Api.IntegrationTests.csproj" />
+    <Folder Name="/tests/images/">
+      <Project Path="tests/images/AgroLens.Images.Api.IntegrationTests/AgroLens.Images.Api.IntegrationTests.csproj" />
     </Folder>
   </Folder>
-  <Folder Name="/tests/catalog/">
-    <Project Path="src/Catalog/AgroLens.Catalog.Api/AgroLens.Catalog.Api.csproj" />
-    <Project Path="src/Catalog/AgroLens.Catalog.Application/AgroLens.Catalog.Application.csproj" />
-    <Project Path="src/Catalog/AgroLens.Catalog.Domain/AgroLens.Catalog.Domain.csproj" />
-    <Project Path="src/Catalog/AgroLens.Catalog.Infrastructure/AgroLens.Catalog.Infrastructure.csproj" />
-    <Project Path="tests/catalog/AgroLens.Catalog.Api.IntegrationTests/AgroLens.Catalog.Api.IntegrationTests.csproj" />
+  <Folder Name="/tests/images/">
+    <Project Path="src/Images/AgroLens.Images.Api/AgroLens.Images.Api.csproj" />
+    <Project Path="src/Images/AgroLens.Images.Application/AgroLens.Images.Application.csproj" />
+    <Project Path="src/Images/AgroLens.Images.Domain/AgroLens.Images.Domain.csproj" />
+    <Project Path="src/Images/AgroLens.Images.Infrastructure/AgroLens.Images.Infrastructure.csproj" />
+    <Project Path="tests/images/AgroLens.Images.Api.IntegrationTests/AgroLens.Images.Api.IntegrationTests.csproj" />
   </Folder>
 </Solution>

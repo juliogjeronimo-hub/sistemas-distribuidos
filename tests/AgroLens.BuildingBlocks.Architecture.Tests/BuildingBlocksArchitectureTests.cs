@@ -22,7 +22,7 @@ public class BuildingBlocksArchitectureTests
 
     private static readonly string[] ServiceNamespaces =
     [
-        "AgroLens.Catalog",
+        "AgroLens.Images",
         "AgroLens.Inventory",
         "AgroLens.Orders",
         "AgroLens.Payments",
