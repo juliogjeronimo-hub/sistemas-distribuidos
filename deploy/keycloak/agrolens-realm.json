@@ -1,8 +1,8 @@
-{
+﻿{
   "realm": "agrolens",
   "enabled": true,
   "sslRequired": "none",
-  "registrationAllowed": true,
+  "registrationAllowed": false,
   "registrationEmailAsUsername": false,
   "accessTokenLifespan": 300,
   "accessTokenLifespanForImplicitFlow": 300,
@@ -11,19 +11,21 @@
   "roles": {
     "realm": [
       {
-        "name": "admin",
-        "description": "Administrator role with full access"
+        "name": "viewer",
+        "description": "Read-only access to images, climate and monitoring"
       },
       {
-        "name": "customer",
-        "description": "Default customer role",
-        "composite": false,
-        "clientRole": false
+        "name": "uploader",
+        "description": "Can upload images and read data"
+      },
+      {
+        "name": "admin",
+        "description": "Administrator role with full access"
       }
     ]
   },
   "defaultRole": {
-    "name": "customer",
+    "name": "default-roles-agrolens",
     "description": "Default role assigned to new users"
   },
   "users": [
@@ -41,7 +43,7 @@
           "temporary": false
         }
       ],
-      "realmRoles": ["customer"],
+      "realmRoles": ["viewer"],
       "clientRoles": {},
       "groups": []
     },
@@ -59,14 +61,14 @@
           "temporary": false
         }
       ],
-      "realmRoles": ["admin"],
+      "realmRoles": ["uploader"],
       "clientRoles": {},
       "groups": []
     }
   ],
   "clientScopes": [
     {
-      "name": "catalog.read",
+      "name": "images.read",
       "protocol": "openid-connect",
       "attributes": {
         "include.in.token.scope": "true",
@@ -86,7 +88,7 @@
       ]
     },
     {
-      "name": "catalog.write",
+      "name": "images.write",
       "protocol": "openid-connect",
       "attributes": {
         "include.in.token.scope": "true",
@@ -106,7 +108,7 @@
       ]
     },
     {
-      "name": "inventory.read",
+      "name": "climate.read",
       "protocol": "openid-connect",
       "attributes": {
         "include.in.token.scope": "true",
@@ -126,7 +128,7 @@
       ]
     },
     {
-      "name": "inventory.write",
+      "name": "monitoring.read",
       "protocol": "openid-connect",
       "attributes": {
         "include.in.token.scope": "true",
@@ -273,7 +275,7 @@
       "serviceAccountsEnabled": true,
       "standardFlowEnabled": false,
       "directAccessGrantsEnabled": false,
-      "defaultClientScopes": ["catalog.read", "catalog.write", "inventory.read", "inventory.write", "realm-roles"],
+      "defaultClientScopes": ["images.read", "images.write", "climate.read", "monitoring.read", "realm-roles"],
       "optionalClientScopes": []
     },
     {
@@ -284,9 +286,10 @@
       "secret": "",
       "standardFlowEnabled": true,
       "directAccessGrantsEnabled": false,
+      "attributes": { "pkce.code.challenge.method": "S256", "access.token.lifespan": "300", "use.refresh.tokens": "true" },
       "redirectUris": ["http://localhost:5000/app/*"],
       "webOrigins": ["http://localhost:5000"],
-      "defaultClientScopes": ["profile", "email", "catalog.read", "catalog.write", "inventory.read", "inventory.write", "realm-roles"],
+      "defaultClientScopes": ["profile", "email", "images.read", "images.write", "climate.read", "monitoring.read", "realm-roles"],
       "optionalClientScopes": []
     }
   ]
