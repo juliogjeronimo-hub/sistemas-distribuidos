@@ -1,5 +1,5 @@
 /**
- * OrderHub - OAuth 2.0 PKCE Client (pure JavaScript, no libraries)
+ * AgroLens - OAuth 2.0 PKCE Client (pure JavaScript, no libraries)
  * 
  * Implements Authorization Code flow with PKCE S256 using crypto.subtle.
  * Tokens stored in memory; sessionStorage stores only code_verifier and state.
