@@ -221,12 +221,11 @@ Resposta esperada após expiração: `401 Unauthorized`
 
 ### Importar e executar
 
-1. **Importar collection**: `deploy/AgroLens-Auth-Tests.postman_collection.json`
-2. **Importar environment**: `deploy/AgroLens-Dev.postman_environment.json`
+1. **Importar collections**: `docs/testing/postman/gateway.postman_collection.json` e `docs/testing/postman/catalog.postman_collection.json`
+2. **Importar environment**: `docs/testing/postman/AgroLens.postman_environment.json`
 3. **Selecionar environment**: Dropdown no canto superior direito → "AgroLens — Development"
 4. **Executar testes**: Na ordem 1️⃣ → 2️⃣ → ... → 8️⃣
 
-Para instruções detalhadas, veja: `deploy/POSTMAN_SETUP.md`
 
 A collection inclui 8 testes pré-configurados com validações automáticas, decodificação de JWT, e geração/salvamento de variáveis.
 

@@ -1,7 +1,7 @@
 ---
 inclusion: always
 ---
-# Produto: OrderHub
+# Produto: AgroLens
 
 Sistema de pedidos baseado em microsserviços. É um **projeto didático** da disciplina de Sistemas Distribuídos (bibliografia: Coulouris, Dollimore e Kindberg, *Sistemas Distribuídos: Conceitos e Projeto*, Bookman, 2007). O objetivo principal é demonstrar conceitos de sistemas distribuídos; o escopo de negócio é propositalmente mínimo.
 

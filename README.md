@@ -1,10 +1,12 @@
-# OrderHub
+# AgroLens
+
+> **Nota:** anteriormente OrderHub. A renomeação está descrita em `.kiro/specs/03-rename-agrolens/`.
 
 Sistema de pedidos baseado em microsserviços, desenvolvido como **projeto didático** da disciplina de **Sistemas Distribuídos**. O escopo de negócio é propositalmente mínimo; o foco é exercitar conceitos de SD (cliente-servidor, mensageria, Saga, tolerância a falhas, observabilidade, containers).
 
 Stack principal: **.NET 10**, Minimal APIs, YARP (gateway), PostgreSQL, Redis, RabbitMQ, Keycloak (OAuth 2.0/OIDC), OpenTelemetry + Prometheus + Grafana, Docker Compose.
 
-> **Estado atual:** fase de **infraestrutura base** concluída (sobre a fundação). A plataforma compartilhada — Keycloak, RabbitMQ, Redis, Prometheus e Grafana — está definida no Compose com redes segmentadas (`edge`, `internal`, `data`), volumes nomeados e limites de recurso por container. Existem os projetos `OrderHub.BuildingBlocks.Contracts` e `OrderHub.BuildingBlocks.Messaging` (envelope de evento e abstrações de `IEventBus`/Outbox/Inbox, sem implementação de broker). Há um serviço esqueleto (`Catalog`) e o `Gateway` (YARP) com validação de JWT. Ainda não há regras de negócio, implementação de mensageria ou Saga. Veja o relatório da fundação em [docs/experimentos/01-fundacao.md](docs/experimentos/01-fundacao.md); o experimento da infraestrutura base (`docs/experimentos/02-infra-base.md`) está planejado e ainda não foi executado.
+> **Estado atual:** fase de **infraestrutura base** concluída (sobre a fundação). A plataforma compartilhada — Keycloak, RabbitMQ, Redis, Prometheus e Grafana — está definida no Compose com redes segmentadas (`edge`, `internal`, `data`), volumes nomeados e limites de recurso por container. Existem os projetos `AgroLens.BuildingBlocks.Contracts` e `AgroLens.BuildingBlocks.Messaging` (envelope de evento e abstrações de `IEventBus`/Outbox/Inbox, sem implementação de broker). Há um serviço esqueleto (`Catalog`) e o `Gateway` (YARP) com validação de JWT. Ainda não há regras de negócio, implementação de mensageria ou Saga. Veja o relatório da fundação em [docs/experimentos/01-fundacao.md](docs/experimentos/01-fundacao.md); o experimento da infraestrutura base (`docs/experimentos/02-infra-base.md`) está planejado e ainda não foi executado.
 
 ## Pré-requisitos
 
@@ -20,7 +22,7 @@ Os artefatos de deploy ficam em `deploy/`. A plataforma compartilhada e os servi
 - `deploy/docker-compose.services.yml` — serviços .NET: `gateway` e `catalog` (imagens construídas a partir do código-fonte), sobrepostos à plataforma.
 - `deploy/docker-compose.override.yml` — overrides de desenvolvimento que expõem portas ao host (aplicado automaticamente pelo Compose quando presente).
 
-> O project name do Compose é `orderhub`, então os containers aparecem como `orderhub-<serviço>`.
+> O project name do Compose é `agrolens`, então os containers aparecem como `agrolens-<serviço>`.
 
 ### Redes, volumes e limites de recurso
 
@@ -66,13 +68,13 @@ As portas abaixo valem com o `docker-compose.override.yml` ativo. Fora do ambien
 |---|---|---|
 | `gateway` (YARP) | `http://localhost:5000` | Borda; valida JWT e encaminha `/catalog/**` |
 | `catalog` | `http://localhost:5001` | Serviço esqueleto |
-| Keycloak | `http://localhost:8180` (health/management em `9000`) | Realm `orderhub` importado no boot; `8180` é o issuer estável (`KC_HOSTNAME`) |
-| RabbitMQ | AMQP `5672`, management UI `http://localhost:15672` | Credenciais de dev `orderhub`/`orderhub` |
+| Keycloak | `http://localhost:8180` (health/management em `9000`) | Realm `agrolens` importado no boot; `8180` é o issuer estável (`KC_HOSTNAME`) |
+| RabbitMQ | AMQP `5672`, management UI `http://localhost:15672` | Credenciais de dev `agrolens`/`agrolens` |
 | Redis | `localhost:6379` | — |
 | Prometheus | `http://localhost:9090` | Faz scraping de `catalog` e `gateway` em `/metrics` |
 | Grafana | `http://localhost:3000` | Dashboards e datasource provisionados |
 
-Roteamento: o `gateway` expõe `/catalog/**` e encaminha para o `catalog` (`/v1/**`). Requisições sem token válido do realm `orderhub` recebem `401`.
+Roteamento: o `gateway` expõe `/catalog/**` e encaminha para o `catalog` (`/v1/**`). Requisições sem token válido do realm `agrolens` recebem `401`.
 
 ## Estrutura do repositório
 
@@ -85,54 +87,54 @@ labs/             # laboratórios isolados de SD
 deploy/           # docker-compose, realm do Keycloak, Prometheus, Grafana
 src/
   building-blocks/
-    OrderHub.BuildingBlocks.Contracts   # contratos de evento (envelope), sem lógica
-    OrderHub.BuildingBlocks.Messaging   # abstrações técnicas: IEventBus, Outbox, Inbox
-  Gateway/OrderHub.Gateway
-  Catalog/OrderHub.Catalog.{Domain,Application,Infrastructure,Api}
+    AgroLens.BuildingBlocks.Contracts   # contratos de evento (envelope), sem lógica
+    AgroLens.BuildingBlocks.Messaging   # abstrações técnicas: IEventBus, Outbox, Inbox
+  Gateway/AgroLens.Gateway
+  Catalog/AgroLens.Catalog.{Domain,Application,Infrastructure,Api}
 tests/
-  OrderHub.BuildingBlocks.Architecture.Tests     # garante que BuildingBlocks não dependem de serviço
-  OrderHub.Catalog.Architecture.Tests            # regras de dependência (NetArchTest)
-  catalog/OrderHub.Catalog.Api.IntegrationTests  # integração com Testcontainers
+  AgroLens.BuildingBlocks.Architecture.Tests     # garante que BuildingBlocks não dependem de serviço
+  AgroLens.Catalog.Architecture.Tests            # regras de dependência (NetArchTest)
+  catalog/AgroLens.Catalog.Api.IntegrationTests  # integração com Testcontainers
 ```
 
-Convenções: cada serviço segue Clean Architecture nas quatro camadas (`Domain`, `Application`, `Infrastructure`, `Api`), com namespace `OrderHub.<Service>.<Layer>`. Um `Dockerfile` por serviço, dentro da pasta do `Api`. `ProjectReference` entre serviços não é permitido — o compartilhamento ocorre apenas em `BuildingBlocks`.
+Convenções: cada serviço segue Clean Architecture nas quatro camadas (`Domain`, `Application`, `Infrastructure`, `Api`), com namespace `AgroLens.<Service>.<Layer>`. Um `Dockerfile` por serviço, dentro da pasta do `Api`. `ProjectReference` entre serviços não é permitido — o compartilhamento ocorre apenas em `BuildingBlocks`.
 
 ### BuildingBlocks (compartilhado entre serviços)
 
 Somente estes projetos podem ser referenciados por mais de um serviço; eles nunca contêm entidades de domínio nem lógica de negócio:
 
-- `OrderHub.BuildingBlocks.Contracts` — contratos de integração. Hoje define o `EventEnvelope` (metadados que embrulham todo evento: `MessageId`, `OccurredAt`, `CorrelationId`, `CausationId`, `Type`, `Version`, `Producer`).
-- `OrderHub.BuildingBlocks.Messaging` — abstrações técnicas de mensageria: a porta `IEventBus` (publicação assíncrona) e as abstrações de `Outbox` e `Inbox`. **Não há implementação de broker aqui** — o adapter concreto de RabbitMQ para `IEventBus` chega na fase 03. A topologia (exchanges/filas) é declarada por cada serviço, não pré-criada na infra (ver [ADR 0006](docs/adr/0006-topologia-rabbitmq-por-servico.md)).
+- `AgroLens.BuildingBlocks.Contracts` — contratos de integração. Hoje define o `EventEnvelope` (metadados que embrulham todo evento: `MessageId`, `OccurredAt`, `CorrelationId`, `CausationId`, `Type`, `Version`, `Producer`).
+- `AgroLens.BuildingBlocks.Messaging` — abstrações técnicas de mensageria: a porta `IEventBus` (publicação assíncrona) e as abstrações de `Outbox` e `Inbox`. **Não há implementação de broker aqui** — o adapter concreto de RabbitMQ para `IEventBus` chega na fase 03. A topologia (exchanges/filas) é declarada por cada serviço, não pré-criada na infra (ver [ADR 0006](docs/adr/0006-topologia-rabbitmq-por-servico.md)).
 
-Um teste de arquitetura (`OrderHub.BuildingBlocks.Architecture.Tests`) garante que esses projetos não referenciem nenhum projeto de serviço.
+Um teste de arquitetura (`AgroLens.BuildingBlocks.Architecture.Tests`) garante que esses projetos não referenciem nenhum projeto de serviço.
 
 ## Build e testes
 
-A solution é `OrderHub.slnx` (raiz). O build usa `TreatWarningsAsErrors` via `Directory.Build.props`, então qualquer warning quebra a compilação.
+A solution é `AgroLens.slnx` (raiz). O build usa `TreatWarningsAsErrors` via `Directory.Build.props`, então qualquer warning quebra a compilação.
 
 Restaurar e compilar:
 
 ```bash
-dotnet restore OrderHub.slnx
-dotnet build OrderHub.slnx --configuration Release
+dotnet restore AgroLens.slnx
+dotnet build AgroLens.slnx --configuration Release
 ```
 
 Testes de arquitetura (NetArchTest) — validam as regras de dependência entre camadas:
 
 ```bash
-dotnet test tests/OrderHub.Catalog.Architecture.Tests/OrderHub.Catalog.Architecture.Tests.csproj
+dotnet test tests/AgroLens.Catalog.Architecture.Tests/AgroLens.Catalog.Architecture.Tests.csproj
 ```
 
 Testes de integração (Testcontainers) — exercitam os endpoints de health; exigem Docker:
 
 ```bash
-dotnet test tests/catalog/OrderHub.Catalog.Api.IntegrationTests/OrderHub.Catalog.Api.IntegrationTests.csproj
+dotnet test tests/catalog/AgroLens.Catalog.Api.IntegrationTests/AgroLens.Catalog.Api.IntegrationTests.csproj
 ```
 
 Rodar toda a solution:
 
 ```bash
-dotnet test OrderHub.slnx
+dotnet test AgroLens.slnx
 ```
 
 ## Observabilidade

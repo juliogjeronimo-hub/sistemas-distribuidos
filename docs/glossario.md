@@ -1,4 +1,4 @@
-﻿# Glossário do OrderHub
+﻿# Glossário do AgroLens
 
 Termos usados no projeto, com explicação breve e o motivo de existirem aqui. Identificadores técnicos permanecem em inglês e em `code format`, conforme as convenções de idioma.
 
@@ -65,14 +65,14 @@ Termos usados no projeto, com explicação breve e o motivo de existirem aqui. I
 |---|---|---|
 | **Keycloak** | Servidor de identidade (OAuth 2.0 / OIDC). | Emissor único de tokens do sistema. |
 | **OAuth 2.0 / OIDC** | Protocolos de autorização e autenticação. | Padrão para proteger APIs sem compartilhar senhas. |
-| **Realm** | Espaço isolado de configuração no Keycloak (`orderhub`). | Agrupa clients, scopes e usuários do projeto. |
+| **Realm** | Espaço isolado de configuração no Keycloak (`agrolens`). | Agrupa clients, scopes e usuários do projeto. |
 | **Resource server** | API que valida tokens mas não os emite. | Cada serviço valida o JWT por conta própria (defesa em profundidade). |
 | **JWT** | Token assinado com claims (`iss`, `aud`, `exp`, `scope`). | Carrega a identidade/autorização de forma verificável. |
-| **client_credentials** | Fluxo OAuth máquina-a-máquina (sem usuário). | Usado por serviços e pelo `orderhub-cli` para obter token. |
+| **client_credentials** | Fluxo OAuth máquina-a-máquina (sem usuário). | Usado por serviços e pelo `agrolens-cli` para obter token. |
 | **Authorization Code + PKCE** | Fluxo OAuth para usuários/front-end. | Login seguro de pessoas (quando houver UI). |
 | **Scope** | Permissão no token (ex.: `catalog.read`). | Base das policies de autorização. |
 | **Policy baseada em escopo** | Regra de autorização que checa o scope. | Proibido checar claim solto dentro dos handlers. |
-| **Audience (`aud`)** | Destinatário esperado do token (`orderhub-api`). | Impede usar um token emitido para outro serviço. |
+| **Audience (`aud`)** | Destinatário esperado do token (`agrolens-api`). | Impede usar um token emitido para outro serviço. |
 | **Issuer (`iss`)** | Emissor do token (URL do realm). | Garante que o token veio do Keycloak esperado. |
 | **ICurrentUser** | Abstração que leva a identidade aos handlers. | Isola a `Application` dos detalhes do token. |
 

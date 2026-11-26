@@ -11,7 +11,7 @@ fileMatchPattern: ["**/Dockerfile*", "**/docker-compose*.yml", "**/docker-compos
 - `HEALTHCHECK` ou verificação equivalente no compose usando `/health/ready`.
 - Um `.dockerignore` por contexto de build.
 - Sem segredos na imagem. Configuração por variáveis de ambiente.
-- Tag de imagem segue SemVer do serviço: `orderhub/orders:1.3.0` (nunca depender de `latest`).
+- Tag de imagem segue SemVer do serviço: `agrolens/orders:1.3.0` (nunca depender de `latest`).
 
 ## Compose (`deploy/`)
 

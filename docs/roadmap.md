@@ -1,9 +1,9 @@
-# Roadmap: AgroLens (antigo OrderHub)
+# Roadmap: AgroLens
 
-> **Status:** v2.1 (pivô de domínio + decisões D1 e D2). Substitui o roadmap de e-commerce do OrderHub.
+> **Status:** v2.1 (pivô de domínio + decisões D1 e D2). Substitui o roadmap de e-commerce anterior.
 > **Perguntas em aberto:** `docs/perguntas-professor.md`.
 > **Fonte dos requisitos:** `docs/especificacao-monitoramento-agricola.md` (consolidação do briefing e das aulas).
-> **Nome proposto:** **AgroLens** (ver `.kiro/specs/03-rename-agrolens/`). Até a spec 03 ser executada, o código continua com o prefixo `OrderHub`.
+> **Nome:** **AgroLens** (renomeação feita na spec `.kiro/specs/03-rename-agrolens/`; o código usa o prefixo `AgroLens`).
 
 Cada fase corresponde a uma pasta em `.kiro/specs/`. Toda spec declara **Conceito de SD exercitado** e **Evidência / experimento** (regra de `learning-objectives.md`).
 
@@ -22,13 +22,13 @@ O sistema deixa de ser um e-commerce (catálogo, estoque, pedido, pagamento) e p
 
 | Item existente | Situação | Uso no AgroLens |
 |---|---|---|
-| Keycloak 26, realm, clients `orderhub-web` (Authorization Code + PKCE) e `orderhub-cli` | **Mantido** | Renomeados (spec 03); roles e scopes trocados (spec 04) |
-| `OrderHub.BuildingBlocks.Auth` (JwtBearer, policies escopo + papel, claim `roles`) | **Mantido** | Policies novas: `ImagesRead`, `ImagesWrite`, `ClimateRead`, `MonitoringRead` |
+| Keycloak 26, realm, clients `agrolens-web` (Authorization Code + PKCE) e `agrolens-cli` | **Mantido** | Renomeados (spec 03); roles e scopes trocados (spec 04) |
+| `AgroLens.BuildingBlocks.Auth` (JwtBearer, policies escopo + papel, claim `roles`) | **Mantido** | Policies novas: `ImagesRead`, `ImagesWrite`, `ClimateRead`, `MonitoringRead` |
 | Gateway YARP, `/me`, cliente `/app` em JS puro com PKCE | **Mantido** | `/app` vira a tela de consulta e de envio |
 | Validação 401/403, matriz de autorização, `TestTokenGenerator` | **Mantido** | Matriz refeita com `viewer` e `uploader` |
 | Serviço Catalog (4 camadas, Result, handlers sem mediator, decorators Scrutor, FluentValidation, EF Core + Npgsql, migrations, `PendingMigrationsHealthCheck`, CorrelationId, OpenTelemetry) | **Reaproveitado como esqueleto** | Movido com `git mv` para o serviço **Images** (spec 04); domínio `Product`/`Money` removido |
 | `postgres-catalog` (PostgreSQL 17, rede `data`, healthcheck) | **Reaproveitado** | Vira `postgres-images` |
-| `OrderHub.BuildingBlocks.Messaging` (`IEventBus`, Outbox, Inbox) e `Contracts` (`EventEnvelope`) | **Mantido e implementado** | Upload publica `ImageUploadedV1` via Outbox (spec 05) |
+| `AgroLens.BuildingBlocks.Messaging` (`IEventBus`, Outbox, Inbox) e `Contracts` (`EventEnvelope`) | **Mantido e implementado** | Upload publica `ImageUploadedV1` via Outbox (spec 05) |
 | RabbitMQ 4 (filas quorum) | **Mantido** | Fila de processamento de imagens |
 | Prometheus + Grafana | **Mantido** | Métricas de fila, tempo de análise, latência; Grafana segue opcional para a disciplina |
 | Redis | **Mantido, sem uso no MVP** | Cache de consultas fechadas ao InfluxDB (fase 12) |
@@ -103,7 +103,7 @@ flowchart LR
 
 | # | Spec | Entregas | Conceito de SD | Evidência |
 |---|---|---|---|---|
-| 03 | `03-rename-agrolens` | OrderHub → AgroLens em código, realm, compose, CI, docs | Gerenciamento; identidade de emissor (`iss`/`aud`) | Token do realm antigo rejeitado com 401; `git grep -i orderhub` vazio fora do histórico |
+| 03 | `03-rename-agrolens` | Nome antigo → AgroLens em código, realm, compose, CI, docs | Gerenciamento; identidade de emissor (`iss`/`aud`) | Token do realm antigo rejeitado com 401; `git grep` do nome antigo vazio fora do histórico |
 | 04 | `04-domain-pivot-auth-profiles` | Remove e-commerce; Catalog → esqueleto Images; roles `viewer`/`uploader`; scopes e policies novos | Segurança: autorização distribuída, defesa em profundidade | Matriz 401/403/200; viewer não escreve |
 | 05 | `05-images-ingestion` | `POST /v1/images`, arquivo no volume, metadados, horário de captura (cliente/EXIF), Outbox + RabbitMQ | Desacoplamento no tempo, Outbox, arquivos | Upload responde 202 com RabbitMQ parado; nada se perde ao voltar |
 | 06 | `06-climate-influxdb` | Serviço Climate, `GET /v1/temperatures`, InfluxDB local com amostra | Integração externa, tolerância a falhas | Latência/queda injetadas no InfluxDB: timeout e circuito aberto medidos |
