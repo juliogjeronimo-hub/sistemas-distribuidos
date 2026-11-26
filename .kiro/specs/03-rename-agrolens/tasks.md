@@ -21,8 +21,19 @@ Legenda: `[ ]` pendente · `[x]` concluída · `[!]` bloqueada
 
 ## Caminhos reais (preencher na Tarefa 0)
 
-- Projetos `.csproj`: `...`
-- Arquivos com `orderhub` (contagem por pasta): `...`
+- Projetos `.csproj` (13 versionados; 11 no `OrderHub.slnx`):
+  - `src/Catalog/OrderHub.Catalog.{Domain,Application,Infrastructure,Api}/*.csproj`
+  - `src/Gateway/OrderHub.Gateway/OrderHub.Gateway.csproj`
+  - `src/building-blocks/OrderHub.BuildingBlocks.{Auth,Contracts,Messaging}/*.csproj`
+  - `tests/OrderHub.Auth.IntegrationTests`, `tests/OrderHub.BuildingBlocks.Architecture.Tests`, `tests/OrderHub.Catalog.Architecture.Tests`, `tests/catalog/OrderHub.Catalog.Api.IntegrationTests`
+  - Fora do `.slnx`: `tests/catalog/OrderHub.Catalog.Domain.UnitTests` (e a pasta `tests/catalog/OrderHub.Catalog.Application.UnitTests` tem arquivo `.cs`, mas não tem `.csproj`)
+- Arquivos com `orderhub` (`git grep -il`, 163 no total):
+  - raiz: 8 · `.github/workflows`: 1
+  - `.kiro/specs/01*`/`02*` (histórico): 17 · `.kiro/specs/03-rename-agrolens`: 3 · `.kiro/steering`: 6
+  - `deploy`: 12 + `deploy/grafana`: 3 + `deploy/keycloak`: 1
+  - `docs`: 5 · `docs/adr`: 1 · `docs/experimentos`: 4 · `docs/testing/postman`: 3
+  - `src/building-blocks`: 13 · `src/Catalog`: 56 (Api 14, Application 27, Domain 5, Infrastructure 10) · `src/Gateway`: 12
+  - `tests`: 18
 - Realm: `deploy/keycloak/orderhub-realm.json`
 - Compose: `deploy/docker-compose*.yml`
 
@@ -30,57 +41,57 @@ Legenda: `[ ]` pendente · `[x]` concluída · `[!]` bloqueada
 
 ## Tarefas
 
-- [ ] **0. Linha de base** _(Requisitos: 5, 7)_
+- [x] **0. Linha de base** _(Requisitos: 5, 7)_
   - `git grep -il orderhub | Group-Object { Split-Path $_ }` e `dotnet test OrderHub.slnx` (anotar a contagem de aprovados em *Registro*). Gerar e salvar fora do repositório um token de `alice` para o experimento (vida temporária de 1 h no realm antigo, sem commitar essa mudança).
   - *Checagem:* *Caminhos reais* sem `...` e contagem de testes anotada.
   - Commit: não necessário.
 
-- [ ] **1. Mover pastas e arquivos** _(Requisitos: 1)_
+- [x] **1. Mover pastas e arquivos** _(Requisitos: 1)_
   - `git mv` de cada pasta/arquivo `OrderHub.*` para `AgroLens.*` (src, tests, `.slnx`), do realm para `agrolens-realm.json` e do dashboard para `agrolens-foundation.json`.
   - *Checagem:* `git ls-files | Select-String 'OrderHub\.' ` vazio fora de `.kiro/specs/0[12]*`.
   - Commit: `refactor(infra)!: renomeia projetos e pastas para AgroLens`
 
-- [ ] **2. Namespaces e referências C#** _(Requisitos: 1, 6)_
+- [~] **2. Namespaces e referências C#** _(Requisitos: 1, 6)_
   - Substituir `OrderHub.` por `AgroLens.` em `*.cs`, `*.csproj`, `*.slnx`, `Directory.Build.props`, Dockerfiles; `AddOrderHubJwtAuth` → `AddAgroLensJwtAuth`; `ENTRYPOINT` dos Dockerfiles.
   - *Checagem:* `dotnet build AgroLens.slnx -c Release` sem warnings.
   - Commit: `refactor(infra)!: renomeia namespaces para AgroLens`
 
-- [ ] **3. Identidade no Keycloak** _(Requisitos: 2, 3)_
+- [~] **3. Identidade no Keycloak** _(Requisitos: 2, 3)_
   - No realm: `realm`, clients, audience mappers e redirect URIs; `Auth:ValidIssuer`/`Auth:Audience` em appsettings e compose; `TestTokenGenerator` e testes que citam issuer/audience; `app.js` (realm e `client_id`).
   - *Checagem:* `Select-String deploy/keycloak/agrolens-realm.json -Pattern '"realm": "agrolens"'` retorna resultado.
   - Commit: `refactor(auth)!: renomeia realm, clients e audience para agrolens`
 
-- [ ] **4. Compose, bancos e observabilidade** _(Requisitos: 1, 4)_
+- [~] **4. Compose, bancos e observabilidade** _(Requisitos: 1, 4)_
   - `name: agrolens`, `container_name: agrolens-*`, banco `agrolens_catalog`, usuário padrão `agrolens`, `service.name`, dashboard, `prometheus.yml` se citar nomes, `docs/variaveis-de-ambiente.md`, `deploy/COMANDOS.md`.
   - *Checagem:* `docker compose -f deploy/docker-compose.yml -f deploy/docker-compose.services.yml config -q` passa.
   - Commit: `refactor(infra)!: renomeia projeto compose e containers para agrolens`
 
-- [ ] **5. CI e Postman** _(Requisitos: 1)_
+- [~] **5. CI e Postman** _(Requisitos: 1)_
   - `SOLUTION: AgroLens.slnx` e caminhos de teste no `ci.yml`; collections, environment e globals do Postman (`docs/testing/postman/` e `postman/`).
   - *Checagem:* `Select-String .github/workflows/ci.yml -Pattern 'AgroLens.slnx'` retorna resultado.
   - Commit: `ci(infra): aponta pipeline para AgroLens.slnx`
 
-- [ ] **6. Steering e docs vivas** _(Requisitos: 7)_
+- [~] **6. Steering e docs vivas** _(Requisitos: 7)_
   - `product.md` (só o nome; o conteúdo muda na spec 04), `structure.md`, `tech.md`, `keycloak-auth.md`, `messaging-rabbitmq.md` (`agrolens.events`), `docker.md`, `git-workflow.md`, `distributed-patterns.md`; README com nota "anteriormente OrderHub"; `docs/glossario.md`.
   - *Checagem:* a consulta `git grep` do critério de aceite retorna só o README.
   - Commit: `docs(docs): atualiza steering e docs para o nome AgroLens`
 
-- [ ] **7. Subir e validar** _(Requisitos: 2, 4, 5)_
+- [~] **7. Subir e validar** _(Requisitos: 2, 4, 5)_
   - `docker compose down -v` **somente no ambiente local, após confirmar com o usuário**; depois `up --build -d`. Login de `alice` e `bob` em `/app`; `/me` 200; `iss`/`aud` novos no payload.
   - *Critério:* todos os containers `healthy`; status acima.
   - Se falhar: `docker compose logs keycloak gateway --tail 40`.
 
-- [ ] **8. Regressão** _(Requisitos: 5)_
+- [~] **8. Regressão** _(Requisitos: 5)_
   - `dotnet test AgroLens.slnx`.
   - *Checagem:* mesma contagem de aprovados da Tarefa 0.
   - Commit: não necessário se nada mudou; senão `test(auth): ajusta testes ao realm agrolens`.
 
-- [ ] **9. Experimento e relatório** _(Requisitos: 3)_
+- [~] **9. Experimento e relatório** _(Requisitos: 3)_
   - Chamar `/me` e `/catalog/v1/products` com o token antigo e com um novo; extrair o motivo do `401` dos logs. Relatório em `docs/experimentos/03-rename-agrolens.md` via `docs/templates/experiment-report.md`.
   - *Checagem:* `Test-Path docs/experimentos/03-rename-agrolens.md`.
   - Commit: `docs(auth): registra experimento de troca de emissor`
 
-- [ ] **10. Fechamento**
+- [~] **10. Fechamento**
   - Resumo de até 6 linhas.
   - Commit final, se restar algo: `chore(infra): conclui renomeação para AgroLens`
 
@@ -90,4 +101,6 @@ Legenda: `[ ]` pendente · `[x]` concluída · `[!]` bloqueada
 
 | Data/hora | Tarefa | Situação | Observação |
 |---|---|---|---|
-| | | | |
+| 2026-11-26 | 0 | concluída | Linha de base `dotnet test OrderHub.slnx` (branch `feature/agro-monitoring-spec-analysis`, `51946f8`, sem mudanças locais em `src/`/`tests/`): **10 aprovados, 1 com falha** (BuildingBlocks.Architecture 4/4; Catalog.Architecture 6/7, falha pré-existente em `Classes_Should_Be_In_Correct_Namespaces` por tipos gerados pelo compilador). `OrderHub.Auth.IntegrationTests` e `OrderHub.Catalog.Api.IntegrationTests` **não compilam** (CS9135, CS1729, CS0246, CS1503, CS0105, CA1305, CA1001). A Tarefa 8 compara com este mesmo resultado. |
+| 2026-11-26 | 0 | concluída | Token de `alice` no realm `orderhub` (1 h, `aud=orderhub-api`, `/me` → 200) salvo fora do repo em `c:\Documents\Repositorios\agrolens-exp\alice-orderhub-token.txt`. Mudanças temporárias feitas pela Admin API (`accessTokenLifespan=3600`, direct grant em `orderhub-web`, `VERIFY_PROFILE` desligado porque `alice` não tem `firstName`/`lastName`) e revertidas logo depois. O token expira 1 h após a emissão; a Tarefa 9 precisa rodar dentro desse prazo ou gerar outro token antes da Tarefa 3. |
+| 2026-11-26 | 1 | concluída | 114 caminhos renomeados com `git mv` (todos R100, sem mudança de conteúdo): pastas e arquivos `OrderHub.*` em `src/` e `tests/`, `AgroLens.slnx`, `agrolens-realm.json`, `agrolens-foundation.json` e `docs/testing/postman/agrolens.postman_environment.json` (incluído porque a checagem `Select-String` não diferencia maiúsculas). Checagem vazia. Build quebrado até a Tarefa 2. |
