@@ -4,7 +4,7 @@ namespace AgroLens.Images.Domain.Common;
 
 /// <summary>
 /// Represents a business or domain error with a stable code and a human-readable message.
-/// Codes follow the pattern "Entity.Reason" (e.g. "Product.NotFound").
+/// Codes follow the pattern "Entity.Reason" (e.g. "Image.NotFound").
 /// </summary>
 [SuppressMessage("Naming", "CA1716:Identifiers should not match keywords",
     Justification = "Error is the canonical name for this Result-pattern type; renaming would harm readability.")]

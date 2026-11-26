@@ -27,7 +27,7 @@
     const btnLogout = document.getElementById('btn-logout');
     const btnRefresh = document.getElementById('btn-refresh');
     const btnMe = document.getElementById('btn-me');
-    const btnProducts = document.getElementById('btn-products');
+    const btnImages = document.getElementById('btn-images');
     const authStatus = document.getElementById('auth-status');
     const apiStatus = document.getElementById('api-status');
     const tokenPayload = document.getElementById('token-payload');
@@ -134,7 +134,7 @@
         btnLogout.disabled = !isAuthenticated;
         btnRefresh.disabled = !refreshToken || !isAuthenticated;
         btnMe.disabled = !isAuthenticated;
-        btnProducts.disabled = !isAuthenticated;
+        btnImages.disabled = !isAuthenticated;
 
         if (isAuthenticated) {
             authStatus.textContent = 'Authenticated';
@@ -416,7 +416,7 @@
         btnLogout.addEventListener('click', logout);
         btnRefresh.addEventListener('click', () => refreshAccessToken().catch(() => {}));
         btnMe.addEventListener('click', () => apiRequest('/me'));
-        btnProducts.addEventListener('click', () => apiRequest('/catalog/v1/products'));
+        btnImages.addEventListener('click', () => apiRequest('/images/v1/images'));
     }
 
     /**

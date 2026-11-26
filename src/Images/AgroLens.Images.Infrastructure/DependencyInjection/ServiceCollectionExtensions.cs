@@ -4,7 +4,6 @@ using Microsoft.Extensions.Diagnostics.HealthChecks;
 using Microsoft.EntityFrameworkCore;
 using AgroLens.Images.Application.Abstractions;
 using AgroLens.Images.Infrastructure.Data;
-using AgroLens.Images.Infrastructure.Data.Repositories;
 
 namespace AgroLens.Images.Infrastructure.DependencyInjection;
 
@@ -24,7 +23,6 @@ public static class ServiceCollectionExtensions
             options.UseNpgsql(connectionString);
         });
 
-        services.AddScoped<IProductRepository, ProductRepository>();
         services.AddScoped<IUnitOfWork, UnitOfWork>();
 
         return services;

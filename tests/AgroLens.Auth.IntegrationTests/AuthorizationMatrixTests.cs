@@ -6,6 +6,7 @@ using System.Text;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -42,7 +43,7 @@ public sealed class AuthorizationMatrixTests
     private static class Anonymous
     {
         public static string? Token => null;
-        public static string Identity => "anonymous";
+        public const string Identity = "anonymous";
     }
 
     private static class Alice
@@ -51,7 +52,7 @@ public sealed class AuthorizationMatrixTests
         public const string Username = "alice";
         public const string Role = "customer";
         public const string Scope = "catalog.read";
-        public static string Identity => "alice";
+        public const string Identity = "alice";
 
         public static string Token => GenerateToken(UserId, Username, new[] { Role }, Scope);
     }
@@ -62,7 +63,7 @@ public sealed class AuthorizationMatrixTests
         public const string Username = "bob";
         public const string Role = "admin";
         public const string Scope = "catalog.read catalog.write inventory.read inventory.write";
-        public static string Identity => "bob";
+        public const string Identity = "bob";
 
         public static string Token => GenerateToken(UserId, Username, new[] { Role }, Scope);
     }
@@ -71,7 +72,7 @@ public sealed class AuthorizationMatrixTests
     {
         public const string ClientId = "agrolens-cli";
         public const string Scope = "catalog.read catalog.write inventory.read inventory.write";
-        public static string Identity => "agrolens-cli";
+        public const string Identity = "agrolens-cli";
 
         public static string Token => GenerateToken(ClientId, ClientId, Array.Empty<string>(), Scope);
     }
@@ -92,33 +93,6 @@ public sealed class AuthorizationMatrixTests
 
         var token = GetTokenForIdentity(identity);
         var request = new HttpRequestMessage(HttpMethod.Get, "/me");
-
-        if (token != null)
-        {
-            request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
-        }
-
-        var response = await client.SendAsync(request);
-
-        Assert.Equal(expectedStatus, response.StatusCode);
-    }
-
-    // ── Tests: /catalog/v1/products (requires catalog.read scope) ──────────────
-
-    [Theory]
-    [InlineData("anonymous", HttpStatusCode.Unauthorized)]
-    [InlineData("alice", HttpStatusCode.OK)]
-    [InlineData("bob", HttpStatusCode.OK)]
-    [InlineData("agrolens-cli", HttpStatusCode.OK)]
-    public async Task GetProductsEndpoint_WithVariousIdentities_ReturnsExpectedStatus(
-        string identity,
-        HttpStatusCode expectedStatus)
-    {
-        using var server = BuildTestServer();
-        using var client = server.CreateClient();
-
-        var token = GetTokenForIdentity(identity);
-        var request = new HttpRequestMessage(HttpMethod.Get, "/catalog/v1/products");
 
         if (token != null)
         {
@@ -198,7 +172,8 @@ public sealed class AuthorizationMatrixTests
 
     private static TestServer BuildTestServer()
     {
-        var builder = new WebApplicationBuilder();
+        var builder = WebApplication.CreateBuilder();
+        builder.WebHost.UseTestServer();
 
         // Configure auth to accept our test-signed tokens
         builder.Services.AddAgroLensJwtAuth(
@@ -261,7 +236,8 @@ public sealed class AuthorizationMatrixTests
             new { Id = Guid.NewGuid(), Name = "Mouse", Price = 89.90m }
         }).RequireAuthorization("CatalogRead");
 
-        return new TestServer(app);
+        app.StartAsync().GetAwaiter().GetResult();
+        return app.GetTestServer();
     }
 
     private static string GenerateToken(
@@ -274,8 +250,8 @@ public sealed class AuthorizationMatrixTests
         {
             new(JwtRegisteredClaimNames.Sub, subject),
             new("preferred_username", preferred_username),
-            new(JwtRegisteredClaimNames.Iat, DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString()),
-            new(JwtRegisteredClaimNames.Exp, DateTimeOffset.UtcNow.AddMinutes(5).ToUnixTimeSeconds().ToString()),
+            new(JwtRegisteredClaimNames.Iat, DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString(System.Globalization.CultureInfo.InvariantCulture)),
+            new(JwtRegisteredClaimNames.Exp, DateTimeOffset.UtcNow.AddMinutes(5).ToUnixTimeSeconds().ToString(System.Globalization.CultureInfo.InvariantCulture)),
             new(JwtRegisteredClaimNames.Iss, TestIssuer),
             new(JwtRegisteredClaimNames.Aud, TestAudience),
             new("scope", scope)

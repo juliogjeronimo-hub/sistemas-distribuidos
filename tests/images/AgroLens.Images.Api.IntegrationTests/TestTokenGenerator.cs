@@ -33,8 +33,8 @@ internal static class TestTokenGenerator
             new Claim("sub", subject),
             new Claim("iss", Issuer),
             new Claim("aud", Audience),
-            new Claim("iat", ((DateTimeOffset)DateTime.UtcNow).ToUnixTimeSeconds().ToString()),
-            new Claim("exp", ((DateTimeOffset)DateTime.UtcNow.AddHours(1)).ToUnixTimeSeconds().ToString()),
+            new Claim("iat", ((DateTimeOffset)DateTime.UtcNow).ToUnixTimeSeconds().ToString(System.Globalization.CultureInfo.InvariantCulture)),
+            new Claim("exp", ((DateTimeOffset)DateTime.UtcNow.AddHours(1)).ToUnixTimeSeconds().ToString(System.Globalization.CultureInfo.InvariantCulture)),
         };
 
         // Add scopes as space-separated string (OAuth 2.0 standard)
