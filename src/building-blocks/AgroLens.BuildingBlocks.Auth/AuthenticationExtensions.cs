@@ -16,13 +16,13 @@ public class AuthOptions
     public const string SectionName = "Auth";
 
     /// <summary>
-    /// The issuer URL (e.g., "http://keycloak:8080/realms/orderhub").
+    /// The issuer URL (e.g., "http://keycloak:8080/realms/agrolens").
     /// Used as the Authority for automatic metadata discovery.
     /// </summary>
     public string ValidIssuer { get; set; } = string.Empty;
     
     /// <summary>
-    /// The expected audience in the token (e.g., "orderhub-api").
+    /// The expected audience in the token (e.g., "agrolens-api").
     /// </summary>
     public string Audience { get; set; } = string.Empty;
     

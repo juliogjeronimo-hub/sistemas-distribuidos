@@ -4,7 +4,7 @@ public sealed class AuthOptions
 {
     public const string SectionName = "Auth";
 
-    // Keycloak issuer URL, e.g. http://keycloak:8080/realms/orderhub
+    // Keycloak issuer URL, e.g. http://keycloak:8080/realms/agrolens
     public string Authority { get; init; } = string.Empty;
 
     public string Audience { get; init; } = string.Empty;

@@ -31,7 +31,7 @@ volumes:
 services:
 
   # ─── Keycloak ─────────────────────────────────────────────────────────────
-  # Identity provider (realm "orderhub"). Reachable from "edge" for the login
+  # Identity provider (realm "agrolens"). Reachable from "edge" for the login
   # flow and from "internal" for JWT validation by the services.
   # Host ports are declared only in docker-compose.override.yml (dev).
   keycloak:
@@ -46,7 +46,7 @@ services:
       KC_HTTP_ENABLED: "true"
       KC_HEALTH_ENABLED: "true"               # exposes /health on the management port 9000
     volumes:
-      - ./keycloak/orderhub-realm.json:/opt/keycloak/data/import/orderhub-realm.json:ro
+      - ./keycloak/agrolens-realm.json:/opt/keycloak/data/import/agrolens-realm.json:ro
     networks:
       - edge
       - internal

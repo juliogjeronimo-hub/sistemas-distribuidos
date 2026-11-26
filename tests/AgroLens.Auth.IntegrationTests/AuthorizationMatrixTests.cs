@@ -16,7 +16,7 @@ using Xunit;
 namespace AgroLens.Auth.IntegrationTests;
 
 /// <summary>
-/// Authorization matrix test covering identities (anonymous, alice, bob, orderhub-cli)
+/// Authorization matrix test covering identities (anonymous, alice, bob, agrolens-cli)
 /// and protected endpoints, verifying 401/403/200 status codes as expected.
 ///
 /// Validates Requirements 2 and 3:
@@ -31,7 +31,7 @@ namespace AgroLens.Auth.IntegrationTests;
 public sealed class AuthorizationMatrixTests
 {
     private const string TestIssuer = "http://test-issuer";
-    private const string TestAudience = "orderhub-api";
+    private const string TestAudience = "agrolens-api";
     private const string TestSecret = "this-is-a-test-secret-key-that-is-long-enough-for-hs256-signing";
 
     private static readonly SecurityKey TestKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(TestSecret));
@@ -67,11 +67,11 @@ public sealed class AuthorizationMatrixTests
         public static string Token => GenerateToken(UserId, Username, new[] { Role }, Scope);
     }
 
-    private static class OrderhubCli
+    private static class AgroLensCli
     {
-        public const string ClientId = "orderhub-cli";
+        public const string ClientId = "agrolens-cli";
         public const string Scope = "catalog.read catalog.write inventory.read inventory.write";
-        public static string Identity => "orderhub-cli";
+        public static string Identity => "agrolens-cli";
 
         public static string Token => GenerateToken(ClientId, ClientId, Array.Empty<string>(), Scope);
     }
@@ -82,7 +82,7 @@ public sealed class AuthorizationMatrixTests
     [InlineData("anonymous", HttpStatusCode.Unauthorized)]
     [InlineData("alice", HttpStatusCode.OK)]
     [InlineData("bob", HttpStatusCode.OK)]
-    [InlineData("orderhub-cli", HttpStatusCode.OK)]
+    [InlineData("agrolens-cli", HttpStatusCode.OK)]
     public async Task GetMeEndpoint_WithVariousIdentities_ReturnsExpectedStatus(
         string identity,
         HttpStatusCode expectedStatus)
@@ -109,7 +109,7 @@ public sealed class AuthorizationMatrixTests
     [InlineData("anonymous", HttpStatusCode.Unauthorized)]
     [InlineData("alice", HttpStatusCode.OK)]
     [InlineData("bob", HttpStatusCode.OK)]
-    [InlineData("orderhub-cli", HttpStatusCode.OK)]
+    [InlineData("agrolens-cli", HttpStatusCode.OK)]
     public async Task GetProductsEndpoint_WithVariousIdentities_ReturnsExpectedStatus(
         string identity,
         HttpStatusCode expectedStatus)
@@ -136,7 +136,7 @@ public sealed class AuthorizationMatrixTests
     [InlineData("anonymous")]
     [InlineData("alice")]
     [InlineData("bob")]
-    [InlineData("orderhub-cli")]
+    [InlineData("agrolens-cli")]
     public async Task HealthCheckEndpoint_IsAccessibleWithoutAuth(string identity)
     {
         using var server = BuildTestServer();
@@ -166,19 +166,19 @@ public sealed class AuthorizationMatrixTests
             ("anonymous", "/me", HttpStatusCode.Unauthorized),
             ("alice (customer, catalog.read)", "/me", HttpStatusCode.OK),
             ("bob (admin, all scopes)", "/me", HttpStatusCode.OK),
-            ("orderhub-cli (service, all scopes)", "/me", HttpStatusCode.OK),
+            ("agrolens-cli (service, all scopes)", "/me", HttpStatusCode.OK),
 
             // Catalog /v1/products (requires catalog.read scope)
             ("anonymous", "/catalog/v1/products", HttpStatusCode.Unauthorized),
             ("alice (customer, catalog.read)", "/catalog/v1/products", HttpStatusCode.OK),
             ("bob (admin, all scopes)", "/catalog/v1/products", HttpStatusCode.OK),
-            ("orderhub-cli (service, all scopes)", "/catalog/v1/products", HttpStatusCode.OK),
+            ("agrolens-cli (service, all scopes)", "/catalog/v1/products", HttpStatusCode.OK),
 
             // Health endpoint (requires no auth)
             ("anonymous", "/health/live", HttpStatusCode.OK),
             ("alice (customer)", "/health/live", HttpStatusCode.OK),
             ("bob (admin)", "/health/live", HttpStatusCode.OK),
-            ("orderhub-cli (service)", "/health/live", HttpStatusCode.OK),
+            ("agrolens-cli (service)", "/health/live", HttpStatusCode.OK),
         };
 
         Assert.NotEmpty(matrix);
@@ -192,7 +192,7 @@ public sealed class AuthorizationMatrixTests
         Anonymous.Identity => null,
         Alice.Identity => Alice.Token,
         Bob.Identity => Bob.Token,
-        OrderhubCli.Identity => OrderhubCli.Token,
+        AgroLensCli.Identity => AgroLensCli.Token,
         _ => throw new ArgumentException($"Unknown identity: {identity}")
     };
 

@@ -10,8 +10,8 @@
 
     // Configuration
     const KEYCLOAK_URL = 'http://localhost:8180';
-    const REALM = 'orderhub';
-    const CLIENT_ID = 'orderhub-web';
+    const REALM = 'agrolens';
+    const CLIENT_ID = 'agrolens-web';
     const REDIRECT_URI = 'http://localhost:5000/app/';
     const SCOPES = 'openid profile email';
     const GATEWAY_URL = 'http://localhost:5000';

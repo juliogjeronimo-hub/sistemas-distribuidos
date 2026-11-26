@@ -56,8 +56,8 @@ services:
       dockerfile: src/Gateway/OrderHub.Gateway/Dockerfile
     container_name: orderhub-gateway
     environment:
-      Auth:ValidIssuer: "http://keycloak:8080/realms/orderhub"
-      Auth:Audience: "orderhub-api"
+      Auth:ValidIssuer: "http://keycloak:8080/realms/agrolens"
+      Auth:Audience: "agrolens-api"
       Auth:RequireHttpsMetadata: "false"
       ASPNETCORE_ENVIRONMENT: "Development"
     networks:
@@ -88,8 +88,8 @@ services:
       dockerfile: src/Catalog/OrderHub.Catalog.Api/Dockerfile
     container_name: orderhub-catalog
     environment:
-      Auth:ValidIssuer: "http://keycloak:8080/realms/orderhub"
-      Auth:Audience: "orderhub-api"
+      Auth:ValidIssuer: "http://keycloak:8080/realms/agrolens"
+      Auth:Audience: "agrolens-api"
       Auth:RequireHttpsMetadata: "false"
       ASPNETCORE_ENVIRONMENT: "Development"
       ConnectionStrings__Catalog: "Host=postgres-catalog;Port=5432;Username=${POSTGRES_USER:-orderhub};Password=${POSTGRES_PASSWORD:-orderhub};Database=orderhub_catalog;"

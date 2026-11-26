@@ -11,7 +11,7 @@ namespace AgroLens.Catalog.Api.IntegrationTests;
 /// </summary>
 internal static class TestTokenGenerator
 {
-    private const string Issuer = "https://keycloak:8080/realms/orderhub";
+    private const string Issuer = "https://keycloak:8080/realms/agrolens";
     private const string Audience = "catalog-api";
 
     /// <summary>
