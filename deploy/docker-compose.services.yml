@@ -1,5 +1,5 @@
-# ─── Serviços .NET ────────────────────────────────────────────────────────────
-# Gateway (YARP) e Catalog (API). Construídos a partir dos Dockerfiles locais.
+﻿# ─── Serviços .NET ────────────────────────────────────────────────────────────
+# Gateway (YARP) e Images (API). Construídos a partir dos Dockerfiles locais.
 # Integram-se com a infraestrutura base (Keycloak, RabbitMQ, Redis, etc).
 #
 # As portas e configurações de dev são declaradas em docker-compose.override.yml.
@@ -15,27 +15,27 @@ networks:
     driver: bridge
 
 volumes:
-  postgres-catalog-data:
+  postgres-images-data:
 
 services:
 
-  # ─── PostgreSQL (Catalog) ──────────────────────────────────────────────────
-  # Dedicated PostgreSQL 17 instance for the Catalog service.
+  # ─── PostgreSQL (Images) ──────────────────────────────────────────────────
+  # Dedicated PostgreSQL 17 instance for the Images service.
   # Lives on the "data" network, not exposed to host except in "debug" profile.
-  # Health check ensures the database is ready before the Catalog starts.
-  postgres-catalog:
+  # Health check ensures the database is ready before the Images starts.
+  postgres-images:
     image: postgres:17-alpine
-    container_name: agrolens-postgres-catalog
+    container_name: agrolens-postgres-images
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-agrolens}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-agrolens}
-      POSTGRES_DB: agrolens_catalog
+      POSTGRES_DB: agrolens_images
     volumes:
-      - postgres-catalog-data:/var/lib/postgresql/data
+      - postgres-images-data:/var/lib/postgresql/data
     networks:
       - data
     healthcheck:
-      test: ["CMD", "pg_isready", "-U", "agrolens", "-d", "agrolens_catalog"]
+      test: ["CMD", "pg_isready", "-U", "agrolens", "-d", "agrolens_images"]
       interval: 10s
       timeout: 5s
       retries: 10
@@ -46,7 +46,7 @@ services:
 
   # ─── Gateway ──────────────────────────────────────────────────────────────
   # YARP (reverse proxy). Ponto de entrada único para a plataforma.
-  # Orquestra rotas para Catalog e futuros serviços, injeta trace headers,
+  # Orquestra rotas para Images e futuros serviços, injeta trace headers,
   # valida JWT (delegado ao JwtBearer middleware).
   #
   # Port mapping e ASPNETCORE_ENVIRONMENT: declarados em docker-compose.override.yml.
@@ -76,30 +76,30 @@ services:
     mem_limit: 256m
     restart: unless-stopped
 
-  # ─── Catalog ──────────────────────────────────────────────────────────────
+  # ─── Images ──────────────────────────────────────────────────────────────
   # API de produtos. Esqueleto funcional com autenticação JWT.
   # Fase 02a: login de usuários e validação de tokens.
   # Fase 02b: persistência em banco com EF Core.
   #
   # Port mapping e ASPNETCORE_ENVIRONMENT: declarados em docker-compose.override.yml.
-  catalog:
+  images:
     build:
       context: ../
-      dockerfile: src/Catalog/AgroLens.Catalog.Api/Dockerfile
-    container_name: agrolens-catalog
+      dockerfile: src/Images/AgroLens.Images.Api/Dockerfile
+    container_name: agrolens-images
     environment:
       Auth:ValidIssuer: "http://keycloak:8080/realms/agrolens"
       Auth:Audience: "agrolens-api"
       Auth:RequireHttpsMetadata: "false"
       ASPNETCORE_ENVIRONMENT: "Development"
-      ConnectionStrings__Catalog: "Host=postgres-catalog;Port=5432;Username=${POSTGRES_USER:-agrolens};Password=${POSTGRES_PASSWORD:-agrolens};Database=agrolens_catalog;"
+      ConnectionStrings__Images: "Host=postgres-images;Port=5432;Username=${POSTGRES_USER:-agrolens};Password=${POSTGRES_PASSWORD:-agrolens};Database=agrolens_images;"
     networks:
       - internal
       - data
     depends_on:
       keycloak:
         condition: service_healthy
-      postgres-catalog:
+      postgres-images:
         condition: service_healthy
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:8080/health/ready"]

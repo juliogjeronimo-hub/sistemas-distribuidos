@@ -1,4 +1,4 @@
-# Exposes databases to the host for debugging only. Compose profiles disable
+﻿# Exposes databases to the host for debugging only. Compose profiles disable
 # whole services, so host ports for databases live in this opt-in file instead.
 #
 #   docker compose -f docker-compose.yml -f docker-compose.services.yml \
@@ -7,6 +7,6 @@
 name: agrolens
 
 services:
-  postgres-catalog:
+  postgres-images:
     ports:
       - "5432:5432"

@@ -1,6 +1,6 @@
-# ─── Plataforma compartilhada de infraestrutura ───────────────────────────────
+﻿# ─── Plataforma compartilhada de infraestrutura ───────────────────────────────
 # Base com a infra comum a todos os serviços: Keycloak, RabbitMQ, Redis,
-# Prometheus e Grafana. Os serviços .NET (Catalog, Gateway) vivem em
+# Prometheus e Grafana. Os serviços .NET (Images, Gateway) vivem em
 # docker-compose.services.yml; as portas de host de dev, em
 # docker-compose.override.yml.
 #
@@ -107,7 +107,7 @@ services:
 
   # ─── Prometheus ─────────────────────────────────────────────────────────────
   # Metrics collector. Scrapes the targets declared in prometheus.yml (jobs
-  # "prometheus", "catalog", "gateway"). Reachable only from "internal"; the
+  # "prometheus", "images", "gateway"). Reachable only from "internal"; the
   # host port (9090) is declared solely in docker-compose.override.yml (dev).
   prometheus:
     image: prom/prometheus:v3.1.0

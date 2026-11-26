@@ -1,4 +1,4 @@
-# ─── Overrides de desenvolvimento ─────────────────────────────────────────────
+﻿# ─── Overrides de desenvolvimento ─────────────────────────────────────────────
 # Expõe portas ao host para facilitar o desenvolvimento local e o acesso direto
 # às ferramentas de observabilidade.
 #
@@ -47,8 +47,8 @@ services:
     environment:
       ASPNETCORE_ENVIRONMENT: Development
 
-  # ─── Catalog ──────────────────────────────────────────────────────────────
-  catalog:
+  # ─── Images ──────────────────────────────────────────────────────────────
+  images:
     ports:
       - "5001:8080"
     environment:
