@@ -58,4 +58,6 @@ appsettings.*.local.json
 deploy/run-checks.ps1
 
 ## Postman (exportações YAML de ambiente)
-deploy/OrderHub\ —\ *
+deploy/*\ —\ *.environment.yaml
+## Logs de build gerados localmente
+deploy/build.log
