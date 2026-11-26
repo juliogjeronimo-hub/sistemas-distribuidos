@@ -1,7 +1,7 @@
 using FluentValidation;
-using OrderHub.Catalog.Application.UseCases.Queries;
+using AgroLens.Catalog.Application.UseCases.Queries;
 
-namespace OrderHub.Catalog.Application.UseCases.Validators;
+namespace AgroLens.Catalog.Application.UseCases.Validators;
 
 internal sealed class ListProductsQueryValidator : AbstractValidator<ListProductsQuery>
 {

@@ -1,4 +1,4 @@
-namespace OrderHub.BuildingBlocks.Messaging.Inbox;
+namespace AgroLens.BuildingBlocks.Messaging.Inbox;
 
 /// <summary>
 /// Persistence-agnostic description of a message recorded in the idempotency inbox

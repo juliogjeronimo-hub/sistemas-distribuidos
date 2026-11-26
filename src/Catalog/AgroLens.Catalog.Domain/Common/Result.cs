@@ -1,4 +1,4 @@
-namespace OrderHub.Catalog.Domain.Common;
+namespace AgroLens.Catalog.Domain.Common;
 
 // Instances are created through the non-generic Result factory rather than static
 // members here, which keeps those factories off the generic type (avoids CA1000).

@@ -13,7 +13,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\OrderHub.Catalog.Domain\OrderHub.Catalog.Domain.csproj" />
+    <ProjectReference Include="..\AgroLens.Catalog.Domain\AgroLens.Catalog.Domain.csproj" />
   </ItemGroup>
 
 </Project>

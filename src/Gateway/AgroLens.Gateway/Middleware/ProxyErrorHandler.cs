@@ -1,6 +1,6 @@
 using Yarp.ReverseProxy.Forwarder;
 
-namespace OrderHub.Gateway.Middleware;
+namespace AgroLens.Gateway.Middleware;
 
 /// <summary>
 /// Translates YARP forwarding failures into a 503 response. It runs after the

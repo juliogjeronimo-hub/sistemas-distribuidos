@@ -4,7 +4,7 @@ using Microsoft.Extensions.Configuration;
 using Testcontainers.PostgreSql;
 using Xunit;
 
-namespace OrderHub.Catalog.Api.IntegrationTests;
+namespace AgroLens.Catalog.Api.IntegrationTests;
 
 /// <summary>
 /// Spins up a real PostgreSQL container before the test session and tears it down

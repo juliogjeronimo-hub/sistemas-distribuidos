@@ -1,4 +1,4 @@
-namespace OrderHub.BuildingBlocks.Messaging.Outbox;
+namespace AgroLens.BuildingBlocks.Messaging.Outbox;
 
 /// <summary>
 /// Drains pending messages for the publisher background service and marks them

@@ -1,6 +1,6 @@
 using Microsoft.AspNetCore.Authorization;
 
-namespace OrderHub.Catalog.Api.Auth;
+namespace AgroLens.Catalog.Api.Auth;
 
 /// <summary>
 /// Custom authorization requirement that checks whether the authenticated user's

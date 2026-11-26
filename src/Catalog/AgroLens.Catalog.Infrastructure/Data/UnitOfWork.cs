@@ -1,6 +1,6 @@
-using OrderHub.Catalog.Application.Abstractions;
+using AgroLens.Catalog.Application.Abstractions;
 
-namespace OrderHub.Catalog.Infrastructure.Data;
+namespace AgroLens.Catalog.Infrastructure.Data;
 
 internal sealed class UnitOfWork : IUnitOfWork
 {

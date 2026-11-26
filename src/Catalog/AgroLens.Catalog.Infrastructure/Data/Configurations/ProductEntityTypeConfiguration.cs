@@ -1,9 +1,9 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
-using OrderHub.Catalog.Domain.Aggregates;
-using OrderHub.Catalog.Domain.ValueObjects;
+using AgroLens.Catalog.Domain.Aggregates;
+using AgroLens.Catalog.Domain.ValueObjects;
 
-namespace OrderHub.Catalog.Infrastructure.Data.Configurations;
+namespace AgroLens.Catalog.Infrastructure.Data.Configurations;
 
 public sealed class ProductEntityTypeConfiguration : IEntityTypeConfiguration<Product>
 {

@@ -1,6 +1,6 @@
 using System.Security.Claims;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
-using OrderHub.BuildingBlocks.Auth;
+using AgroLens.BuildingBlocks.Auth;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -9,7 +9,7 @@ builder.Services.AddReverseProxy()
 
 builder.Services.AddHealthChecks();
 
-builder.Services.AddOrderHubJwtAuth(builder.Configuration);
+builder.Services.AddAgroLensJwtAuth(builder.Configuration);
 
 var app = builder.Build();
 

@@ -1,7 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 
-namespace OrderHub.Catalog.Infrastructure.Data;
+namespace AgroLens.Catalog.Infrastructure.Data;
 
 // The service must not report ready while the schema is behind the model: requests would
 // fail with "relation does not exist" instead of being held back by the load balancer.

@@ -1,9 +1,9 @@
 using FluentValidation;
 using Microsoft.Extensions.Logging;
-using OrderHub.Catalog.Application.Abstractions.Messaging;
-using OrderHub.Catalog.Domain.Common;
+using AgroLens.Catalog.Application.Abstractions.Messaging;
+using AgroLens.Catalog.Domain.Common;
 
-namespace OrderHub.Catalog.Application.Decorators;
+namespace AgroLens.Catalog.Application.Decorators;
 
 // When no validator is registered the command passes through unchanged, so a
 // validator can be added later without touching the handler.

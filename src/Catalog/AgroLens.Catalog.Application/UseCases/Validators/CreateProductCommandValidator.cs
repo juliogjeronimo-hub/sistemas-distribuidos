@@ -1,7 +1,7 @@
 using FluentValidation;
-using OrderHub.Catalog.Application.UseCases.Commands;
+using AgroLens.Catalog.Application.UseCases.Commands;
 
-namespace OrderHub.Catalog.Application.UseCases.Validators;
+namespace AgroLens.Catalog.Application.UseCases.Validators;
 
 internal sealed class CreateProductCommandValidator : AbstractValidator<CreateProductCommand>
 {

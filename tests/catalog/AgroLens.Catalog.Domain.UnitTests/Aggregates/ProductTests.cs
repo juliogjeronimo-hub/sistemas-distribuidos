@@ -1,8 +1,8 @@
-using OrderHub.Catalog.Domain.Aggregates;
-using OrderHub.Catalog.Domain.ValueObjects;
+using AgroLens.Catalog.Domain.Aggregates;
+using AgroLens.Catalog.Domain.ValueObjects;
 using Xunit;
 
-namespace OrderHub.Catalog.Domain.UnitTests.Aggregates;
+namespace AgroLens.Catalog.Domain.UnitTests.Aggregates;
 
 public class ProductTests
 {

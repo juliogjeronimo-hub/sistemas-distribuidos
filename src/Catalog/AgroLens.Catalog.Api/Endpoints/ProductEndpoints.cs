@@ -1,13 +1,13 @@
-using OrderHub.Catalog.Application.Abstractions.Messaging;
+using AgroLens.Catalog.Application.Abstractions.Messaging;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.HttpResults;
-using OrderHub.Catalog.Application.UseCases.Commands;
-using OrderHub.Catalog.Application.UseCases.DTOs;
-using OrderHub.Catalog.Application.UseCases.Queries;
-using OrderHub.Catalog.Api.Auth;
-using OrderHub.Catalog.Domain.Common;
+using AgroLens.Catalog.Application.UseCases.Commands;
+using AgroLens.Catalog.Application.UseCases.DTOs;
+using AgroLens.Catalog.Application.UseCases.Queries;
+using AgroLens.Catalog.Api.Auth;
+using AgroLens.Catalog.Domain.Common;
 
-namespace OrderHub.Catalog.Api.Endpoints;
+namespace AgroLens.Catalog.Api.Endpoints;
 
 internal static class ProductEndpoints
 {

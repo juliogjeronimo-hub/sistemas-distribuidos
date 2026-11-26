@@ -1,4 +1,4 @@
-namespace OrderHub.BuildingBlocks.Auth;
+namespace AgroLens.BuildingBlocks.Auth;
 
 /// <summary>
 /// Marker class for the BuildingBlocks.Auth assembly.

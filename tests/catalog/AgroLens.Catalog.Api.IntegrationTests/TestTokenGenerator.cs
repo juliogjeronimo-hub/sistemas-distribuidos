@@ -3,7 +3,7 @@ using System.Security.Claims;
 using System.Text;
 using Microsoft.IdentityModel.Tokens;
 
-namespace OrderHub.Catalog.Api.IntegrationTests;
+namespace AgroLens.Catalog.Api.IntegrationTests;
 
 /// <summary>
 /// Generates valid JWT tokens for testing authorization policies.

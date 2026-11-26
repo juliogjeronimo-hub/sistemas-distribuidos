@@ -1,4 +1,4 @@
-namespace OrderHub.BuildingBlocks.Messaging.Outbox;
+namespace AgroLens.BuildingBlocks.Messaging.Outbox;
 
 /// <summary>
 /// Persistence-agnostic description of a message stored in the transactional outbox

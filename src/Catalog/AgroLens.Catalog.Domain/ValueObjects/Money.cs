@@ -1,6 +1,6 @@
-using OrderHub.Catalog.Domain.Common;
+using AgroLens.Catalog.Domain.Common;
 
-namespace OrderHub.Catalog.Domain.ValueObjects;
+namespace AgroLens.Catalog.Domain.ValueObjects;
 
 /// <summary>
 /// Represents a monetary value in BRL currency.

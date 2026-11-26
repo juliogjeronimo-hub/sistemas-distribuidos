@@ -10,7 +10,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\..\src\building-blocks\OrderHub.BuildingBlocks.Auth\OrderHub.BuildingBlocks.Auth.csproj" />
+    <ProjectReference Include="..\..\..\src\building-blocks\AgroLens.BuildingBlocks.Auth\AgroLens.BuildingBlocks.Auth.csproj" />
   </ItemGroup>
 
   <ItemGroup>
@@ -35,8 +35,8 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\OrderHub.Catalog.Application\OrderHub.Catalog.Application.csproj" />
-    <ProjectReference Include="..\OrderHub.Catalog.Infrastructure\OrderHub.Catalog.Infrastructure.csproj" />
+    <ProjectReference Include="..\AgroLens.Catalog.Application\AgroLens.Catalog.Application.csproj" />
+    <ProjectReference Include="..\AgroLens.Catalog.Infrastructure\AgroLens.Catalog.Infrastructure.csproj" />
   </ItemGroup>
 
 </Project>

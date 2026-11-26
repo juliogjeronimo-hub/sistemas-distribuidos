@@ -17,9 +17,9 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\src\building-blocks\OrderHub.BuildingBlocks.Auth\OrderHub.BuildingBlocks.Auth.csproj" />
-    <ProjectReference Include="..\..\src\building-blocks\OrderHub.BuildingBlocks.Contracts\OrderHub.BuildingBlocks.Contracts.csproj" />
-    <ProjectReference Include="..\..\src\building-blocks\OrderHub.BuildingBlocks.Messaging\OrderHub.BuildingBlocks.Messaging.csproj" />
+    <ProjectReference Include="..\..\src\building-blocks\AgroLens.BuildingBlocks.Auth\AgroLens.BuildingBlocks.Auth.csproj" />
+    <ProjectReference Include="..\..\src\building-blocks\AgroLens.BuildingBlocks.Contracts\AgroLens.BuildingBlocks.Contracts.csproj" />
+    <ProjectReference Include="..\..\src\building-blocks\AgroLens.BuildingBlocks.Messaging\AgroLens.BuildingBlocks.Messaging.csproj" />
   </ItemGroup>
 
 </Project>

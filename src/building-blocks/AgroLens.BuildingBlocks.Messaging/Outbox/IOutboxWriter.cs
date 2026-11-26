@@ -1,4 +1,4 @@
-namespace OrderHub.BuildingBlocks.Messaging.Outbox;
+namespace AgroLens.BuildingBlocks.Messaging.Outbox;
 
 /// <summary>
 /// Appends a message to the outbox within the current aggregate transaction.

@@ -4,11 +4,11 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
-using OrderHub.Catalog.Infrastructure.Data;
+using AgroLens.Catalog.Infrastructure.Data;
 
 #nullable disable
 
-namespace OrderHub.Catalog.Infrastructure.Migrations
+namespace AgroLens.Catalog.Infrastructure.Migrations
 {
     [DbContext(typeof(CatalogDbContext))]
     partial class CatalogDbContextModelSnapshot : ModelSnapshot
@@ -22,7 +22,7 @@ namespace OrderHub.Catalog.Infrastructure.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
-            modelBuilder.Entity("OrderHub.Catalog.Domain.Aggregates.Product", b =>
+            modelBuilder.Entity("AgroLens.Catalog.Domain.Aggregates.Product", b =>
                 {
                     b.Property<Guid>("Id")
                         .HasColumnType("uuid");
@@ -53,7 +53,7 @@ namespace OrderHub.Catalog.Infrastructure.Migrations
                     b.Property<DateTime>("UpdatedAt")
                         .HasColumnType("timestamp with time zone");
 
-                    b.ComplexProperty<OrderHub.Catalog.Domain.ValueObjects.Money>("Price", "OrderHub.Catalog.Domain.Aggregates.Product.Price#Money", b1 =>
+                    b.ComplexProperty<AgroLens.Catalog.Domain.ValueObjects.Money>("Price", "AgroLens.Catalog.Domain.Aggregates.Product.Price#Money", b1 =>
                         {
                             b1.IsRequired();
 

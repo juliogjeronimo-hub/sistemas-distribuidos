@@ -1,4 +1,4 @@
-namespace OrderHub.Catalog.Application.Abstractions;
+namespace AgroLens.Catalog.Application.Abstractions;
 
 // Port exposing the caller's identity to handlers; implemented in the Api layer
 // via HttpContext and stubbable in tests.

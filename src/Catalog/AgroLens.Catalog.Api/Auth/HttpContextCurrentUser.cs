@@ -1,8 +1,8 @@
 using System.Security.Claims;
 using Microsoft.AspNetCore.Http;
-using OrderHub.Catalog.Application.Abstractions;
+using AgroLens.Catalog.Application.Abstractions;
 
-namespace OrderHub.Catalog.Api.Auth;
+namespace AgroLens.Catalog.Api.Auth;
 
 // Registered as Scoped so it captures the per-request HttpContext.
 internal sealed class HttpContextCurrentUser(IHttpContextAccessor httpContextAccessor) : ICurrentUser

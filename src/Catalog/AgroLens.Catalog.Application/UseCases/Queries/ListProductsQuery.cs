@@ -1,7 +1,7 @@
-using OrderHub.Catalog.Application.Abstractions.Messaging;
-using OrderHub.Catalog.Application.UseCases.DTOs;
+using AgroLens.Catalog.Application.Abstractions.Messaging;
+using AgroLens.Catalog.Application.UseCases.DTOs;
 
-namespace OrderHub.Catalog.Application.UseCases.Queries;
+namespace AgroLens.Catalog.Application.UseCases.Queries;
 
 public sealed record ListProductsQuery(
     int Page,

@@ -1,9 +1,9 @@
 using FluentValidation;
 using Microsoft.Extensions.DependencyInjection;
-using OrderHub.Catalog.Application.Abstractions.Messaging;
-using OrderHub.Catalog.Application.Decorators;
+using AgroLens.Catalog.Application.Abstractions.Messaging;
+using AgroLens.Catalog.Application.Decorators;
 
-namespace OrderHub.Catalog.Application.DependencyInjection;
+namespace AgroLens.Catalog.Application.DependencyInjection;
 
 public static class ApplicationServiceCollectionExtensions
 {

@@ -1,6 +1,6 @@
-using OrderHub.Catalog.Domain.Common;
+using AgroLens.Catalog.Domain.Common;
 
-namespace OrderHub.Catalog.Application.Abstractions.Messaging;
+namespace AgroLens.Catalog.Application.Abstractions.Messaging;
 
 // Query handlers must be side-effect-free.
 public interface IQueryHandler<TQuery, TResponse>

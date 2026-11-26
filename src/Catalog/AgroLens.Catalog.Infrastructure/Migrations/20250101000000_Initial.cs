@@ -1,11 +1,11 @@
 using System;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Migrations;
-using OrderHub.Catalog.Infrastructure.Data;
+using AgroLens.Catalog.Infrastructure.Data;
 
 #nullable disable
 
-namespace OrderHub.Catalog.Infrastructure.Migrations;
+namespace AgroLens.Catalog.Infrastructure.Migrations;
 
 // Without these attributes EF Core does not discover the migration, so Migrate() runs
 // without creating the "products" table.

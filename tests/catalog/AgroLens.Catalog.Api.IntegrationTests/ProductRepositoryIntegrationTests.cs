@@ -1,13 +1,13 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
-using OrderHub.Catalog.Application.Abstractions;
-using OrderHub.Catalog.Domain.Aggregates;
-using OrderHub.Catalog.Domain.ValueObjects;
-using OrderHub.Catalog.Infrastructure.Data;
+using AgroLens.Catalog.Application.Abstractions;
+using AgroLens.Catalog.Domain.Aggregates;
+using AgroLens.Catalog.Domain.ValueObjects;
+using AgroLens.Catalog.Infrastructure.Data;
 using Testcontainers.PostgreSql;
 using Xunit;
 
-namespace OrderHub.Catalog.Api.IntegrationTests;
+namespace AgroLens.Catalog.Api.IntegrationTests;
 
 /// <summary>
 /// Integration test for ProductRepository using a real PostgreSQL container.
@@ -58,7 +58,7 @@ public sealed class ProductRepositoryIntegrationTests : IAsyncLifetime
             var context = sp.GetRequiredService<CatalogDbContext>();
             // Create ProductRepository using reflection to access the internal type
             var repoType = typeof(CatalogDbContext).Assembly
-                .GetType("OrderHub.Catalog.Infrastructure.Data.Repositories.ProductRepository")
+                .GetType("AgroLens.Catalog.Infrastructure.Data.Repositories.ProductRepository")
                 ?? throw new InvalidOperationException("ProductRepository type not found");
             return (IProductRepository)Activator.CreateInstance(repoType, context)!;
         });

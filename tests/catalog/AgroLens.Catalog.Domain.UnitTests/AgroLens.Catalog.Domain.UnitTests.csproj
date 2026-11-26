@@ -17,7 +17,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\..\src\Catalog\OrderHub.Catalog.Domain\OrderHub.Catalog.Domain.csproj" />
+    <ProjectReference Include="..\..\..\src\Catalog\AgroLens.Catalog.Domain\AgroLens.Catalog.Domain.csproj" />
   </ItemGroup>
 
 </Project>

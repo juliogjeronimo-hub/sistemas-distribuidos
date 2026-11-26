@@ -1,11 +1,11 @@
 using NetArchTest.Rules;
-using OrderHub.Catalog.Api;
-using OrderHub.Catalog.Application;
-using OrderHub.Catalog.Domain;
-using OrderHub.Catalog.Infrastructure;
+using AgroLens.Catalog.Api;
+using AgroLens.Catalog.Application;
+using AgroLens.Catalog.Domain;
+using AgroLens.Catalog.Infrastructure;
 using Xunit;
 
-namespace OrderHub.Catalog.Architecture.Tests;
+namespace AgroLens.Catalog.Architecture.Tests;
 
 /// <summary>
 /// Validates Clean Architecture dependency rules for the Catalog bounded context.
@@ -37,13 +37,13 @@ public class CatalogArchitectureTests
 
     // ─── Namespace constants ────────────────────────────────────────────────────
 
-    private const string DomainNs         = "OrderHub.Catalog.Domain";
-    private const string ApplicationNs    = "OrderHub.Catalog.Application";
-    private const string InfrastructureNs = "OrderHub.Catalog.Infrastructure";
-    private const string ApiNs            = "OrderHub.Catalog.Api";
+    private const string DomainNs         = "AgroLens.Catalog.Domain";
+    private const string ApplicationNs    = "AgroLens.Catalog.Application";
+    private const string InfrastructureNs = "AgroLens.Catalog.Infrastructure";
+    private const string ApiNs            = "AgroLens.Catalog.Api";
 
     // Shared technical contracts/utilities — the only permitted cross-project dependency.
-    private const string BuildingBlocksNs = "OrderHub.BuildingBlocks";
+    private const string BuildingBlocksNs = "AgroLens.BuildingBlocks";
 
     // ─── Tests ─────────────────────────────────────────────────────────────────
 
@@ -138,7 +138,7 @@ public class CatalogArchitectureTests
     [Fact]
     public void Classes_Should_Be_In_Correct_Namespaces()
     {
-        // Domain types should be in OrderHub.Catalog.Domain.*
+        // Domain types should be in AgroLens.Catalog.Domain.*
         var domainResult = Types.InAssembly(DomainAssembly)
             .Should()
             .ResideInNamespaceStartingWith(DomainNs)
@@ -148,7 +148,7 @@ public class CatalogArchitectureTests
             $"Domain types must reside in {DomainNs} namespace. " +
             $"Violating types: {string.Join(", ", domainResult.FailingTypes ?? [])}");
 
-        // Application types should be in OrderHub.Catalog.Application.*
+        // Application types should be in AgroLens.Catalog.Application.*
         var applicationResult = Types.InAssembly(ApplicationAssembly)
             .Should()
             .ResideInNamespaceStartingWith(ApplicationNs)
@@ -158,7 +158,7 @@ public class CatalogArchitectureTests
             $"Application types must reside in {ApplicationNs} namespace. " +
             $"Violating types: {string.Join(", ", applicationResult.FailingTypes ?? [])}");
 
-        // Infrastructure types should be in OrderHub.Catalog.Infrastructure.*
+        // Infrastructure types should be in AgroLens.Catalog.Infrastructure.*
         var infrastructureResult = Types.InAssembly(InfrastructureAssembly)
             .Should()
             .ResideInNamespaceStartingWith(InfrastructureNs)
@@ -168,7 +168,7 @@ public class CatalogArchitectureTests
             $"Infrastructure types must reside in {InfrastructureNs} namespace. " +
             $"Violating types: {string.Join(", ", infrastructureResult.FailingTypes ?? [])}");
 
-        // Api types should be in OrderHub.Catalog.Api.*
+        // Api types should be in AgroLens.Catalog.Api.*
         var apiResult = Types.InAssembly(ApiAssembly)
             .Should()
             .ResideInNamespaceStartingWith(ApiNs)
@@ -190,8 +190,8 @@ public class CatalogArchitectureTests
     {
         // Verify each layer doesn't depend on other services
         // We do this by checking assembly-level dependencies (foreign service projects)
-        const string catalogPrefix = "OrderHub.Catalog";
-        const string buildingBlocksPrefix = "OrderHub.BuildingBlocks";
+        const string catalogPrefix = "AgroLens.Catalog";
+        const string buildingBlocksPrefix = "AgroLens.BuildingBlocks";
 
         var allLayerAssemblies = new[]
         {
@@ -206,9 +206,9 @@ public class CatalogArchitectureTests
             // Get all referenced assemblies from this layer
             var referencedAssemblies = assembly.GetReferencedAssemblies();
 
-            // Filter for OrderHub.* namespaces that are NOT Catalog.* and NOT BuildingBlocks
+            // Filter for AgroLens.* namespaces that are NOT Catalog.* and NOT BuildingBlocks
             var foreignServiceReferences = referencedAssemblies
-                .Where(a => (a.Name?.StartsWith("OrderHub.", StringComparison.Ordinal) ?? false)
+                .Where(a => (a.Name?.StartsWith("AgroLens.", StringComparison.Ordinal) ?? false)
                          && !(a.Name?.StartsWith(catalogPrefix, StringComparison.Ordinal) ?? false)
                          && !(a.Name?.StartsWith(buildingBlocksPrefix, StringComparison.Ordinal) ?? false))
                 .Select(a => a.Name)

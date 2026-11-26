@@ -1,11 +1,11 @@
 using System.Reflection;
 using NetArchTest.Rules;
-using OrderHub.BuildingBlocks.Auth;
-using OrderHub.BuildingBlocks.Contracts;
-using OrderHub.BuildingBlocks.Messaging;
+using AgroLens.BuildingBlocks.Auth;
+using AgroLens.BuildingBlocks.Contracts;
+using AgroLens.BuildingBlocks.Messaging;
 using Xunit;
 
-namespace OrderHub.BuildingBlocks.Architecture.Tests;
+namespace AgroLens.BuildingBlocks.Architecture.Tests;
 
 /// <summary>
 /// Validates that the shared BuildingBlocks never depend on a service bounded context.
@@ -22,12 +22,12 @@ public class BuildingBlocksArchitectureTests
 
     private static readonly string[] ServiceNamespaces =
     [
-        "OrderHub.Catalog",
-        "OrderHub.Inventory",
-        "OrderHub.Orders",
-        "OrderHub.Payments",
-        "OrderHub.Notifications",
-        "OrderHub.Gateway",
+        "AgroLens.Catalog",
+        "AgroLens.Inventory",
+        "AgroLens.Orders",
+        "AgroLens.Payments",
+        "AgroLens.Notifications",
+        "AgroLens.Gateway",
     ];
 
     [Fact]

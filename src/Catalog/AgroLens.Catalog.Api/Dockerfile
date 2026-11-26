@@ -4,29 +4,29 @@ WORKDIR /src
 
 COPY Directory.Build.props ./
 
-COPY src/building-blocks/OrderHub.BuildingBlocks.Auth/OrderHub.BuildingBlocks.Auth.csproj \
-     src/building-blocks/OrderHub.BuildingBlocks.Auth/
-COPY src/Catalog/OrderHub.Catalog.Domain/OrderHub.Catalog.Domain.csproj \
-     src/Catalog/OrderHub.Catalog.Domain/
-COPY src/Catalog/OrderHub.Catalog.Application/OrderHub.Catalog.Application.csproj \
-     src/Catalog/OrderHub.Catalog.Application/
-COPY src/Catalog/OrderHub.Catalog.Infrastructure/OrderHub.Catalog.Infrastructure.csproj \
-     src/Catalog/OrderHub.Catalog.Infrastructure/
-COPY src/Catalog/OrderHub.Catalog.Api/OrderHub.Catalog.Api.csproj \
-     src/Catalog/OrderHub.Catalog.Api/
+COPY src/building-blocks/AgroLens.BuildingBlocks.Auth/AgroLens.BuildingBlocks.Auth.csproj \
+     src/building-blocks/AgroLens.BuildingBlocks.Auth/
+COPY src/Catalog/AgroLens.Catalog.Domain/AgroLens.Catalog.Domain.csproj \
+     src/Catalog/AgroLens.Catalog.Domain/
+COPY src/Catalog/AgroLens.Catalog.Application/AgroLens.Catalog.Application.csproj \
+     src/Catalog/AgroLens.Catalog.Application/
+COPY src/Catalog/AgroLens.Catalog.Infrastructure/AgroLens.Catalog.Infrastructure.csproj \
+     src/Catalog/AgroLens.Catalog.Infrastructure/
+COPY src/Catalog/AgroLens.Catalog.Api/AgroLens.Catalog.Api.csproj \
+     src/Catalog/AgroLens.Catalog.Api/
 
-RUN dotnet restore src/Catalog/OrderHub.Catalog.Api/OrderHub.Catalog.Api.csproj
+RUN dotnet restore src/Catalog/AgroLens.Catalog.Api/AgroLens.Catalog.Api.csproj
 
 COPY src/ src/
 
-RUN dotnet build src/Catalog/OrderHub.Catalog.Api/OrderHub.Catalog.Api.csproj \
+RUN dotnet build src/Catalog/AgroLens.Catalog.Api/AgroLens.Catalog.Api.csproj \
     --no-restore \
     --configuration Release
 
 # ─── Stage 2: publish ─────────────────────────────────────────────────────────
 FROM build AS publish
 
-RUN dotnet publish src/Catalog/OrderHub.Catalog.Api/OrderHub.Catalog.Api.csproj \
+RUN dotnet publish src/Catalog/AgroLens.Catalog.Api/AgroLens.Catalog.Api.csproj \
     --no-build \
     --configuration Release \
     --self-contained false \
@@ -48,4 +48,4 @@ USER $APP_UID
 
 EXPOSE 8080
 
-ENTRYPOINT ["dotnet", "OrderHub.Catalog.Api.dll"]
+ENTRYPOINT ["dotnet", "AgroLens.Catalog.Api.dll"]

@@ -1,7 +1,7 @@
 using Microsoft.EntityFrameworkCore;
-using OrderHub.Catalog.Infrastructure.Data;
+using AgroLens.Catalog.Infrastructure.Data;
 
-namespace OrderHub.Catalog.Api.Middleware;
+namespace AgroLens.Catalog.Api.Middleware;
 
 public static class MigrationExtensions
 {

@@ -1,7 +1,7 @@
-namespace OrderHub.BuildingBlocks.Auth;
+namespace AgroLens.BuildingBlocks.Auth;
 
 /// <summary>
-/// Authorization policy names for OrderHub APIs.
+/// Authorization policy names for AgroLens APIs.
 /// </summary>
 public static class Policies
 {
@@ -13,7 +13,7 @@ public static class Policies
 }
 
 /// <summary>
-/// Claim type names used by OrderHub authentication.
+/// Claim type names used by AgroLens authentication.
 /// </summary>
 public static class Claims
 {

@@ -24,7 +24,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\..\src\Catalog\OrderHub.Catalog.Api\OrderHub.Catalog.Api.csproj" />
+    <ProjectReference Include="..\..\..\src\Catalog\AgroLens.Catalog.Api\AgroLens.Catalog.Api.csproj" />
   </ItemGroup>
 
 </Project>

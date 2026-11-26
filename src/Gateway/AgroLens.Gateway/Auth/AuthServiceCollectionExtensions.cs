@@ -1,6 +1,6 @@
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 
-namespace OrderHub.Gateway.Auth;
+namespace AgroLens.Gateway.Auth;
 
 // The Gateway is the first line of defense: unauthenticated requests are rejected
 // before being proxied, and each downstream service validates the token again.

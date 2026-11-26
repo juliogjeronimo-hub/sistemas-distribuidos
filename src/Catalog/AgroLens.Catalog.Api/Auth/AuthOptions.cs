@@ -1,4 +1,4 @@
-namespace OrderHub.Catalog.Api.Auth;
+namespace AgroLens.Catalog.Api.Auth;
 
 public sealed class AuthOptions
 {

@@ -1,8 +1,8 @@
 using Microsoft.EntityFrameworkCore;
-using OrderHub.Catalog.Domain.Aggregates;
-using OrderHub.Catalog.Infrastructure.Data.Configurations;
+using AgroLens.Catalog.Domain.Aggregates;
+using AgroLens.Catalog.Infrastructure.Data.Configurations;
 
-namespace OrderHub.Catalog.Infrastructure.Data;
+namespace AgroLens.Catalog.Infrastructure.Data;
 
 public sealed class CatalogDbContext : DbContext
 {

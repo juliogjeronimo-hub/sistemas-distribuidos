@@ -1,6 +1,6 @@
-using OrderHub.Catalog.Domain.Aggregates;
+using AgroLens.Catalog.Domain.Aggregates;
 
-namespace OrderHub.Catalog.Application.Abstractions;
+namespace AgroLens.Catalog.Application.Abstractions;
 
 public interface IProductRepository
 {

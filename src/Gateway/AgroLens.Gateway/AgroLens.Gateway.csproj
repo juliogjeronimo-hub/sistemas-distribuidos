@@ -6,7 +6,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\building-blocks\OrderHub.BuildingBlocks.Auth\OrderHub.BuildingBlocks.Auth.csproj" />
+    <ProjectReference Include="..\..\building-blocks\AgroLens.BuildingBlocks.Auth\AgroLens.BuildingBlocks.Auth.csproj" />
   </ItemGroup>
 
   <ItemGroup>

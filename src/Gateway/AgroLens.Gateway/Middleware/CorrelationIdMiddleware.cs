@@ -1,6 +1,6 @@
 using System.Diagnostics;
 
-namespace OrderHub.Gateway.Middleware;
+namespace AgroLens.Gateway.Middleware;
 
 /// <summary>
 /// Origin of the <c>X-Correlation-Id</c> flow: reuses an incoming id or generates

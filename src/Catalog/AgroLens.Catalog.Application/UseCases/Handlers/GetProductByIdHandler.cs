@@ -1,11 +1,11 @@
-using OrderHub.Catalog.Application.Abstractions;
-using OrderHub.Catalog.Application.Abstractions.Messaging;
-using OrderHub.Catalog.Application.UseCases.DTOs;
-using OrderHub.Catalog.Application.UseCases.Queries;
-using OrderHub.Catalog.Domain.Common;
-using OrderHub.Catalog.Domain.ValueObjects;
+using AgroLens.Catalog.Application.Abstractions;
+using AgroLens.Catalog.Application.Abstractions.Messaging;
+using AgroLens.Catalog.Application.UseCases.DTOs;
+using AgroLens.Catalog.Application.UseCases.Queries;
+using AgroLens.Catalog.Domain.Common;
+using AgroLens.Catalog.Domain.ValueObjects;
 
-namespace OrderHub.Catalog.Application.UseCases.Handlers;
+namespace AgroLens.Catalog.Application.UseCases.Handlers;
 
 internal sealed class GetProductByIdHandler(
     IProductRepository products)

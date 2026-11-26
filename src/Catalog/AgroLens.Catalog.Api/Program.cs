@@ -1,10 +1,10 @@
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
-using OrderHub.BuildingBlocks.Auth;
-using OrderHub.Catalog.Api.Auth;
-using OrderHub.Catalog.Api.Endpoints;
-using OrderHub.Catalog.Api.Middleware;
-using OrderHub.Catalog.Application.DependencyInjection;
-using OrderHub.Catalog.Infrastructure.DependencyInjection;
+using AgroLens.BuildingBlocks.Auth;
+using AgroLens.Catalog.Api.Auth;
+using AgroLens.Catalog.Api.Endpoints;
+using AgroLens.Catalog.Api.Middleware;
+using AgroLens.Catalog.Application.DependencyInjection;
+using AgroLens.Catalog.Infrastructure.DependencyInjection;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -12,7 +12,7 @@ builder.Services.AddApplicationServices();
 builder.Services.AddInfrastructure(builder.Configuration);
 builder.Services.AddHealthChecks()
     .AddCatalogHealthChecks();
-builder.Services.AddOrderHubJwtAuth(builder.Configuration);
+builder.Services.AddAgroLensJwtAuth(builder.Configuration);
 builder.Services.AddCatalogAuth(builder.Configuration);
 
 var app = builder.Build();
@@ -27,7 +27,7 @@ app.MapHealthChecks("/health/live", new HealthCheckOptions { Predicate = _ => fa
 app.MapHealthChecks("/health/ready", new HealthCheckOptions
 {
     Predicate = check => check.Tags.Contains(
-        OrderHub.Catalog.Infrastructure.DependencyInjection.ServiceCollectionExtensions.ReadinessTag),
+        AgroLens.Catalog.Infrastructure.DependencyInjection.ServiceCollectionExtensions.ReadinessTag),
 });
 
 app.MapProductEndpoints();

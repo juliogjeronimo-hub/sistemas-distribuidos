@@ -1,4 +1,4 @@
-namespace OrderHub.Gateway.Telemetry;
+namespace AgroLens.Gateway.Telemetry;
 
 /// <summary>
 /// OpenTelemetry resource attributes bound from the <c>Telemetry</c> section.

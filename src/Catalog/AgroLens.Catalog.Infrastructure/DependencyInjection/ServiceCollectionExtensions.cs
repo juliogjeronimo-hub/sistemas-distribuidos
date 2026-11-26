@@ -2,11 +2,11 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 using Microsoft.EntityFrameworkCore;
-using OrderHub.Catalog.Application.Abstractions;
-using OrderHub.Catalog.Infrastructure.Data;
-using OrderHub.Catalog.Infrastructure.Data.Repositories;
+using AgroLens.Catalog.Application.Abstractions;
+using AgroLens.Catalog.Infrastructure.Data;
+using AgroLens.Catalog.Infrastructure.Data.Repositories;
 
-namespace OrderHub.Catalog.Infrastructure.DependencyInjection;
+namespace AgroLens.Catalog.Infrastructure.DependencyInjection;
 
 public static class ServiceCollectionExtensions
 {

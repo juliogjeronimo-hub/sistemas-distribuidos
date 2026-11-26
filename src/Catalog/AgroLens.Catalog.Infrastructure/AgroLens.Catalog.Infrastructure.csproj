@@ -5,8 +5,8 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\OrderHub.Catalog.Domain\OrderHub.Catalog.Domain.csproj" />
-    <ProjectReference Include="..\OrderHub.Catalog.Application\OrderHub.Catalog.Application.csproj" />
+    <ProjectReference Include="..\AgroLens.Catalog.Domain\AgroLens.Catalog.Domain.csproj" />
+    <ProjectReference Include="..\AgroLens.Catalog.Application\AgroLens.Catalog.Application.csproj" />
   </ItemGroup>
 
   <ItemGroup>

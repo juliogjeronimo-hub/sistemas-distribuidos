@@ -1,4 +1,4 @@
-namespace OrderHub.BuildingBlocks.Messaging;
+namespace AgroLens.BuildingBlocks.Messaging;
 
 /// <summary>
 /// Anchors the assembly for reflection-based scenarios such as architecture tests.

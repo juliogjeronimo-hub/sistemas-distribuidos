@@ -1,4 +1,4 @@
-namespace OrderHub.Catalog.Application.Abstractions;
+namespace AgroLens.Catalog.Application.Abstractions;
 
 public interface IUnitOfWork
 {

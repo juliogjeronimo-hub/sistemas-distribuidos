@@ -1,4 +1,4 @@
-namespace OrderHub.BuildingBlocks.Messaging.Inbox;
+namespace AgroLens.BuildingBlocks.Messaging.Inbox;
 
 /// <summary>
 /// Guards consumers against duplicate delivery. Implementations persist the

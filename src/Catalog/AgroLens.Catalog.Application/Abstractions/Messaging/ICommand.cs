@@ -1,4 +1,4 @@
-namespace OrderHub.Catalog.Application.Abstractions.Messaging;
+namespace AgroLens.Catalog.Application.Abstractions.Messaging;
 
 public interface ICommand;
 

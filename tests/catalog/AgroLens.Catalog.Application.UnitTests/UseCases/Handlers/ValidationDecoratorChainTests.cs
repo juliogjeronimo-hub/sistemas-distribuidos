@@ -1,18 +1,18 @@
 using FluentAssertions;
 using FluentValidation;
 using Microsoft.Extensions.DependencyInjection;
-using OrderHub.Catalog.Application.Abstractions;
-using OrderHub.Catalog.Application.Abstractions.Messaging;
-using OrderHub.Catalog.Application.DependencyInjection;
-using OrderHub.Catalog.Application.UseCases.Commands;
-using OrderHub.Catalog.Application.UseCases.DTOs;
-using OrderHub.Catalog.Application.UseCases.Queries;
-using OrderHub.Catalog.Domain.Aggregates;
-using OrderHub.Catalog.Domain.Common;
-using OrderHub.Catalog.Domain.ValueObjects;
+using AgroLens.Catalog.Application.Abstractions;
+using AgroLens.Catalog.Application.Abstractions.Messaging;
+using AgroLens.Catalog.Application.DependencyInjection;
+using AgroLens.Catalog.Application.UseCases.Commands;
+using AgroLens.Catalog.Application.UseCases.DTOs;
+using AgroLens.Catalog.Application.UseCases.Queries;
+using AgroLens.Catalog.Domain.Aggregates;
+using AgroLens.Catalog.Domain.Common;
+using AgroLens.Catalog.Domain.ValueObjects;
 using Xunit;
 
-namespace OrderHub.Catalog.Application.UnitTests.UseCases.Handlers;
+namespace AgroLens.Catalog.Application.UnitTests.UseCases.Handlers;
 
 public class ValidationDecoratorChainTests
 {

@@ -1,8 +1,8 @@
 using Microsoft.Extensions.Logging;
-using OrderHub.Catalog.Application.Abstractions.Messaging;
-using OrderHub.Catalog.Domain.Common;
+using AgroLens.Catalog.Application.Abstractions.Messaging;
+using AgroLens.Catalog.Domain.Common;
 
-namespace OrderHub.Catalog.Application.Decorators;
+namespace AgroLens.Catalog.Application.Decorators;
 
 internal static partial class HandlerLog
 {

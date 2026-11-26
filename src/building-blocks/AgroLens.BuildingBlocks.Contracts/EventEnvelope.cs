@@ -1,4 +1,4 @@
-namespace OrderHub.BuildingBlocks.Contracts;
+namespace AgroLens.BuildingBlocks.Contracts;
 
 /// <summary>
 /// Metadata envelope that wraps every integration event exchanged between services.

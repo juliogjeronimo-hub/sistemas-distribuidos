@@ -1,6 +1,6 @@
 using System.Diagnostics;
 
-namespace OrderHub.Catalog.Api.Middleware;
+namespace AgroLens.Catalog.Api.Middleware;
 
 /// <summary>
 /// Reads the <c>X-Correlation-Id</c> request header (generating one when absent, so

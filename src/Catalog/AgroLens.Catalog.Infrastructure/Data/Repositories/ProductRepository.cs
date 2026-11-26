@@ -1,8 +1,8 @@
 using Microsoft.EntityFrameworkCore;
-using OrderHub.Catalog.Application.Abstractions;
-using OrderHub.Catalog.Domain.Aggregates;
+using AgroLens.Catalog.Application.Abstractions;
+using AgroLens.Catalog.Domain.Aggregates;
 
-namespace OrderHub.Catalog.Infrastructure.Data.Repositories;
+namespace AgroLens.Catalog.Infrastructure.Data.Repositories;
 
 internal sealed class ProductRepository : IProductRepository
 {

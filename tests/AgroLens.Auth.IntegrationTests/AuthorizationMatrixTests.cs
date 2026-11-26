@@ -10,10 +10,10 @@ using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.IdentityModel.Tokens;
-using OrderHub.BuildingBlocks.Auth;
+using AgroLens.BuildingBlocks.Auth;
 using Xunit;
 
-namespace OrderHub.Auth.IntegrationTests;
+namespace AgroLens.Auth.IntegrationTests;
 
 /// <summary>
 /// Authorization matrix test covering identities (anonymous, alice, bob, orderhub-cli)
@@ -201,7 +201,7 @@ public sealed class AuthorizationMatrixTests
         var builder = new WebApplicationBuilder();
 
         // Configure auth to accept our test-signed tokens
-        builder.Services.AddOrderHubJwtAuth(
+        builder.Services.AddAgroLensJwtAuth(
             new ConfigurationBuilder()
                 .AddInMemoryCollection(new Dictionary<string, string?>
                 {

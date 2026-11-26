@@ -3,7 +3,7 @@ using System.Net;
 using System.Net.Http.Json;
 using Xunit;
 
-namespace OrderHub.Catalog.Api.IntegrationTests;
+namespace AgroLens.Catalog.Api.IntegrationTests;
 
 /// <summary>
 /// Integration tests for write endpoint authorization matrix.

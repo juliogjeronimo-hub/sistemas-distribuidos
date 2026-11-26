@@ -1,6 +1,6 @@
 using System.Diagnostics.CodeAnalysis;
 
-namespace OrderHub.Catalog.Domain.Common;
+namespace AgroLens.Catalog.Domain.Common;
 
 /// <summary>
 /// Represents a business or domain error with a stable code and a human-readable message.

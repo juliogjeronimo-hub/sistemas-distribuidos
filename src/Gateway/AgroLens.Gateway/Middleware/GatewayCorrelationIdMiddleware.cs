@@ -1,6 +1,6 @@
 using System.Diagnostics;
 
-namespace OrderHub.Gateway.Middleware;
+namespace AgroLens.Gateway.Middleware;
 
 /// <summary>
 /// Reuses or creates an <c>X-Correlation-Id</c> header for every inbound request and

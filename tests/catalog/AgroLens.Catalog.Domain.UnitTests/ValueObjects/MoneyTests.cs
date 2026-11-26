@@ -1,7 +1,7 @@
-using OrderHub.Catalog.Domain.ValueObjects;
+using AgroLens.Catalog.Domain.ValueObjects;
 using Xunit;
 
-namespace OrderHub.Catalog.Domain.UnitTests.ValueObjects;
+namespace AgroLens.Catalog.Domain.UnitTests.ValueObjects;
 
 public class MoneyTests
 {

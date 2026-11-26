@@ -1,7 +1,7 @@
-using OrderHub.Catalog.Domain.Common;
-using OrderHub.Catalog.Domain.ValueObjects;
+using AgroLens.Catalog.Domain.Common;
+using AgroLens.Catalog.Domain.ValueObjects;
 
-namespace OrderHub.Catalog.Domain.Aggregates;
+namespace AgroLens.Catalog.Domain.Aggregates;
 
 /// <summary>
 /// Represents a product in the catalog. This is an aggregate root that enforces invariants

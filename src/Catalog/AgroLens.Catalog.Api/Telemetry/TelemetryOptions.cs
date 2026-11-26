@@ -1,4 +1,4 @@
-namespace OrderHub.Catalog.Api.Telemetry;
+namespace AgroLens.Catalog.Api.Telemetry;
 
 /// <summary>
 /// OpenTelemetry resource attributes bound from the <c>Telemetry</c> section.

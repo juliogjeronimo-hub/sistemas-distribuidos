@@ -1,11 +1,11 @@
 using Microsoft.Extensions.Options;
-using OrderHub.Catalog.Application.Abstractions;
+using AgroLens.Catalog.Application.Abstractions;
 
-namespace OrderHub.Catalog.Api.Auth;
+namespace AgroLens.Catalog.Api.Auth;
 
 // Defense-in-depth: the Gateway validates the token and the Catalog validates it
 // again so the service stays independently deployable and secure.
-// NOTE: Base JWT authentication is registered by AddOrderHubJwtAuth in Program.
+// NOTE: Base JWT authentication is registered by AddAgroLensJwtAuth in Program.
 // This extension adds Catalog-specific authorization policies and scope-checking handler.
 internal static class AuthServiceCollectionExtensions
 {

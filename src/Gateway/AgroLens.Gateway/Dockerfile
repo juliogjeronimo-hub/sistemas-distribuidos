@@ -4,23 +4,23 @@ WORKDIR /src
 
 COPY Directory.Build.props ./
 
-COPY src/Gateway/OrderHub.Gateway/OrderHub.Gateway.csproj \
-     src/Gateway/OrderHub.Gateway/
-COPY src/building-blocks/OrderHub.BuildingBlocks.Auth/OrderHub.BuildingBlocks.Auth.csproj \
-     src/building-blocks/OrderHub.BuildingBlocks.Auth/
+COPY src/Gateway/AgroLens.Gateway/AgroLens.Gateway.csproj \
+     src/Gateway/AgroLens.Gateway/
+COPY src/building-blocks/AgroLens.BuildingBlocks.Auth/AgroLens.BuildingBlocks.Auth.csproj \
+     src/building-blocks/AgroLens.BuildingBlocks.Auth/
 
-RUN dotnet restore src/Gateway/OrderHub.Gateway/OrderHub.Gateway.csproj
+RUN dotnet restore src/Gateway/AgroLens.Gateway/AgroLens.Gateway.csproj
 
 COPY src/ src/
 
-RUN dotnet build src/Gateway/OrderHub.Gateway/OrderHub.Gateway.csproj \
+RUN dotnet build src/Gateway/AgroLens.Gateway/AgroLens.Gateway.csproj \
     --no-restore \
     --configuration Release
 
 # ─── Stage 2: publish ─────────────────────────────────────────────────────────
 FROM build AS publish
 
-RUN dotnet publish src/Gateway/OrderHub.Gateway/OrderHub.Gateway.csproj \
+RUN dotnet publish src/Gateway/AgroLens.Gateway/AgroLens.Gateway.csproj \
     --no-build \
     --configuration Release \
     --self-contained false \
@@ -42,4 +42,4 @@ USER $APP_UID
 
 EXPOSE 8080
 
-ENTRYPOINT ["dotnet", "OrderHub.Gateway.dll"]
+ENTRYPOINT ["dotnet", "AgroLens.Gateway.dll"]

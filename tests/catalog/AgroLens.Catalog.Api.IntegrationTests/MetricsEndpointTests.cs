@@ -1,7 +1,7 @@
 using System.Net;
 using Xunit;
 
-namespace OrderHub.Catalog.Api.IntegrationTests;
+namespace AgroLens.Catalog.Api.IntegrationTests;
 
 /// <summary>
 /// Integration tests for the /metrics scrape endpoint.

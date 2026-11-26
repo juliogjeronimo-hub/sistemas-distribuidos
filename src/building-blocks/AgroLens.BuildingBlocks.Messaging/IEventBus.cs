@@ -1,6 +1,6 @@
-using OrderHub.BuildingBlocks.Contracts;
+using AgroLens.BuildingBlocks.Contracts;
 
-namespace OrderHub.BuildingBlocks.Messaging;
+namespace AgroLens.BuildingBlocks.Messaging;
 
 /// <summary>
 /// Publishes integration events to the broker. The concrete RabbitMQ

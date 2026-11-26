@@ -1,4 +1,4 @@
-namespace OrderHub.Catalog.Application.UseCases.DTOs;
+namespace AgroLens.Catalog.Application.UseCases.DTOs;
 
 public sealed record ProductResponse(
     Guid Id,

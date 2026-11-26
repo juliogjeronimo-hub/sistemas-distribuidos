@@ -1,4 +1,4 @@
-namespace OrderHub.Gateway.Auth;
+namespace AgroLens.Gateway.Auth;
 
 public sealed class GatewayAuthOptions
 {

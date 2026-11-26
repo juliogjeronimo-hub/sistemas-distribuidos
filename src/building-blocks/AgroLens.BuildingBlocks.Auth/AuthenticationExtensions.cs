@@ -4,10 +4,10 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using System.Security.Claims;
 
-namespace OrderHub.BuildingBlocks.Auth;
+namespace AgroLens.BuildingBlocks.Auth;
 
 /// <summary>
-/// Authentication configuration options for OrderHub services.
+/// Authentication configuration options for AgroLens services.
 /// Uses the Authority URL from the issuer (ValidIssuer), which automatically resolves
 /// the .well-known/openid-configuration endpoint for metadata discovery.
 /// </summary>
@@ -34,16 +34,16 @@ public class AuthOptions
 }
 
 /// <summary>
-/// Extension methods for configuring OrderHub JWT authentication and authorization.
+/// Extension methods for configuring AgroLens JWT authentication and authorization.
 /// </summary>
 public static class AuthenticationExtensions
 {
     /// <summary>
-    /// Adds OrderHub JWT authentication and authorization to the service collection.
+    /// Adds AgroLens JWT authentication and authorization to the service collection.
     /// Reads configuration from the "Auth" section and registers authorization policies
     /// based on scopes (via "scope" claim) and roles (via "roles" claim).
     /// </summary>
-    public static IServiceCollection AddOrderHubJwtAuth(this IServiceCollection services, IConfiguration configuration)
+    public static IServiceCollection AddAgroLensJwtAuth(this IServiceCollection services, IConfiguration configuration)
     {
         var authOptions = configuration.GetSection(AuthOptions.SectionName).Get<AuthOptions>()
             ?? throw new InvalidOperationException($"Configuration section '{AuthOptions.SectionName}' is missing.");

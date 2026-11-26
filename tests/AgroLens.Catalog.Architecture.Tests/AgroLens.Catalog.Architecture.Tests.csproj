@@ -17,10 +17,10 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\src\Catalog\OrderHub.Catalog.Domain\OrderHub.Catalog.Domain.csproj" />
-    <ProjectReference Include="..\..\src\Catalog\OrderHub.Catalog.Application\OrderHub.Catalog.Application.csproj" />
-    <ProjectReference Include="..\..\src\Catalog\OrderHub.Catalog.Infrastructure\OrderHub.Catalog.Infrastructure.csproj" />
-    <ProjectReference Include="..\..\src\Catalog\OrderHub.Catalog.Api\OrderHub.Catalog.Api.csproj" />
+    <ProjectReference Include="..\..\src\Catalog\AgroLens.Catalog.Domain\AgroLens.Catalog.Domain.csproj" />
+    <ProjectReference Include="..\..\src\Catalog\AgroLens.Catalog.Application\AgroLens.Catalog.Application.csproj" />
+    <ProjectReference Include="..\..\src\Catalog\AgroLens.Catalog.Infrastructure\AgroLens.Catalog.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\src\Catalog\AgroLens.Catalog.Api\AgroLens.Catalog.Api.csproj" />
   </ItemGroup>
 
 </Project>
