@@ -8,7 +8,7 @@ public sealed class TelemetryOptions
 {
     public const string SectionName = "Telemetry";
 
-    public string ServiceName { get; init; } = "gateway";
+    public string ServiceName { get; init; } = "agrolens-gateway";
 
     public string ServiceVersion { get; init; } = "1.0.0";
 }

@@ -4,7 +4,7 @@
 #   docker compose -f docker-compose.yml -f docker-compose.services.yml \
 #     -f docker-compose.override.yml -f docker-compose.debug.yml up -d
 
-name: orderhub
+name: agrolens
 
 services:
   postgres-catalog:

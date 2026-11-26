@@ -22,8 +22,8 @@ try {
     # First, get the token from Keycloak
     $tokenResponse = curl.exe -s -X POST `
         -H "Content-Type: application/x-www-form-urlencoded" `
-        -d "grant_type=password&client_id=orderhub-cli&client_secret=orderhub-cli-secret&username=alice&password=alice123&scope=openid%20profile" `
-        http://localhost:8180/auth/realms/orderhub/protocol/openid-connect/token 2>&1
+        -d "grant_type=password&client_id=agrolens-cli&client_secret=agrolens-cli-secret&username=alice&password=alice123&scope=openid%20profile" `
+        http://localhost:8180/auth/realms/agrolens/protocol/openid-connect/token 2>&1
     
     Write-Host "Token response received"
 } catch {
@@ -84,7 +84,7 @@ Write-Host "`n[1.3] Stopping Keycloak container..."
 $stopTime = Get-Date -AsUTC
 
 try {
-    docker-compose -f docker-compose.yml -f docker-compose.services.yml stop orderhub-keycloak 2>&1 | Out-Null
+    docker-compose -f docker-compose.yml -f docker-compose.services.yml stop agrolens-keycloak 2>&1 | Out-Null
     Write-Host "[1.3] Keycloak stopped" -ForegroundColor Green
     Start-Sleep -Seconds 3
     $results += @{
@@ -130,8 +130,8 @@ $newLoginResponse = ""
 try {
     $newLoginResponse = curl.exe -s -w "`n%{http_code}" -X POST `
         -H "Content-Type: application/x-www-form-urlencoded" `
-        -d "grant_type=password&client_id=orderhub-cli&client_secret=orderhub-cli-secret&username=bob&password=bob123&scope=openid%20profile" `
-        http://localhost:8180/auth/realms/orderhub/protocol/openid-connect/token 2>&1
+        -d "grant_type=password&client_id=agrolens-cli&client_secret=agrolens-cli-secret&username=bob&password=bob123&scope=openid%20profile" `
+        http://localhost:8180/auth/realms/agrolens/protocol/openid-connect/token 2>&1
     
     $httpCode = $newLoginResponse[-1]
     Write-Host "[1.5] New login attempt: HTTP $httpCode" -ForegroundColor $(if ($httpCode -ne "200") { "Green" } else { "Red" })
@@ -158,7 +158,7 @@ Write-Host "`n[1.6] Restarting Keycloak container..."
 $restartTime = Get-Date -AsUTC
 
 try {
-    docker-compose -f docker-compose.yml -f docker-compose.services.yml start orderhub-keycloak 2>&1 | Out-Null
+    docker-compose -f docker-compose.yml -f docker-compose.services.yml start agrolens-keycloak 2>&1 | Out-Null
     Write-Host "[1.6] Keycloak start command sent" -ForegroundColor Green
     
     # Wait for Keycloak to be ready
@@ -192,8 +192,8 @@ $verifyLoginTime = Get-Date -AsUTC
 try {
     $verifyResponse = curl.exe -s -w "`n%{http_code}" -X POST `
         -H "Content-Type: application/x-www-form-urlencoded" `
-        -d "grant_type=password&client_id=orderhub-cli&client_secret=orderhub-cli-secret&username=alice&password=alice123&scope=openid%20profile" `
-        http://localhost:8180/auth/realms/orderhub/protocol/openid-connect/token 2>&1
+        -d "grant_type=password&client_id=agrolens-cli&client_secret=agrolens-cli-secret&username=alice&password=alice123&scope=openid%20profile" `
+        http://localhost:8180/auth/realms/agrolens/protocol/openid-connect/token 2>&1
     
     $httpCode = $verifyResponse[-1]
     Write-Host "[1.7] Login after restart: HTTP $httpCode" -ForegroundColor $(if ($httpCode -eq "200") { "Green" } else { "Red" })

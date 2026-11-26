@@ -1,12 +1,12 @@
 # Script para testar o fluxo de autenticação OAuth 2.0
 # Execução: .\test-auth.ps1
 
-Write-Host "=== Teste de Autenticação OrderHub ===" -ForegroundColor Green
+Write-Host "=== Teste de Autenticação AgroLens ===" -ForegroundColor Green
 Write-Host ""
 
 # 1. Verificar saúde do Keycloak
 Write-Host "1️⃣  Verificando saúde do Keycloak..." -ForegroundColor Cyan
-$keycloak_health = curl.exe -s -o NUL -w "%{http_code}" http://localhost:8180/realms/orderhub/.well-known/openid-configuration
+$keycloak_health = curl.exe -s -o NUL -w "%{http_code}" http://localhost:8180/realms/agrolens/.well-known/openid-configuration
 if ($keycloak_health -eq "200") {
     Write-Host "   ✅ Keycloak pronto ($keycloak_health)" -ForegroundColor Green
 } else {
@@ -20,12 +20,12 @@ Write-Host ""
 Write-Host "2️⃣  Obtendo access token..." -ForegroundColor Cyan
 try {
     $response = Invoke-RestMethod -Method Post `
-      -Uri "http://localhost:8180/realms/orderhub/protocol/openid-connect/token" `
+      -Uri "http://localhost:8180/realms/agrolens/protocol/openid-connect/token" `
       -ContentType "application/x-www-form-urlencoded" `
       -Body @{
         grant_type="client_credentials"
-        client_id="orderhub-cli"
-        client_secret="orderhub-cli-dev-secret"
+        client_id="agrolens-cli"
+        client_secret="agrolens-cli-dev-secret"
       }
     
     $token = $response.access_token

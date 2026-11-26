@@ -194,7 +194,7 @@ internal static class ProductEndpoints
     {
         var problemDetails = new Dictionary<string, object?>
         {
-            { "type", $"https://api.orderhub.example/errors/{GetErrorType(statusCode)}" },
+            { "type", $"https://api.agrolens.example/errors/{GetErrorType(statusCode)}" },
             { "title", title },
             { "status", statusCode },
             { "detail", detail },

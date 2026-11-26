@@ -31,7 +31,7 @@
       "username": "alice",
       "enabled": true,
       "emailVerified": false,
-      "email": "alice@orderhub.local",
+      "email": "alice@agrolens.local",
       "credentials": [
         {
           "type": "password",
@@ -47,7 +47,7 @@
       "username": "bob",
       "enabled": true,
       "emailVerified": false,
-      "email": "bob@orderhub.local",
+      "email": "bob@agrolens.local",
       "credentials": [
         {
           "type": "password",

@@ -9,7 +9,7 @@
 #   docker compose -f docker-compose.yml -f docker-compose.services.yml up
 #   (este arquivo é incluído automaticamente)
 
-name: orderhub
+name: agrolens
 
 services:
 

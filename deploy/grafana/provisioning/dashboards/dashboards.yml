@@ -7,9 +7,9 @@
 apiVersion: 1
 
 providers:
-  - name: orderhub
+  - name: agrolens
     orgId: 1
-    folder: OrderHub
+    folder: AgroLens
     type: file
     disableDeletion: false
     editable: true

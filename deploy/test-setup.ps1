@@ -3,7 +3,7 @@
 
 $ErrorActionPreference = 'Continue'
 
-Write-Host "=== Iniciando ambiente OrderHub ===" -ForegroundColor Green
+Write-Host "=== Iniciando ambiente AgroLens ===" -ForegroundColor Green
 
 Set-Location c:\Documents\Repositorios\sistemas-distribuidos\deploy
 

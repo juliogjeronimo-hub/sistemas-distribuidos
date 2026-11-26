@@ -6,7 +6,7 @@
 #
 #   docker compose -f docker-compose.yml -f docker-compose.services.yml up
 
-name: orderhub
+name: agrolens
 
 # ─── Redes ────────────────────────────────────────────────────────────────────
 # edge:     borda pública; só Gateway e Keycloak (login) alcançáveis por ela.
@@ -36,7 +36,7 @@ services:
   # Host ports are declared only in docker-compose.override.yml (dev).
   keycloak:
     image: quay.io/keycloak/keycloak:26.0
-    container_name: orderhub-keycloak
+    container_name: agrolens-keycloak
     command: ["start-dev", "--import-realm"]
     environment:
       KC_BOOTSTRAP_ADMIN_USERNAME: admin      # dev only
@@ -68,10 +68,10 @@ services:
   # "internal"; host ports (15672/5672) live in docker-compose.override.yml (dev).
   rabbitmq:
     image: rabbitmq:4.0-management
-    container_name: orderhub-rabbitmq
+    container_name: agrolens-rabbitmq
     environment:
-      RABBITMQ_DEFAULT_USER: orderhub   # dev only
-      RABBITMQ_DEFAULT_PASS: orderhub   # dev only
+      RABBITMQ_DEFAULT_USER: agrolens   # dev only
+      RABBITMQ_DEFAULT_PASS: agrolens   # dev only
     volumes:
       - ./rabbitmq/rabbitmq.conf:/etc/rabbitmq/rabbitmq.conf:ro
       - rabbitmq-data:/var/lib/rabbitmq
@@ -92,7 +92,7 @@ services:
   # declared solely in docker-compose.override.yml (dev).
   redis:
     image: redis:7.4-alpine
-    container_name: orderhub-redis
+    container_name: agrolens-redis
     networks:
       - internal
     healthcheck:
@@ -111,7 +111,7 @@ services:
   # host port (9090) is declared solely in docker-compose.override.yml (dev).
   prometheus:
     image: prom/prometheus:v3.1.0
-    container_name: orderhub-prometheus
+    container_name: agrolens-prometheus
     volumes:
       - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
     networks:
@@ -136,7 +136,7 @@ services:
   # docker-compose.override.yml (dev).
   grafana:
     image: grafana/grafana:11.4.0
-    container_name: orderhub-grafana
+    container_name: agrolens-grafana
     environment:
       GF_SECURITY_ADMIN_USER: admin        # dev only
       GF_SECURITY_ADMIN_PASSWORD: admin    # dev only

@@ -4,7 +4,7 @@
 #
 # As portas e configurações de dev são declaradas em docker-compose.override.yml.
 
-name: orderhub
+name: agrolens
 
 networks:
   edge:
@@ -25,17 +25,17 @@ services:
   # Health check ensures the database is ready before the Catalog starts.
   postgres-catalog:
     image: postgres:17-alpine
-    container_name: orderhub-postgres-catalog
+    container_name: agrolens-postgres-catalog
     environment:
-      POSTGRES_USER: ${POSTGRES_USER:-orderhub}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-orderhub}
-      POSTGRES_DB: orderhub_catalog
+      POSTGRES_USER: ${POSTGRES_USER:-agrolens}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-agrolens}
+      POSTGRES_DB: agrolens_catalog
     volumes:
       - postgres-catalog-data:/var/lib/postgresql/data
     networks:
       - data
     healthcheck:
-      test: ["CMD", "pg_isready", "-U", "orderhub", "-d", "orderhub_catalog"]
+      test: ["CMD", "pg_isready", "-U", "agrolens", "-d", "agrolens_catalog"]
       interval: 10s
       timeout: 5s
       retries: 10
@@ -53,8 +53,8 @@ services:
   gateway:
     build:
       context: ../
-      dockerfile: src/Gateway/OrderHub.Gateway/Dockerfile
-    container_name: orderhub-gateway
+      dockerfile: src/Gateway/AgroLens.Gateway/Dockerfile
+    container_name: agrolens-gateway
     environment:
       Auth:ValidIssuer: "http://keycloak:8080/realms/agrolens"
       Auth:Audience: "agrolens-api"
@@ -85,14 +85,14 @@ services:
   catalog:
     build:
       context: ../
-      dockerfile: src/Catalog/OrderHub.Catalog.Api/Dockerfile
-    container_name: orderhub-catalog
+      dockerfile: src/Catalog/AgroLens.Catalog.Api/Dockerfile
+    container_name: agrolens-catalog
     environment:
       Auth:ValidIssuer: "http://keycloak:8080/realms/agrolens"
       Auth:Audience: "agrolens-api"
       Auth:RequireHttpsMetadata: "false"
       ASPNETCORE_ENVIRONMENT: "Development"
-      ConnectionStrings__Catalog: "Host=postgres-catalog;Port=5432;Username=${POSTGRES_USER:-orderhub};Password=${POSTGRES_PASSWORD:-orderhub};Database=orderhub_catalog;"
+      ConnectionStrings__Catalog: "Host=postgres-catalog;Port=5432;Username=${POSTGRES_USER:-agrolens};Password=${POSTGRES_PASSWORD:-agrolens};Database=agrolens_catalog;"
     networks:
       - internal
       - data

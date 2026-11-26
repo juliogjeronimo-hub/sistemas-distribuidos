@@ -20,15 +20,15 @@ try { $r = Invoke-RestMethod -Uri 'http://localhost:9090/api/v1/query?query=up' 
 
 Log "=== KILLING RABBITMQ NOW ==="
 $killStart = Get-Date
-docker kill orderhub-rabbitmq *>> $log
+docker kill agrolens-rabbitmq *>> $log
 Log "rabbitmq killed; polling begins"
 
 $deadline = (Get-Date).AddSeconds(90)
 while ((Get-Date) -lt $deadline) {
     $elapsed = [int]((Get-Date) - $killStart).TotalSeconds
     # rabbitmq container state
-    $rstate = (docker inspect -f '{{.State.Status}}' orderhub-rabbitmq 2>$null)
-    $rhealth = (docker inspect -f '{{if .State.Health}}{{.State.Health.Status}}{{else}}none{{end}}' orderhub-rabbitmq 2>$null)
+    $rstate = (docker inspect -f '{{.State.Status}}' agrolens-rabbitmq 2>$null)
+    $rhealth = (docker inspect -f '{{if .State.Health}}{{.State.Health.Status}}{{else}}none{{end}}' agrolens-rabbitmq 2>$null)
     # catalog health/ready
     $ready = 'n/a'; $code = 'n/a'
     try { $r = Invoke-WebRequest -Uri 'http://localhost:5001/health/ready' -UseBasicParsing -TimeoutSec 4; $code = $r.StatusCode; $ready = $r.Content } catch { $code = 'ERR'; $ready = $_.Exception.Message }

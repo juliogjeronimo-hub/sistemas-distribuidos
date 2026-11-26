@@ -17,7 +17,7 @@ class ExperimentRunner:
     def __init__(self):
         self.results = []
         self.access_token = None
-        self.keycloak_url = "http://localhost:8180/auth/realms/orderhub/protocol/openid-connect"
+        self.keycloak_url = "http://localhost:8180/auth/realms/agrolens/protocol/openid-connect"
         self.api_url = "http://localhost:5000"
         self.gateway_url = "http://localhost:5000"
         
@@ -40,8 +40,8 @@ class ExperimentRunner:
                 f"{self.keycloak_url}/token",
                 data={
                     "grant_type": "password",
-                    "client_id": "orderhub-cli",
-                    "client_secret": "orderhub-cli-secret",
+                    "client_id": "agrolens-cli",
+                    "client_secret": "agrolens-cli-secret",
                     "username": username,
                     "password": password,
                     "scope": "openid profile"
@@ -106,7 +106,7 @@ class ExperimentRunner:
         try:
             result = subprocess.run(
                 ["docker-compose", "-f", "docker-compose.yml", "-f", "docker-compose.services.yml", 
-                 "stop", "orderhub-keycloak"],
+                 "stop", "agrolens-keycloak"],
                 cwd=".",
                 capture_output=True,
                 timeout=30
@@ -128,7 +128,7 @@ class ExperimentRunner:
         try:
             result = subprocess.run(
                 ["docker-compose", "-f", "docker-compose.yml", "-f", "docker-compose.services.yml",
-                 "start", "orderhub-keycloak"],
+                 "start", "agrolens-keycloak"],
                 cwd=".",
                 capture_output=True,
                 timeout=30
@@ -166,8 +166,8 @@ class ExperimentRunner:
                 f"{self.keycloak_url}/token",
                 data={
                     "grant_type": "password",
-                    "client_id": "orderhub-cli",
-                    "client_secret": "orderhub-cli-secret",
+                    "client_id": "agrolens-cli",
+                    "client_secret": "agrolens-cli-secret",
                     "username": "bob",
                     "password": "bob123",
                     "scope": "openid profile"
