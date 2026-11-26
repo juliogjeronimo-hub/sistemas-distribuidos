@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using AgroLens.BuildingBlocks.Auth;
 using AgroLens.Images.Api.Auth;
+using AgroLens.Images.Api.Endpoints;
 using AgroLens.Images.Api.Middleware;
 using AgroLens.Images.Application.DependencyInjection;
 using AgroLens.Images.Infrastructure.DependencyInjection;
@@ -28,6 +29,8 @@ app.MapHealthChecks("/health/ready", new HealthCheckOptions
     Predicate = check => check.Tags.Contains(
         AgroLens.Images.Infrastructure.DependencyInjection.ServiceCollectionExtensions.ReadinessTag),
 });
+
+app.MapImageEndpoints();
 
 app.Run();
 
