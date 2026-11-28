@@ -61,3 +61,7 @@ deploy/run-checks.ps1
 deploy/*\ —\ *.environment.yaml
 ## Logs de build gerados localmente
 deploy/build.log
+
+## Postman: arquivo grande gerado e logs locais
+docs/testing/postman/files/large-11mb.jpg
+docs/testing/postman/*.log
