@@ -12,5 +12,5 @@ public interface IEventBus
     /// Publishes an integration event wrapped in its metadata envelope.
     /// </summary>
     Task PublishAsync<TEvent>(EventEnvelope envelope, TEvent integrationEvent, CancellationToken cancellationToken)
-        where TEvent : IIntegrationEvent;
+        where TEvent : class;
 }

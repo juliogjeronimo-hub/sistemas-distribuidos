@@ -15,7 +15,7 @@ public sealed class RabbitMqEventBus(RabbitMqConnection connection) : IEventBus,
         EventEnvelope envelope,
         TEvent integrationEvent,
         CancellationToken cancellationToken)
-        where TEvent : IIntegrationEvent
+        where TEvent : class
     {
         ArgumentNullException.ThrowIfNull(envelope);
         ArgumentNullException.ThrowIfNull(integrationEvent);

@@ -7,6 +7,7 @@
   <ItemGroup>
     <ProjectReference Include="..\AgroLens.Images.Domain\AgroLens.Images.Domain.csproj" />
     <ProjectReference Include="..\AgroLens.Images.Application\AgroLens.Images.Application.csproj" />
+    <ProjectReference Include="..\..\building-blocks\AgroLens.BuildingBlocks.Messaging.RabbitMq\AgroLens.BuildingBlocks.Messaging.RabbitMq.csproj" />
   </ItemGroup>
 
   <ItemGroup>
@@ -17,6 +18,7 @@
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
     </PackageReference>
     <PackageReference Include="Microsoft.Extensions.Diagnostics.HealthChecks.EntityFrameworkCore" Version="10.0.0" />
+    <PackageReference Include="Microsoft.Extensions.Hosting.Abstractions" Version="10.0.0" />
+    <PackageReference Include="MetadataExtractor" Version="2.9.0" />
   </ItemGroup>
-
 </Project>
