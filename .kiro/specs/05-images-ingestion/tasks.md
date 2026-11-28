@@ -92,8 +92,10 @@ Legenda: `[ ]` pendente · `[x]` concluída · `[!]` bloqueada
   - *Checagem:* `Test-Path docs/experimentos/05-images-ingestion.md`.
   - Commit: `docs(images): registra experimento de upload com broker indisponivel`
 
-- [~] **13. Fechamento**
+- [x] **13. Fechamento**
   - Resumo de até 6 linhas.
+  - Resumo: upload autenticado (`202`/`400`/`403`/`413`), arquivo em `images-data`, metadados no `postgres-images` e `ImageUploadedV1` via Outbox; 44/44 testes; experimento com broker parado sem perda (Outbox zerado em 29,1 s).
+  - Pendências: avisos NU1902/NU1903 em pacotes NuGet; métrica `outbox_pending` não implementada; `AgroLens.Images.Domain.UnitTests` fora do `AgroLens.slnx`; `IEventBus` restrito a `class`.
   - Commit final, se restar algo: `chore(images): conclui envio de imagens da fase 05`
 
 ---
