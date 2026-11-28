@@ -3,9 +3,13 @@ using AgroLens.BuildingBlocks.Auth;
 using AgroLens.Images.Api.Auth;
 using AgroLens.Images.Api.Endpoints;
 using AgroLens.Images.Api.Middleware;
+using AgroLens.Images.Api.Telemetry;
 using AgroLens.Images.Application.DependencyInjection;
 using AgroLens.Images.Application.UseCases.Images;
 using AgroLens.Images.Infrastructure.DependencyInjection;
+using OpenTelemetry.Metrics;
+using OpenTelemetry.Resources;
+using OpenTelemetry.Trace;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -23,6 +27,19 @@ builder.Services.AddHealthChecks()
 builder.Services.AddAgroLensJwtAuth(builder.Configuration);
 builder.Services.AddImagesAuth(builder.Configuration);
 
+var telemetry = builder.Configuration.GetSection(TelemetryOptions.SectionName).Get<TelemetryOptions>()
+    ?? new TelemetryOptions();
+builder.Services.AddOpenTelemetry()
+    .ConfigureResource(resource => resource.AddService(telemetry.ServiceName, serviceVersion: telemetry.ServiceVersion))
+    .WithTracing(tracing => tracing
+        .AddAspNetCoreInstrumentation()
+        .AddHttpClientInstrumentation())
+    .WithMetrics(metrics => metrics
+        .AddAspNetCoreInstrumentation()
+        .AddHttpClientInstrumentation()
+        .AddRuntimeInstrumentation()
+        .AddPrometheusExporter());
+
 var app = builder.Build();
 
 app.UseExceptionHandler();
@@ -39,6 +56,7 @@ app.MapHealthChecks("/health/ready", new HealthCheckOptions
         AgroLens.Images.Infrastructure.DependencyInjection.ServiceCollectionExtensions.ReadinessTag),
 });
 
+app.MapPrometheusScrapingEndpoint();
 app.MapImageEndpoints();
 
 app.Run();
