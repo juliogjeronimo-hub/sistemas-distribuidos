@@ -6,20 +6,22 @@
 
 Até a resposta, vale a coluna **Suposição atual**. Ela já está nas specs.
 
+Na coluna **Resposta**, cada item começa com um status: **Respondida**, **Parcial** (parte confirmada, parte ainda aberta) ou **Pendente**. Valores que ainda serão fornecidos aparecem como placeholders `<ASSIM>`, que devem ser substituídos nas variáveis de ambiente do deploy e nunca no repositório.
+
 ## 1. InfluxDB (fonte das temperaturas)
 
 | # | Pri. | Pergunta | Por que importa | Suposição atual | Spec | Resposta |
 |---|---|---|---|---|---|---|
-| 1.1 | P1 | Qual a versão do InfluxDB (1.x, 2.x ou 3.x)? | Define a linguagem de consulta (InfluxQL, Flux ou SQL) e o endpoint da API | 2.x com Flux | 06 | |
-| 1.2 | P1 | Qual o endereço (host/IP e porta) de acesso? A porta `8086` citada em aula é a definitiva? | Configuração do Climate e regras de firewall | `8086`, a confirmar | 06, 09 | |
-| 1.3 | P1 | O InfluxDB é acessível de fora da VPS ou só pela rede interna dela? | Se for só interno, o Climate precisa rodar na VPS; se for externo, dá para testar de casa contra o banco real | só pela rede da VPS | 06, 09 | |
-| 1.4 | P1 | Quais são a organização e o bucket (2.x), ou o database e a retention policy (1.x)? | Parâmetros obrigatórios da consulta | `Org`/`Bucket` por configuração | 06 | |
-| 1.5 | P1 | Qual o nome do *measurement*, do campo da temperatura e das tags (ex.: sensor, local)? | Monta a consulta e o filtro por sensor | measurement `temperature`, campo `value`, tag `sensor` | 06 | |
-| 1.6 | P1 | Há mais de um sensor ou local? A consulta deve permitir escolher o sensor? | Muda o contrato da API e a tela | um sensor; tag exibida se existir | 06, 08 | |
-| 1.7 | P1 | Como receberemos a credencial (token ou usuário/senha)? Ela será **somente leitura** e restrita ao bucket? | Segurança (seção 9 da especificação) e forma de autenticação do cliente HTTP | token somente leitura, por variável de ambiente | 06, 09 | |
-| 1.8 | P1 | Os timestamps estão em UTC? Se não, em qual fuso? | Associação foto ↔ temperatura e exibição | UTC no banco; tela em `America/Sao_Paulo` | 06, 08 | |
-| 1.9 | P2 | Qual a unidade (°C?) e a precisão dos valores? | Exibição e eventual regra de alarme | °C, decimal | 06 | |
-| 1.10 | P2 | O intervalo entre medições é sempre 10 minutos? Há falhas/buracos conhecidos? | Tolerância da associação temporal (padrão 10 min) e tratamento de lacunas | 10 min, com lacunas possíveis | 08 | |
+| 1.1 | P1 | Qual a versão do InfluxDB (1.x, 2.x ou 3.x)? | Define a linguagem de consulta (InfluxQL, Flux ou SQL) e o endpoint da API | 2.x com Flux | 06 | **Respondida** (print do Data Explorer): InfluxDB 2.x, consulta Flux via `/api/v2/query` |
+| 1.2 | P1 | Qual o endereço (host/IP e porta) de acesso? A porta `8086` citada em aula é a definitiva? | Configuração do Climate e regras de firewall | `8086`, a confirmar | 06, 09 | **Pendente**: placeholder `Influx__Url=<INFLUX_URL>` |
+| 1.3 | P1 | O InfluxDB é acessível de fora da VPS ou só pela rede interna dela? | Se for só interno, o Climate precisa rodar na VPS; se for externo, dá para testar de casa contra o banco real | só pela rede da VPS | 06, 09 | **Pendente** |
+| 1.4 | P1 | Quais são a organização e o bucket (2.x), ou o database e a retention policy (1.x)? | Parâmetros obrigatórios da consulta | `Org`/`Bucket` por configuração | 06 | **Parcial**: bucket `horticultura` (há também `horticultura0`, que não será usado). Organização pendente: placeholder `Influx__Org=<INFLUX_ORG>` |
+| 1.5 | P1 | Qual o nome do *measurement*, do campo da temperatura e das tags (ex.: sensor, local)? | Monta a consulta e o filtro por sensor | measurement `temperature`, campo `value`, tag `sensor` | 06 | **Respondida** (print): measurement `measurements`, campo `temperature`. Outros campos: `humidity`, `pressure`, `rssi`. Nenhuma tag nas últimas 24 h. **Muda a suposição; ajustar a spec 06** |
+| 1.6 | P1 | Há mais de um sensor ou local? A consulta deve permitir escolher o sensor? | Muda o contrato da API e a tela | um sensor; tag exibida se existir | 06, 08 | **Parcial** (print): sem tags, não há como distinguir sensores; a consulta não terá filtro por sensor. Falta confirmar se há um único dispositivo |
+| 1.7 | P1 | Como receberemos a credencial (token ou usuário/senha)? Ela será **somente leitura** e restrita ao bucket? | Segurança (seção 9 da especificação) e forma de autenticação do cliente HTTP | token somente leitura, por variável de ambiente | 06, 09 | **Pendente**: placeholder `Influx__Token=<INFLUX_TOKEN>` |
+| 1.8 | P1 | Os timestamps estão em UTC? Se não, em qual fuso? | Associação foto ↔ temperatura e exibição | UTC no banco; tela em `America/Sao_Paulo` | 06, 08 | **Parcial**: o InfluxDB 2.x grava timestamps em epoch (UTC); a interface só exibe no fuso local. Falta confirmar se o relógio do dispositivo que grava está correto |
+| 1.9 | P2 | Qual a unidade (°C?) e a precisão dos valores? | Exibição e eventual regra de alarme | °C, decimal | 06 | **Parcial**: unidade °C confirmada; valores observados entre 27 e 29. Precisão não confirmada |
+| 1.10 | P2 | O intervalo entre medições é sempre 10 minutos? Há falhas/buracos conhecidos? | Tolerância da associação temporal (padrão 10 min) e tratamento de lacunas | 10 min, com lacunas possíveis | 08 | **Parcial** (print): há lacunas. Na janela de 24 h até 17/11, só aparecem pontos de 16/11 entre ~21h e ~0h. Intervalo nominal não confirmado |
 | 1.11 | P2 | Qual o período histórico disponível? Há política de retenção que apaga dados antigos? | Limite do intervalo de consulta (padrão 31 dias) | 31 dias por consulta | 06 | |
 | 1.12 | P1 | Quando e em que formato virá a amostra (line protocol, CSV, export do Influx)? | Desenvolvimento local antes da VPS | dados sintéticos até lá | 06 | |
 | 1.13 | P3 | Há limite de taxa ou de carga para consultas? Podemos rodar testes de carga contra o banco real? | Experimentos da spec 06 usam o banco local; contra o real, só se permitido | nenhum teste de carga no banco real | 06 | |
@@ -124,4 +126,4 @@ Até a resposta, vale a coluna **Suposição atual**. Ela já está nas specs.
 
 | Data | Canal (aula/e-mail) | Perguntas respondidas | Specs ajustadas |
 |---|---|---|---|
-| | | | |
+| 2026-11-26 | Print do Data Explorer do InfluxDB + respostas do grupo | 1.1, 1.5 (respondidas); 1.4, 1.6, 1.8, 1.9, 1.10 (parciais) | nenhuma ainda; 06 precisa de ajuste (bucket, measurement, campo, sem tag `sensor`) |
