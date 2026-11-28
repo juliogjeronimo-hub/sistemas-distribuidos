@@ -28,9 +28,7 @@
       "request": {
         "method": "GET",
         "header": [],
-        "url": {
-          "raw": "{{keycloak_base_url}}/realms/{{keycloak_realm}}/.well-known/openid-configuration"
-        }
+        "url": "{{keycloak_base_url}}/realms/{{keycloak_realm}}/.well-known/openid-configuration"
       }
     },
     {
@@ -75,9 +73,7 @@
             "value": "application/x-www-form-urlencoded"
           }
         ],
-        "url": {
-          "raw": "{{keycloak_base_url}}/realms/{{keycloak_realm}}/protocol/openid-connect/token"
-        },
+        "url": "{{keycloak_base_url}}/realms/{{keycloak_realm}}/protocol/openid-connect/token",
         "body": {
           "mode": "urlencoded",
           "urlencoded": [
@@ -113,9 +109,7 @@
       "request": {
         "method": "GET",
         "header": [],
-        "url": {
-          "raw": "{{gateway_base_url}}/me"
-        }
+        "url": "{{gateway_base_url}}/me"
       }
     },
     {
@@ -147,9 +141,7 @@
             "value": "Bearer {{cli_token}}"
           }
         ],
-        "url": {
-          "raw": "{{gateway_base_url}}/me"
-        }
+        "url": "{{gateway_base_url}}/me"
       }
     },
     {
@@ -186,9 +178,7 @@
           "request": {
             "method": "GET",
             "header": [],
-            "url": {
-              "raw": "{{gateway_base_url}}/me"
-            },
+            "url": "{{gateway_base_url}}/me",
             "auth": {
               "type": "oauth2",
               "oauth2": [
@@ -276,9 +266,7 @@
           "request": {
             "method": "GET",
             "header": [],
-            "url": {
-              "raw": "{{gateway_base_url}}/me"
-            },
+            "url": "{{gateway_base_url}}/me",
             "auth": {
               "type": "oauth2",
               "oauth2": [
@@ -366,9 +354,7 @@
             "value": "Bearer {{alice_token}}"
           }
         ],
-        "url": {
-          "raw": "{{gateway_base_url}}/me"
-        }
+        "url": "{{gateway_base_url}}/me"
       }
     },
     {
@@ -402,9 +388,7 @@
             "value": "Bearer {{bob_token}}"
           }
         ],
-        "url": {
-          "raw": "{{gateway_base_url}}/me"
-        }
+        "url": "{{gateway_base_url}}/me"
       }
     }
   ]

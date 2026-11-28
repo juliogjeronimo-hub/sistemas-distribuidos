@@ -21,7 +21,7 @@
       "request": {
         "method": "GET",
         "header": [],
-        "url": { "raw": "{{gateway_base_url}}/health/live" }
+        "url": "{{gateway_base_url}}/health/live"
       }
     },
     {
@@ -40,7 +40,7 @@
       "request": {
         "method": "GET",
         "header": [],
-        "url": { "raw": "{{gateway_base_url}}/health/ready" }
+        "url": "{{gateway_base_url}}/health/ready"
       }
     },
     {
@@ -62,7 +62,7 @@
       "request": {
         "method": "GET",
         "header": [],
-        "url": { "raw": "{{gateway_base_url}}/app/index.html" },
+        "url": "{{gateway_base_url}}/app/index.html",
         "description": "O Gateway usa UseStaticFiles sem UseDefaultFiles, por isso o arquivo é pedido explicitamente."
       }
     },
@@ -82,7 +82,7 @@
       "request": {
         "method": "GET",
         "header": [],
-        "url": { "raw": "{{gateway_base_url}}/rota-inexistente" }
+        "url": "{{gateway_base_url}}/rota-inexistente"
       }
     },
     {
@@ -101,7 +101,7 @@
       "request": {
         "method": "GET",
         "header": [],
-        "url": { "raw": "{{gateway_base_url}}/images/health/live" },
+        "url": "{{gateway_base_url}}/images/health/live",
         "description": "MapReverseProxy usa RequireAuthorization: sem token o Gateway recusa antes de encaminhar."
       }
     },
@@ -135,7 +135,7 @@
         "header": [
           { "key": "X-Correlation-Id", "value": "{{corr_id}}" }
         ],
-        "url": { "raw": "{{gateway_base_url}}/health/live" }
+        "url": "{{gateway_base_url}}/health/live"
       }
     },
     {
@@ -169,7 +169,7 @@
           { "key": "Authorization", "value": "Bearer {{cli_token}}" },
           { "key": "X-Correlation-Id", "value": "{{corr_id}}" }
         ],
-        "url": { "raw": "{{gateway_base_url}}/images/health/live" }
+        "url": "{{gateway_base_url}}/images/health/live"
       }
     }
   ]

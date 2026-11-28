@@ -24,9 +24,7 @@
           "request": {
             "method": "POST",
             "header": [],
-            "url": {
-              "raw": "{{gateway_base_url}}/images/v1/images"
-            }
+            "url": "{{gateway_base_url}}/images/v1/images"
           }
         },
         {
@@ -50,9 +48,7 @@
                 "value": "Bearer {{cli_token}}"
               }
             ],
-            "url": {
-              "raw": "{{gateway_base_url}}/images/v1/images"
-            }
+            "url": "{{gateway_base_url}}/images/v1/images"
           }
         },
         {
@@ -76,9 +72,7 @@
                 "value": "Bearer {{alice_token}}"
               }
             ],
-            "url": {
-              "raw": "{{gateway_base_url}}/images/v1/images"
-            }
+            "url": "{{gateway_base_url}}/images/v1/images"
           }
         },
         {
@@ -97,9 +91,7 @@
           "request": {
             "method": "GET",
             "header": [],
-            "url": {
-              "raw": "{{gateway_base_url}}/images/v1/images?from={{from}}&to={{to}}"
-            }
+            "url": "{{gateway_base_url}}/images/v1/images?from={{from}}&to={{to}}"
           }
         },
         {
@@ -123,9 +115,7 @@
                 "value": "Bearer {{cli_token}}"
               }
             ],
-            "url": {
-              "raw": "{{gateway_base_url}}/images/v1/images?from={{from}}&to={{to}}"
-            }
+            "url": "{{gateway_base_url}}/images/v1/images?from={{from}}&to={{to}}"
           }
         },
         {
@@ -144,9 +134,7 @@
           "request": {
             "method": "GET",
             "header": [],
-            "url": {
-              "raw": "{{gateway_base_url}}/images/v1/images/00000000-0000-0000-0000-000000000001"
-            }
+            "url": "{{gateway_base_url}}/images/v1/images/00000000-0000-0000-0000-000000000001"
           }
         },
         {
@@ -170,9 +158,7 @@
                 "value": "Bearer {{cli_token}}"
               }
             ],
-            "url": {
-              "raw": "{{gateway_base_url}}/images/v1/images/00000000-0000-0000-0000-000000000001"
-            }
+            "url": "{{gateway_base_url}}/images/v1/images/00000000-0000-0000-0000-000000000001"
           }
         },
         {
@@ -191,9 +177,7 @@
           "request": {
             "method": "GET",
             "header": [],
-            "url": {
-              "raw": "{{gateway_base_url}}/images/v1/images/00000000-0000-0000-0000-000000000001/content"
-            }
+            "url": "{{gateway_base_url}}/images/v1/images/00000000-0000-0000-0000-000000000001/content"
           }
         },
         {
@@ -217,9 +201,7 @@
                 "value": "Bearer {{cli_token}}"
               }
             ],
-            "url": {
-              "raw": "{{gateway_base_url}}/images/v1/images/00000000-0000-0000-0000-000000000001/content"
-            }
+            "url": "{{gateway_base_url}}/images/v1/images/00000000-0000-0000-0000-000000000001/content"
           }
         }
       ]
@@ -270,9 +252,7 @@
                 "value": "Bearer {{bob_token}}"
               }
             ],
-            "url": {
-              "raw": "{{gateway_base_url}}/images/v1/images"
-            },
+            "url": "{{gateway_base_url}}/images/v1/images",
             "body": {
               "mode": "formdata",
               "formdata": [
@@ -312,9 +292,7 @@
                 "value": "Bearer {{bob_token}}"
               }
             ],
-            "url": {
-              "raw": "{{gateway_base_url}}/images/v1/images"
-            },
+            "url": "{{gateway_base_url}}/images/v1/images",
             "body": {
               "mode": "formdata",
               "formdata": [
@@ -352,9 +330,7 @@
                 "value": "Bearer {{bob_token}}"
               }
             ],
-            "url": {
-              "raw": "{{gateway_base_url}}/images/v1/images"
-            },
+            "url": "{{gateway_base_url}}/images/v1/images",
             "body": {
               "mode": "formdata",
               "formdata": [
@@ -392,9 +368,7 @@
                 "value": "Bearer {{bob_token}}"
               }
             ],
-            "url": {
-              "raw": "{{gateway_base_url}}/images/v1/images"
-            },
+            "url": "{{gateway_base_url}}/images/v1/images",
             "body": {
               "mode": "formdata",
               "formdata": [
@@ -437,9 +411,7 @@
                 "value": "Bearer {{bob_token}}"
               }
             ],
-            "url": {
-              "raw": "{{gateway_base_url}}/images/v1/images"
-            },
+            "url": "{{gateway_base_url}}/images/v1/images",
             "body": {
               "mode": "formdata",
               "formdata": [
@@ -482,9 +454,7 @@
                 "value": "Bearer {{bob_token}}"
               }
             ],
-            "url": {
-              "raw": "{{gateway_base_url}}/images/v1/images"
-            },
+            "url": "{{gateway_base_url}}/images/v1/images",
             "body": {
               "mode": "formdata",
               "formdata": [
@@ -518,9 +488,7 @@
                 "value": "Bearer {{bob_token}}"
               }
             ],
-            "url": {
-              "raw": "{{gateway_base_url}}/images/v1/images"
-            },
+            "url": "{{gateway_base_url}}/images/v1/images",
             "body": {
               "mode": "formdata",
               "formdata": [
@@ -572,9 +540,7 @@
                 "value": "Bearer {{alice_token}}"
               }
             ],
-            "url": {
-              "raw": "{{gateway_base_url}}/images/v1/images/{{image_id}}"
-            }
+            "url": "{{gateway_base_url}}/images/v1/images/{{image_id}}"
           }
         },
         {
@@ -602,14 +568,23 @@
                 "value": "Bearer {{alice_token}}"
               }
             ],
-            "url": {
-              "raw": "{{gateway_base_url}}/images/v1/images/00000000-0000-0000-0000-0000000000ff"
-            }
+            "url": "{{gateway_base_url}}/images/v1/images/00000000-0000-0000-0000-0000000000ff"
           }
         },
         {
           "name": "GET lista por intervalo contém image_id",
           "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const t = new Date(pm.environment.get('captured_at')).getTime();",
+                  "pm.variables.set('exact_from', new Date(t - 1000).toISOString());",
+                  "pm.variables.set('exact_to', new Date(t + 1000).toISOString());"
+                ]
+              }
+            },
             {
               "listen": "test",
               "script": {
@@ -633,9 +608,8 @@
                 "value": "Bearer {{alice_token}}"
               }
             ],
-            "url": {
-              "raw": "{{gateway_base_url}}/images/v1/images?from={{from}}&to={{to}}"
-            }
+            "url": "{{gateway_base_url}}/images/v1/images?from={{exact_from}}&to={{exact_to}}&pageSize=100",
+            "description": "Janela de ±1 s em torno de captured_at: o intervalo ±1 h acumula imagens de execuções anteriores e a imagem nova pode não estar na primeira página."
           }
         },
         {
@@ -666,9 +640,7 @@
                 "value": "Bearer {{alice_token}}"
               }
             ],
-            "url": {
-              "raw": "{{gateway_base_url}}/images/v1/images?from={{from}}&to={{to}}&pageSize=1"
-            }
+            "url": "{{gateway_base_url}}/images/v1/images?from={{from}}&to={{to}}&pageSize=1"
           }
         },
         {
@@ -698,9 +670,7 @@
                 "value": "Bearer {{alice_token}}"
               }
             ],
-            "url": {
-              "raw": "{{gateway_base_url}}/images/v1/images?from={{from}}&to={{to}}&pageSize=500"
-            }
+            "url": "{{gateway_base_url}}/images/v1/images?from={{from}}&to={{to}}&pageSize=500"
           }
         },
         {
@@ -730,9 +700,7 @@
                 "value": "Bearer {{alice_token}}"
               }
             ],
-            "url": {
-              "raw": "{{gateway_base_url}}/images/v1/images?from={{from}}&to={{to}}&pageSize=0"
-            }
+            "url": "{{gateway_base_url}}/images/v1/images?from={{from}}&to={{to}}&pageSize=0"
           }
         },
         {
@@ -762,9 +730,7 @@
                 "value": "Bearer {{alice_token}}"
               }
             ],
-            "url": {
-              "raw": "{{gateway_base_url}}/images/v1/images?from={{from}}&to={{to}}&page=0"
-            }
+            "url": "{{gateway_base_url}}/images/v1/images?from={{from}}&to={{to}}&page=0"
           }
         },
         {
@@ -794,9 +760,7 @@
                 "value": "Bearer {{alice_token}}"
               }
             ],
-            "url": {
-              "raw": "{{gateway_base_url}}/images/v1/images/{{image_id}}/content"
-            }
+            "url": "{{gateway_base_url}}/images/v1/images/{{image_id}}/content"
           }
         },
         {
@@ -824,9 +788,7 @@
                 "value": "Bearer {{alice_token}}"
               }
             ],
-            "url": {
-              "raw": "{{gateway_base_url}}/images/v1/images/00000000-0000-0000-0000-0000000000ff/content"
-            }
+            "url": "{{gateway_base_url}}/images/v1/images/00000000-0000-0000-0000-0000000000ff/content"
           }
         }
       ]
@@ -855,9 +817,7 @@
                 "value": "Bearer {{bob_token}}"
               }
             ],
-            "url": {
-              "raw": "{{gateway_base_url}}/images/v1/images?from={{from}}&to={{to}}"
-            }
+            "url": "{{gateway_base_url}}/images/v1/images?from={{from}}&to={{to}}"
           }
         },
         {
@@ -881,9 +841,7 @@
                 "value": "Bearer {{bob_token}}"
               }
             ],
-            "url": {
-              "raw": "{{gateway_base_url}}/images/v1/images/{{image_id}}"
-            }
+            "url": "{{gateway_base_url}}/images/v1/images/{{image_id}}"
           }
         },
         {
@@ -907,9 +865,7 @@
                 "value": "Bearer {{bob_token}}"
               }
             ],
-            "url": {
-              "raw": "{{gateway_base_url}}/images/v1/images/{{image_id}}/content"
-            }
+            "url": "{{gateway_base_url}}/images/v1/images/{{image_id}}/content"
           }
         }
       ]
@@ -933,9 +889,7 @@
           "request": {
             "method": "GET",
             "header": [],
-            "url": {
-              "raw": "{{images_base_url}}/v1/images?from={{from}}&to={{to}}"
-            }
+            "url": "{{images_base_url}}/v1/images?from={{from}}&to={{to}}"
           }
         },
         {
@@ -960,9 +914,7 @@
                 "value": "Bearer {{alice_token}}"
               }
             ],
-            "url": {
-              "raw": "{{images_base_url}}/v1/images?from={{from}}&to={{to}}"
-            }
+            "url": "{{images_base_url}}/v1/images?from={{from}}&to={{to}}"
           }
         },
         {
@@ -981,9 +933,7 @@
           "request": {
             "method": "GET",
             "header": [],
-            "url": {
-              "raw": "{{images_base_url}}/health/live"
-            }
+            "url": "{{images_base_url}}/health/live"
           }
         },
         {
@@ -1002,9 +952,7 @@
           "request": {
             "method": "GET",
             "header": [],
-            "url": {
-              "raw": "{{images_base_url}}/health/ready"
-            }
+            "url": "{{images_base_url}}/health/ready"
           }
         },
         {
@@ -1027,9 +975,7 @@
           "request": {
             "method": "GET",
             "header": [],
-            "url": {
-              "raw": "{{images_base_url}}/metrics"
-            }
+            "url": "{{images_base_url}}/metrics"
           }
         },
         {
@@ -1065,9 +1011,7 @@
                 "value": "pm-{{$guid}}"
               }
             ],
-            "url": {
-              "raw": "{{images_base_url}}/health/live"
-            }
+            "url": "{{images_base_url}}/health/live"
           }
         }
       ]

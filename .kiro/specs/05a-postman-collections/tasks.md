@@ -58,7 +58,7 @@ Legenda: `[ ]` pendente · `[x]` concluída · `[!]` bloqueada
   - _Requisitos: 3, 9, 10_
   - Commit: `docs(docs): documenta collections Postman e atualiza referências`
 
-- [~] 6. Executar as collections e registrar o resultado
+- [x] 6. Executar as collections e registrar o resultado
   - Subir o compose (`deploy/run-compose.ps1` ou `docker compose` via `.bat` com log) e confirmar `/health/ready` do Gateway e do Images.
   - Obter `alice_token` e `bob_token` (Postman ou fluxo PKCE manual) e executar `scripts\run-newman.bat` (ou o Collection Runner); ler `newman.log`.
   - Corrigir asserções erradas das collections (sem mexer em código de produção) e repetir até 0 falhas; registrar a resolução de `pageSize` fora do limite.

@@ -117,7 +117,7 @@ set BOB_TOKEN=<token de bob>
 docs\testing\postman\scripts\run-newman.bat
 ```
 
-O script executa `auth` (sem a pasta `Tokens (usuários)`), `gateway` e `images`, repassando o environment exportado da `auth` (com `cli_token`) às demais, e grava a saída em `docs/testing/postman/newman.log` (ignorado pelo git). O terminal pode devolver saída vazia; leia o log com um editor.
+O script executa `auth` (sem a pasta `Tokens (usuários)`), `gateway` e `images`, repassando o environment exportado da `auth` (com `cli_token`) às demais. A collection `images` roda com `--timeout-request 30000` por causa do achado A4. O script grava a saída em `docs/testing/postman/newman.log` (ignorado pelo git). O terminal pode devolver saída vazia; leia o log com um editor.
 
 ## Arquivo grande
 
@@ -136,8 +136,39 @@ Os achados são documentados e afirmados como comportamento atual; não são cor
 - **A1: `uploader` não lê imagens.** O produto diz que `uploader` "envia imagens e também lê", mas a role `uploader` não é composta com `viewer` e a policy `ImagesRead` exige `viewer`. `bob` recebe `403` nos `GET`. **Pergunta ao responsável pelo produto:** `uploader` deve poder ler imagens (e então a role deve ser composta com `viewer` ou a policy deve aceitar `uploader`), ou o texto do produto deve mudar?
 - **A2: `cli` sem roles.** O service account de `agrolens-cli` tem os escopos, mas não as roles. Recebe `403` nas rotas de imagens e serve como caso "token válido sem permissão".
 - **A3: Gateway sem `X-Correlation-Id`.** `GatewayCorrelationIdMiddleware` e `CorrelationIdMiddleware` existem em `Middleware/`, mas `Program.cs` não os registra. O Gateway não gera nem ecoa o header; o Images ecoa e gera um valor quando ele chega ausente.
-- **Observação: `/app/` sem página padrão.** O Gateway usa `UseStaticFiles` sem `UseDefaultFiles` (inferido do código). Por isso a collection testa `/app/index.html` e não `/app/`.
+- **A4: Gateway pode não responder a upload acima do limite.** Na rota `images`, o YARP aplica `MaxRequestBodySize` (10551296 bytes) enquanto copia o corpo para o Images. Quando o cliente envia o corpo sem `Expect: 100-continue` (caso do Newman), duas coisas podem acontecer. Se o Images recusa primeiro, o `413` dele é repassado (em ~10 ms). Se o limite do Gateway estoura primeiro, o Gateway registra `RequestBodyClient ... Request body too large` (`Yarp.ReverseProxy.Forwarder.HttpForwarder[48]`) e o cliente fica sem resposta. Reproduzido com `curl -H "Expect:"` e `large-11mb.jpg`: via Gateway, `code=000` após 60 s com 10 484 365 bytes enviados; direto no Images (`5001`), `413` em 9 ms. Com `Expect: 100-continue` (padrão do `curl`), o Gateway responde `413` em 40 ms sem receber o corpo. O comportamento é intermitente: em uma execução do Newman o request travou, em duas outras recebeu `413`. Por isso o `run-newman.bat` usa `--timeout-request 30000` na collection `images`. A asserção continua exigindo `413`. **Não corrigido nesta spec** (exige mudança em `src/Gateway`).
+- **Observação: `/app/` sem página padrão.** O Gateway usa `UseStaticFiles` sem `UseDefaultFiles`. `GET /app/` e `GET /app` respondem `404`, confirmado na execução de 28/11/2026. Por isso a collection testa `/app/index.html`.
 
 ## Última execução
 
-_Ainda não executada._
+| Item | Valor |
+|---|---|
+| Data | 28/11/2026, 19:30 (-03:00) |
+| Ambiente | Windows, Docker Compose local (`docker-compose.yml` + `services` + `override`), Newman via `npx` (Node 18.17.1). `/health/ready` do Gateway e do Images: `200` |
+| Tokens | `alice` e `bob` por Authorization Code + PKCE `S256` scriptado (formulário de login do Keycloak, `code` capturado no `Location`), passados com `--env-var`. Realm sem alteração |
+
+| Collection | Requests | Asserções | Falhas |
+|---|---|---|---|
+| `auth` (sem a pasta `Tokens (usuários)`) | 6 | 19 | 0 |
+| `gateway` | 7 | 10 | 0 |
+| `images` | 34 | 64 | 0 |
+| **Total** | **47** | **93** | **0** |
+
+Achados confirmados nesta execução:
+
+- **A1:** `bob` recebe `403` em lista, detalhe e `content`.
+- **A2:** `cli_token` tem `images.read`/`images.write` e nenhuma role; recebe `403` nas rotas de imagens.
+- **A3:** o Gateway não devolve `X-Correlation-Id` em `/health/live`; via `/images/health/live`, o Images devolve o mesmo valor.
+- **A4:** confirmado fora do Newman com `curl` e no log do Gateway (ver acima). Nesta execução o request de `413` passou.
+- **`/app/`:** `404`; `/app/index.html`: `200` `text/html`.
+- **`pageSize` fora de 1..100:** `pageSize=500` é limitado a `100`, `pageSize=0` a `1`, e `page=0` vira `1` (todos com `200`).
+
+Ajustes feitos nas collections durante a execução:
+
+- `url` dos requests passou de objeto só com `raw` para string. O Newman não interpreta `raw` sem `host`/`path` e enviava URL vazia.
+- `GET lista por intervalo contém image_id` usa janela de ±1 s em torno de `captured_at` e `pageSize=100`. O intervalo de ±1 h acumulava imagens de execuções anteriores e a imagem nova ficava fora da primeira página.
+
+Observações de ambiente:
+
+- O container do Images em execução era anterior ao commit `574d19b` (restaura `/metrics`) e respondia `404` em `/metrics`. Após `up --build images`, respondeu `200`.
+- `GET http://localhost:5000/metrics` responde `404`: o Gateway não expõe métricas Prometheus, embora `deploy/prometheus/prometheus.yml` tenha o job `gateway`. Não é exercitado pelas collections.
