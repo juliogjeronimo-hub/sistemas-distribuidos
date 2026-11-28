@@ -18,16 +18,23 @@ internal static class ImageEndpoints
     }
 
     private static async Task<IResult> ListImagesAsync(
-        IQueryHandler<ListImagesQuery, PaginatedResponse<ImageSummaryDto>> handler,
+        IQueryHandler<ListImagesQuery, PaginatedResponse<ImageDto>> handler,
+        DateTimeOffset from,
+        DateTimeOffset to,
         CancellationToken ct,
         int page = 1,
         int pageSize = 20)
     {
-        var query = new ListImagesQuery(Math.Max(page, 1), Math.Clamp(pageSize, 1, MaxPageSize));
+        var query = new ListImagesQuery(from, to, Math.Max(page, 1), Math.Clamp(pageSize, 1, MaxPageSize));
         var result = await handler.HandleAsync(query, ct);
 
-        return result.IsSuccess
-            ? Results.Ok(result.Value)
+        if (result.IsSuccess)
+        {
+            return Results.Ok(result.Value);
+        }
+
+        return result.Error.Code.StartsWith("Validation.", StringComparison.Ordinal)
+            ? Results.Problem(title: "Invalid request", detail: result.Error.Message, statusCode: 400)
             : Results.Problem(title: "Unexpected error", detail: result.Error.ToString(), statusCode: 500);
     }
 }

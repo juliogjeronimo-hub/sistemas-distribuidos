@@ -14,6 +14,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\AgroLens.Images.Domain\AgroLens.Images.Domain.csproj" />
+    <ProjectReference Include="..\..\building-blocks\AgroLens.BuildingBlocks.Messaging\AgroLens.BuildingBlocks.Messaging.csproj" />
   </ItemGroup>
 
 </Project>

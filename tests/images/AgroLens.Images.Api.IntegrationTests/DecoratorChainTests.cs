@@ -54,7 +54,7 @@ public sealed class DecoratorChainTests
         services.AddApplicationServices();
 
         Assert.Contains(services, d =>
-            d.ServiceType == typeof(IQueryHandler<ListImagesQuery, PaginatedResponse<ImageSummaryDto>>)
+            d.ServiceType == typeof(IQueryHandler<ListImagesQuery, PaginatedResponse<ImageDto>>)
             && d.ImplementationType == typeof(ListImagesHandler));
     }
 

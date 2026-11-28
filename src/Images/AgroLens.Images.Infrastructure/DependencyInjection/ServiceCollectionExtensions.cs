@@ -24,7 +24,6 @@ public static class ServiceCollectionExtensions
         });
 
         services.AddScoped<IUnitOfWork, UnitOfWork>();
-        services.AddScoped<IImageReader, EmptyImageReader>();
 
         return services;
     }

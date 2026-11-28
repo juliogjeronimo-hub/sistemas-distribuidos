@@ -1,5 +1,7 @@
 using FluentValidation;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
+using AgroLens.Images.Application.UseCases.Images;
 using AgroLens.Images.Application.Abstractions.Messaging;
 using AgroLens.Images.Application.Decorators;
 
@@ -12,6 +14,10 @@ public static class ApplicationServiceCollectionExtensions
         var assembly = typeof(ApplicationServiceCollectionExtensions).Assembly;
 
         services.AddValidatorsFromAssembly(assembly, includeInternalTypes: true);
+
+        services.TryAddSingleton(TimeProvider.System);
+        services.TryAddSingleton(new ImageUploadSettings());
+        services.AddScoped<CapturedAtResolver>();
 
         services.Scan(scan => scan
             .FromAssemblies(assembly)
