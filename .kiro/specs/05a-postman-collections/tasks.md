@@ -50,7 +50,7 @@ Legenda: `[ ]` pendente · `[x]` concluída · `[!]` bloqueada
   - _Requisitos: 5, 6, 7, 11_
   - Commit: `docs(images): adiciona collection images com matriz de autorização e validação`
 
-- [~] 5. README e referências
+- [x] 5. README e referências
   - Criar `docs/testing/postman/README.md` com: pré-requisitos, importação, `Working directory`, ordem de execução, obtenção dos tokens de `alice` e `bob`, tabela rota × perfil × status, uso do Newman (`scripts/run-newman.bat`), arquivo grande, achados A1 a A3 (com a pergunta sobre `uploader` ler imagens) e seção "Última execução" vazia.
   - Criar `scripts/run-newman.bat` conforme o design.
   - Atualizar `deploy/COMANDOS.md` (seção "Teste no Postman", linhas ~220 a 228) para as collections novas. Buscar outras referências com `findstr /s /i "catalog.postman_collection" *.md` (log em arquivo) e corrigir as que não sejam histórico de specs.

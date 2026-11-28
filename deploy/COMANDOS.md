@@ -221,13 +221,13 @@ Resposta esperada após expiração: `401 Unauthorized`
 
 ### Importar e executar
 
-1. **Importar collections**: `docs/testing/postman/gateway.postman_collection.json` e `docs/testing/postman/catalog.postman_collection.json`
+1. **Importar collections**: `auth`, `gateway` e `images` (`docs/testing/postman/*.postman_collection.json`)
 2. **Importar environment**: `docs/testing/postman/AgroLens.postman_environment.json`
-3. **Selecionar environment**: Dropdown no canto superior direito → "AgroLens — Development"
-4. **Executar testes**: Na ordem 1️⃣ → 2️⃣ → ... → 8️⃣
+3. **Selecionar environment**: Dropdown no canto superior direito → "AgroLens"
+4. **Working directory**: Settings → `docs/testing/postman` (necessário para os uploads)
+5. **Executar**: `auth` → `gateway` → `images`, nesta ordem
 
-
-A collection inclui 8 testes pré-configurados com validações automáticas, decodificação de JWT, e geração/salvamento de variáveis.
+Tokens de `alice` e `bob` (PKCE), tabela de resultados esperados, achados e execução pelo Newman estão em `docs/testing/postman/README.md`. Newman: `docs\testing\postman\scripts\run-newman.bat` (requer `ALICE_TOKEN` e `BOB_TOKEN`).
 
 ---
 
