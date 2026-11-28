@@ -1,100 +1,19 @@
 {
   "info": {
-    "_postman_id": "agrolens-auth-collection",
-    "name": "AgroLens — OAuth 2.0 Authentication Tests",
-    "description": "Testes completos do fluxo de autenticação OAuth 2.0 (client_credentials) do AgroLens.\n\nFase 02a: Login com JWT validado pelo Keycloak.",
+    "name": "AgroLens - gateway",
+    "description": "Borda do sistema: health, front-end estático, rota inexistente e X-Correlation-Id. O achado A3 (Gateway não ecoa X-Correlation-Id) é afirmado como comportamento atual. Requer cli_token da collection auth.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "item": [
     {
-      "name": "1️⃣ Keycloak Health",
-      "request": {
-        "method": "GET",
-        "header": [],
-        "url": {
-          "raw": "http://localhost:8180/realms/agrolens/.well-known/openid-configuration",
-          "protocol": "http",
-          "host": ["localhost"],
-          "port": "8180",
-          "path": ["realms", "agrolens", ".well-known", "openid-configuration"]
-        },
-        "description": "Verifica se o Keycloak está respondendo com os metadados OIDC.\n\nEsperado: `200` com JSON contendo endpoints do Keycloak."
-      },
-      "response": []
-    },
-    {
-      "name": "2️⃣ Obter Access Token (client_credentials)",
+      "name": "1. GET /health/live anônimo",
       "event": [
         {
           "listen": "test",
           "script": {
+            "type": "text/javascript",
             "exec": [
-              "if (pm.response.code === 200) {",
-              "    var jsonData = pm.response.json();",
-              "    pm.environment.set('access_token', jsonData.access_token);",
-              "    pm.environment.set('token_type', jsonData.token_type);",
-              "    pm.environment.set('expires_in', jsonData.expires_in);",
-              "    ",
-              "    pm.test('Token obtido com sucesso', function () {",
-              "        pm.expect(jsonData.access_token).to.exist;",
-              "        pm.expect(jsonData.token_type).to.equal('Bearer');",
-              "        pm.expect(jsonData.expires_in).to.equal(300);",
-              "    });",
-              "} else {",
-              "    pm.test('Erro ao obter token', function () {",
-              "        pm.expect(pm.response.code).to.equal(200);",
-              "    });",
-              "}"
-            ]
-          }
-        }
-      ],
-      "request": {
-        "method": "POST",
-        "header": [
-          {
-            "key": "Content-Type",
-            "value": "application/x-www-form-urlencoded"
-          }
-        ],
-        "body": {
-          "mode": "urlencoded",
-          "urlencoded": [
-            {
-              "key": "grant_type",
-              "value": "client_credentials"
-            },
-            {
-              "key": "client_id",
-              "value": "agrolens-cli"
-            },
-            {
-              "key": "client_secret",
-              "value": "agrolens-cli-dev-secret"
-            }
-          ]
-        },
-        "url": {
-          "raw": "http://localhost:8180/realms/agrolens/protocol/openid-connect/token",
-          "protocol": "http",
-          "host": ["localhost"],
-          "port": "8180",
-          "path": ["realms", "agrolens", "protocol", "openid-connect", "token"]
-        },
-        "description": "Obtém um access token usando client_credentials.\n\nCliente: `agrolens-cli`\nSecret: `agrolens-cli-dev-secret`\n\nEsperado: `200` com JSON contendo `access_token`, `token_type: Bearer`, `expires_in: 300`\n\nO token é salvo automaticamente em `{{access_token}}` para usar nos próximos testes."
-      },
-      "response": []
-    },
-    {
-      "name": "3️⃣ GET /catalog/v1/products — SEM token (401)",
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "exec": [
-              "pm.test('Acesso negado sem token (401)', function () {",
-              "    pm.expect(pm.response.code).to.equal(401);",
-              "});"
+              "pm.test('Status 200', function () { pm.response.to.have.status(200); });"
             ]
           }
         }
@@ -102,289 +21,156 @@
       "request": {
         "method": "GET",
         "header": [],
-        "url": {
-          "raw": "http://localhost:5000/catalog/v1/products",
-          "protocol": "http",
-          "host": ["localhost"],
-          "port": "5000",
-          "path": ["catalog", "v1", "products"]
-        },
-        "description": "Tenta acessar a API sem enviar um token.\n\nEsperado: `401 Unauthorized` (API rejeita anônimos)"
-      },
-      "response": []
-    },
-    {
-      "name": "4️⃣ GET /catalog/v1/products — COM token (200)",
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "exec": [
-              "pm.test('Acesso autorizado com token (200)', function () {",
-              "    pm.expect(pm.response.code).to.equal(200);",
-              "});",
-              "",
-              "pm.test('Resposta é um array de produtos', function () {",
-              "    var jsonData = pm.response.json();",
-              "    pm.expect(jsonData).to.be.an('array');",
-              "    pm.expect(jsonData.length).to.be.greaterThan(0);",
-              "});",
-              "",
-              "pm.test('Produtos têm estrutura correta', function () {",
-              "    var jsonData = pm.response.json();",
-              "    jsonData.forEach(function(product) {",
-              "        pm.expect(product).to.have.property('id');",
-              "        pm.expect(product).to.have.property('name');",
-              "        pm.expect(product).to.have.property('price');",
-              "    });",
-              "});"
-            ]
-          }
-        }
-      ],
-      "request": {
-        "method": "GET",
-        "header": [
-          {
-            "key": "Authorization",
-            "value": "Bearer {{access_token}}",
-            "type": "text"
-          }
-        ],
-        "url": {
-          "raw": "http://localhost:5000/catalog/v1/products",
-          "protocol": "http",
-          "host": ["localhost"],
-          "port": "5000",
-          "path": ["catalog", "v1", "products"]
-        },
-        "description": "Acessa a API com um token JWT válido.\n\nEsperado: `200` com JSON array de produtos com estrutura:\n```json\n[\n  {\n    \"id\": \"...\",\n    \"name\": \"Keyboard\",\n    \"price\": 79.99\n  },\n  {\n    \"id\": \"...\",\n    \"name\": \"Mouse\",\n    \"price\": 24.99\n  }\n]\n```"
-      },
-      "response": []
-    },
-    {
-      "name": "5️⃣ Gateway Health",
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "exec": [
-              "pm.test('Gateway está ready (200)', function () {",
-              "    pm.expect(pm.response.code).to.equal(200);",
-              "});"
-            ]
-          }
-        }
-      ],
-      "request": {
-        "method": "GET",
-        "header": [],
-        "url": {
-          "raw": "http://localhost:5000/health/ready",
-          "protocol": "http",
-          "host": ["localhost"],
-          "port": "5000",
-          "path": ["health", "ready"]
-        },
-        "description": "Verifica se o Gateway está pronto (health check).\n\nEsperado: `200` (Gateway operacional)"
-      },
-      "response": []
-    },
-    {
-      "name": "6️⃣ Catalog Health",
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "exec": [
-              "pm.test('Catalog está ready (200)', function () {",
-              "    pm.expect(pm.response.code).to.equal(200);",
-              "});"
-            ]
-          }
-        }
-      ],
-      "request": {
-        "method": "GET",
-        "header": [],
-        "url": {
-          "raw": "http://localhost:5001/health/ready",
-          "protocol": "http",
-          "host": ["localhost"],
-          "port": "5001",
-          "path": ["health", "ready"]
-        },
-        "description": "Verifica se o Catalog está pronto (health check).\n\nEsperado: `200` (Catalog operacional)"
-      },
-      "response": []
-    },
-    {
-      "name": "7️⃣ Decodificar JWT (debug)",
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "exec": [
-              "var token = pm.environment.get('access_token');",
-              "var parts = token.split('.');",
-              "var payload = parts[1];",
-              "",
-              "while (payload.length % 4) {",
-              "    payload += '=';",
-              "}",
-              "",
-              "var decoded = atob(payload);",
-              "var claims = JSON.parse(decoded);",
-              "",
-              "pm.environment.set('jwt_iss', claims.iss);",
-              "pm.environment.set('jwt_aud', claims.aud);",
-              "pm.environment.set('jwt_sub', claims.sub);",
-              "pm.environment.set('jwt_scope', claims.scope);",
-              "pm.environment.set('jwt_exp', claims.exp);",
-              "pm.environment.set('jwt_iat', claims.iat);",
-              "",
-              "pm.test('Token contém issuer correto', function () {",
-              "    pm.expect(claims.iss).to.equal('http://localhost:8180/realms/agrolens');",
-              "});",
-              "",
-              "pm.test('Token contém audience correto', function () {",
-              "    pm.expect(claims.aud).to.equal('agrolens-api');",
-              "});",
-              "",
-              "pm.test('Token contém scopes', function () {",
-              "    pm.expect(claims.scope).to.include('catalog.read');",
-              "    pm.expect(claims.scope).to.include('catalog.write');",
-              "});",
-              "",
-              "pm.test('Token contém expiration', function () {",
-              "    pm.expect(claims.exp).to.exist;",
-              "    var now = Math.floor(Date.now() / 1000);",
-              "    pm.expect(claims.exp).to.be.greaterThan(now);",
-              "});"
-            ]
-          }
-        }
-      ],
-      "request": {
-        "method": "GET",
-        "header": [],
-        "url": {
-          "raw": "http://localhost:8180/realms/agrolens/.well-known/openid-configuration",
-          "protocol": "http",
-          "host": ["localhost"],
-          "port": "8180",
-          "path": ["realms", "agrolens", ".well-known", "openid-configuration"]
-        },
-        "description": "Decodifica o JWT armazenado em `{{access_token}}`."
-      },
-      "response": []
-    },
-    {
-      "name": "8️⃣ Testar token expirado (executar após 300s)",
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "exec": [
-              "if (pm.response.code === 401) {",
-              "    pm.test('Token expirado corretamente rejeitado (401)', function () {",
-              "        pm.expect(pm.response.code).to.equal(401);",
-              "    });",
-              "} else {",
-              "    pm.test('AVISO: Token ainda é válido (execute este teste após 300 segundos)', function () {",
-              "        pm.expect(pm.response.code).to.equal(401);",
-              "    });",
-              "}"
-            ]
-          }
-        }
-      ],
-      "request": {
-        "method": "GET",
-        "header": [
-          {
-            "key": "Authorization",
-            "value": "Bearer {{access_token}}",
-            "type": "text"
-          }
-        ],
-        "url": {
-          "raw": "http://localhost:5000/catalog/v1/products",
-          "protocol": "http",
-          "host": ["localhost"],
-          "port": "5000",
-          "path": ["catalog", "v1", "products"]
-        },
-        "description": "Testa se o token é rejeitado após expirar.\n\n⏱️ **Execute este teste APÓS 300 segundos (5 minutos) do teste #2**\n\nEsperado: `401 Unauthorized` (token expirado)"
-      },
-      "response": []
-    }
-  ],
-  "event": [
-    {
-      "listen": "prerequest",
-      "script": {
-        "type": "text/javascript",
-        "exec": [
-          ""
-        ]
+        "url": { "raw": "{{gateway_base_url}}/health/live" }
       }
     },
     {
-      "listen": "test",
-      "script": {
-        "type": "text/javascript",
-        "exec": [
-          ""
-        ]
+      "name": "2. GET /health/ready anônimo",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 200', function () { pm.response.to.have.status(200); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": { "raw": "{{gateway_base_url}}/health/ready" }
       }
-    }
-  ],
-  "variable": [
-    {
-      "key": "access_token",
-      "value": "",
-      "type": "string"
     },
     {
-      "key": "token_type",
-      "value": "",
-      "type": "string"
+      "name": "3. GET /app/index.html anônimo",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('Content-Type text/html', function () {",
+              "    pm.expect(pm.response.headers.get('Content-Type')).to.include('text/html');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": { "raw": "{{gateway_base_url}}/app/index.html" },
+        "description": "O Gateway usa UseStaticFiles sem UseDefaultFiles, por isso o arquivo é pedido explicitamente."
+      }
     },
     {
-      "key": "expires_in",
-      "value": "",
-      "type": "string"
+      "name": "4. GET rota inexistente",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 404', function () { pm.response.to.have.status(404); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": { "raw": "{{gateway_base_url}}/rota-inexistente" }
+      }
     },
     {
-      "key": "jwt_iss",
-      "value": "",
-      "type": "string"
+      "name": "5. Rota proxy sem token (401)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 401', function () { pm.response.to.have.status(401); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": { "raw": "{{gateway_base_url}}/images/health/live" },
+        "description": "MapReverseProxy usa RequireAuthorization: sem token o Gateway recusa antes de encaminhar."
+      }
     },
     {
-      "key": "jwt_aud",
-      "value": "",
-      "type": "string"
+      "name": "6. X-Correlation-Id no Gateway (A3: sem eco)",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.variables.set('corr_id', 'pm-' + pm.variables.replaceIn('{{$guid}}'));"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('Gateway não ecoa X-Correlation-Id (A3)', function () {",
+              "    pm.expect(pm.response.headers.has('X-Correlation-Id')).to.be.false;",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "X-Correlation-Id", "value": "{{corr_id}}" }
+        ],
+        "url": { "raw": "{{gateway_base_url}}/health/live" }
+      }
     },
     {
-      "key": "jwt_sub",
-      "value": "",
-      "type": "string"
-    },
-    {
-      "key": "jwt_scope",
-      "value": "",
-      "type": "string"
-    },
-    {
-      "key": "jwt_exp",
-      "value": "",
-      "type": "string"
-    },
-    {
-      "key": "jwt_iat",
-      "value": "",
-      "type": "string"
+      "name": "7. X-Correlation-Id via /images/health/live (eco do Images)",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.variables.set('corr_id', 'pm-' + pm.variables.replaceIn('{{$guid}}'));"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('Images ecoa o mesmo X-Correlation-Id', function () {",
+              "    pm.expect(pm.response.headers.get('X-Correlation-Id')).to.equal(pm.variables.get('corr_id'));",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{cli_token}}" },
+          { "key": "X-Correlation-Id", "value": "{{corr_id}}" }
+        ],
+        "url": { "raw": "{{gateway_base_url}}/images/health/live" }
+      }
     }
   ]
 }

@@ -37,7 +37,7 @@ Legenda: `[ ]` pendente · `[x]` concluída · `[!]` bloqueada
   - _Requisitos: 2, 3, 8_
   - Commit: `docs(auth): adiciona collection auth e arquivos de amostra para upload`
 
-- [~] 3. Collection `gateway`
+- [x] 3. Collection `gateway`
   - Substituir `gateway.postman_collection.json` pelos requests do design (health, `/app/`, rota inexistente, `X-Correlation-Id` no Gateway e via `/images/health/live`).
   - *Checagem:* `.bat` valida o JSON e confirma que não há `catalog` nem `inventory` no arquivo (`findstr /i` sem resultado), gravando `postman-check.log`.
   - _Requisitos: 4, 9, 11_
