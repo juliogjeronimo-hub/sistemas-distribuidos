@@ -12,6 +12,7 @@
     <Folder Name="/src/building-blocks/">
       <Project Path="src/building-blocks/AgroLens.BuildingBlocks.Contracts/AgroLens.BuildingBlocks.Contracts.csproj" />
       <Project Path="src/building-blocks/AgroLens.BuildingBlocks.Messaging/AgroLens.BuildingBlocks.Messaging.csproj" />
+      <Project Path="src/building-blocks/AgroLens.BuildingBlocks.Messaging.RabbitMq/AgroLens.BuildingBlocks.Messaging.RabbitMq.csproj" />
       <Project Path="src/building-blocks/AgroLens.BuildingBlocks.Auth/AgroLens.BuildingBlocks.Auth.csproj" />
     </Folder>
   </Folder>
