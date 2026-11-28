@@ -11,8 +11,8 @@ public interface IImageRepository
     Task<Image?> GetByIdAsync(Guid id, CancellationToken ct);
 
     Task<ImagePage> ListByCapturedAtAsync(
-        DateTimeOffset from,
-        DateTimeOffset to,
+        DateTimeOffset capturedFrom,
+        DateTimeOffset capturedTo,
         int page,
         int pageSize,
         CancellationToken ct);
