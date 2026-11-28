@@ -63,17 +63,17 @@ Legenda: `[ ]` pendente · `[x]` concluída · `[!]` bloqueada
   - *Checagem:* `Get-ChildItem src/Images/**/Migrations/*InitialImages*.cs` retorna arquivo.
   - Commit: `feat(images): adiciona persistencia, outbox e armazenamento em arquivo`
 
-- [~] **7. Endpoints e limites HTTP** _(Requisitos: 1, 2, 10, 11)_
+- [x] **7. Endpoints e limites HTTP** _(Requisitos: 1, 2, 10, 11)_
   - Rotas do design; `RequestSizeLimit`, `FormOptions`, headers `nosniff`; mapeamento `Result` → 202/400/404/413.
   - *Checagem:* `Select-String src/Images/**/ImageEndpoints.cs -Pattern 'Policies.ImagesWrite'` retorna resultado.
   - Commit: `feat(images): expoe endpoints de upload e consulta`
 
-- [~] **8. Compose** _(Requisitos: 6, 8)_
+- [x] **8. Compose** _(Requisitos: 6, 8)_
   - Volume `images-data` montado em `/data/images` no `images`; `images` em `internal` + `data`, `depends_on` RabbitMQ saudável; variáveis `Images__StoragePath`, `Images__MaxFileSizeBytes`, `Images__DefaultTimeZone`, `RabbitMq__*`; limite do Kestrel e do YARP para 10 MB.
   - *Checagem:* `docker compose ... config` mostra `images-data`.
   - Commit: `feat(infra): adiciona volume de imagens e broker ao servico images`
 
-- [~] **9. Subir e validar** _(Requisitos: 1, 2, 3, 8, 10)_
+- [x] **9. Subir e validar** _(Requisitos: 1, 2, 3, 8, 10)_
   - `bob`: JPEG com `capturedAt` → 202; sem campo e sem EXIF → 400; `.txt` → 400; 11 MB → 413. `alice`: `POST` → 403, `GET ?from&to` → 200 com a imagem. Mensagem na fila de teste.
   - Se falhar: `docker compose logs images rabbitmq --tail 40`.
 
@@ -106,3 +106,4 @@ Legenda: `[ ]` pendente · `[x]` concluída · `[!]` bloqueada
 | - | 4 | Bloqueada | Código escrito em `Application/UseCases/Images/` e `Abstractions/`; `IImageReader`/`EmptyImageReader` removidos; diagnósticos do editor limpos; checagem `IOutboxWriter` confirmada por grep. Terminal sem saída: build, testes e commit `feat(images): adiciona casos de uso de envio e consulta de imagens` não executados. |
 | - | 6 | Bloqueada | Código escrito em `Infrastructure/{Data,Outbox,Storage,Exif}`; migration `InitialImages` e snapshot escritos à mão (`dotnet ef` não gerou arquivos). Último build com log: só CA1852 no snapshot (corrigido com `sealed`). Rebuild e commit não confirmados: terminal não executa comandos encadeados nem grava logs. |
 | - | 6 | Concluída | Migration `InitialImages` regenerada com `dotnet ef` (mesmo DDL da versão manual, que foi descartada). `Migrations/*.cs` marcado como `generated_code` no `.editorconfig`. `IEventBus` passou a `where TEvent : class` (`IIntegrationEvent` não tinha implementações). |
+| - | 9 | Concluída | Imagem do `images` (Dockerfile da 8) reconstruída e `healthy`. Corrigidos: realm sem client scope `basic` (token sem `sub` → `401` no upload) e `ListByCapturedAtAsync` enviando `DateTimeOffset` com offset ao Npgsql (`500`). Validado: `bob` 202/400/400/413, anônimo 401, `alice` POST 403 e GET lista/id/content 200, arquivo no volume, mensagem em `vision.image-uploaded.v1`. |
