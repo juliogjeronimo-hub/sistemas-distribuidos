@@ -43,7 +43,7 @@ Legenda: `[ ]` pendente · `[x]` concluída · `[!]` bloqueada
   - _Requisitos: 4, 9, 11_
   - Commit: `docs(gateway): substitui collection do gateway pelas rotas atuais`
 
-- [~] 4. Collection `images`
+- [x] 4. Collection `images`
   - Criar `images.postman_collection.json` com as pastas `Autorização`, `Upload (bob)`, `Consulta (alice)`, `Consulta (bob, A1)` e `Direto no serviço (5001)`. O pré-request do upload gera `captured_at`, `from` e `to`; o teste do `202` grava `image_id`.
   - Conferir no código (`src/Images/AgroLens.Images.Api`) o tratamento de `pageSize` fora de 1..100 antes de fixar a asserção.
   - *Checagem:* `.bat` valida o JSON, conta os requests (mínimo 25) e confirma que cada request tem ao menos um `pm.test`; resultado em `postman-check.log`.
