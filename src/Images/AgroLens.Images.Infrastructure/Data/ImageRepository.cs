@@ -21,9 +21,13 @@ internal sealed class ImageRepository(ImagesDbContext context) : IImageRepositor
         int pageSize,
         CancellationToken ct)
     {
+        // Npgsql only writes DateTimeOffset parameters with offset zero to timestamptz.
+        var fromUtc = capturedFrom.ToUniversalTime();
+        var toUtc = capturedTo.ToUniversalTime();
+
         var query = context.Images
             .AsNoTracking()
-            .Where(x => x.CapturedAt >= capturedFrom && x.CapturedAt <= capturedTo);
+            .Where(x => x.CapturedAt >= fromUtc && x.CapturedAt <= toUtc);
 
         var total = await query.CountAsync(ct);
         var items = await query
