@@ -1,6 +1,8 @@
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
-using Microsoft.Extensions.Configuration;
+using AgroLens.Images.Infrastructure.Data;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 using Testcontainers.PostgreSql;
 using Xunit;
 
@@ -31,6 +33,9 @@ public sealed class ImagesApiFactory : WebApplicationFactory<Program>, IAsyncLif
     public async Task InitializeAsync()
     {
         await _postgres.StartAsync();
+
+        using var scope = Services.CreateScope();
+        await scope.ServiceProvider.GetRequiredService<ImagesDbContext>().Database.MigrateAsync();
     }
 
     public new async Task DisposeAsync()
@@ -57,16 +62,9 @@ public sealed class ImagesApiFactory : WebApplicationFactory<Program>, IAsyncLif
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
-        // Override the connection string so the API uses the Testcontainers DB.
-        // This runs after the app's own appsettings.json, ensuring the test
-        // value wins without touching production configuration files.
-        builder.ConfigureAppConfiguration((_, config) =>
-        {
-            config.AddInMemoryCollection(new Dictionary<string, string?>
-            {
-                ["ConnectionStrings:Images"] = _postgres.GetConnectionString(),
-            });
-        });
+        // UseSetting is visible while Program reads configuration eagerly;
+        // ConfigureAppConfiguration would only apply after AddInfrastructure ran.
+        builder.UseSetting("ConnectionStrings:Images", _postgres.GetConnectionString());
 
         // Use the Test environment so the app doesn't try to talk to any
         // real infrastructure that isn't present in CI.

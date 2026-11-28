@@ -24,7 +24,7 @@ public sealed class CorrelationIdMiddlewareTests(ImagesApiFactory factory)
     {
         // Arrange
         const string correlationId = "test-correlation-123";
-        using var request = new HttpRequestMessage(HttpMethod.Get, "/v1/ping");
+        using var request = new HttpRequestMessage(HttpMethod.Get, "/health/live");
         request.Headers.Add("X-Correlation-Id", correlationId);
 
         // Act
@@ -46,7 +46,7 @@ public sealed class CorrelationIdMiddlewareTests(ImagesApiFactory factory)
     public async Task GetPing_WithoutCorrelationIdHeader_ResponseHasGeneratedGuid()
     {
         // Arrange — no X-Correlation-Id sent.
-        using var request = new HttpRequestMessage(HttpMethod.Get, "/v1/ping");
+        using var request = new HttpRequestMessage(HttpMethod.Get, "/health/live");
 
         // Act
         var response = await _client.SendAsync(request);
@@ -72,7 +72,7 @@ public sealed class CorrelationIdMiddlewareTests(ImagesApiFactory factory)
     {
         // Arrange — a caller-supplied value must survive the round-trip unchanged.
         const string originalId = "caller-provided-id-abc";
-        using var request = new HttpRequestMessage(HttpMethod.Get, "/v1/ping");
+        using var request = new HttpRequestMessage(HttpMethod.Get, "/health/live");
         request.Headers.Add("X-Correlation-Id", originalId);
 
         // Act

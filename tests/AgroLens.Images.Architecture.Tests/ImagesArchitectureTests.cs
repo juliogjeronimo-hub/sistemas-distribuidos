@@ -52,6 +52,10 @@ public class ImagesArchitectureTests
     {
         public bool MeetsRule(TypeDefinition type)
         {
+            // Top-level statements expose Program in the global namespace for WebApplicationFactory.
+            if (type.Name == "Program" && string.IsNullOrEmpty(type.Namespace))
+                return false;
+
             for (var current = type; current is not null; current = current.DeclaringType)
             {
                 if (current.Name.StartsWith('<'))
@@ -192,6 +196,37 @@ public class ImagesArchitectureTests
         Assert.True(apiResult.IsSuccessful,
             $"Api types must reside in {ApiNs} namespace. " +
             $"Violating types: {string.Join(", ", apiResult.FailingTypes ?? [])}");
+    }
+
+    [Theory]
+    [InlineData("Domain")]
+    [InlineData("Application")]
+    [InlineData("Api")]
+    public void RabbitMqAdapter_Should_Be_Referenced_Only_By_Infrastructure(string layer)
+    {
+        var assembly = layer switch
+        {
+            "Domain" => DomainAssembly,
+            "Application" => ApplicationAssembly,
+            _ => ApiAssembly,
+        };
+
+        var forbidden = assembly.GetReferencedAssemblies()
+            .Select(a => a.Name)
+            .Where(name => name is "AgroLens.BuildingBlocks.Messaging.RabbitMq" or "RabbitMQ.Client")
+            .ToList();
+
+        Assert.True(forbidden.Count == 0,
+            $"{layer} must not reference the RabbitMQ adapter. Found: {string.Join(", ", forbidden)}");
+    }
+
+    [Fact]
+    public void Infrastructure_Should_Reference_RabbitMqAdapter()
+    {
+        var referenced = InfrastructureAssembly.GetReferencedAssemblies()
+            .Any(a => a.Name == "AgroLens.BuildingBlocks.Messaging.RabbitMq");
+
+        Assert.True(referenced);
     }
 
     /// <summary>

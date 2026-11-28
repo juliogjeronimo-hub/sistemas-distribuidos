@@ -77,7 +77,7 @@ Legenda: `[ ]` pendente · `[x]` concluída · `[!]` bloqueada
   - `bob`: JPEG com `capturedAt` → 202; sem campo e sem EXIF → 400; `.txt` → 400; 11 MB → 413. `alice`: `POST` → 403, `GET ?from&to` → 200 com a imagem. Mensagem na fila de teste.
   - Se falhar: `docker compose logs images rabbitmq --tail 40`.
 
-- [~] **10. Testes de integração e arquitetura** _(Requisitos: 1, 7, 11)_
+- [x] **10. Testes de integração e arquitetura** _(Requisitos: 1, 7, 11)_
   - Testcontainers PostgreSQL + RabbitMQ: upload → linha → mensagem. NetArchTest atualizado. Matriz do `POST`.
   - *Checagem:* `dotnet test AgroLens.slnx` passa.
   - Commit: `test(images): adiciona integracao de upload com outbox e broker`
@@ -107,3 +107,4 @@ Legenda: `[ ]` pendente · `[x]` concluída · `[!]` bloqueada
 | - | 6 | Bloqueada | Código escrito em `Infrastructure/{Data,Outbox,Storage,Exif}`; migration `InitialImages` e snapshot escritos à mão (`dotnet ef` não gerou arquivos). Último build com log: só CA1852 no snapshot (corrigido com `sealed`). Rebuild e commit não confirmados: terminal não executa comandos encadeados nem grava logs. |
 | - | 6 | Concluída | Migration `InitialImages` regenerada com `dotnet ef` (mesmo DDL da versão manual, que foi descartada). `Migrations/*.cs` marcado como `generated_code` no `.editorconfig`. `IEventBus` passou a `where TEvent : class` (`IIntegrationEvent` não tinha implementações). |
 | - | 9 | Concluída | Imagem do `images` (Dockerfile da 8) reconstruída e `healthy`. Corrigidos: realm sem client scope `basic` (token sem `sub` → `401` no upload) e `ListByCapturedAtAsync` enviando `DateTimeOffset` com offset ao Npgsql (`500`). Validado: `bob` 202/400/400/413, anônimo 401, `alice` POST 403 e GET lista/id/content 200, arquivo no volume, mensagem em `vision.image-uploaded.v1`. |
+| - | 10 | Concluída | `UploadPipelineTests` (Testcontainers PostgreSQL + RabbitMQ): upload → linha em `images` e `outbox_messages` → mensagem em `vision.image-uploaded.v1`; matriz `bob` 202, `alice` 403, anônimo 401, sem `capturedAt` 400, `.txt` 400. NetArchTest: adapter RabbitMQ só na Infrastructure. Corrigidas falhas antigas: `ImagesApiFactory` usava `ConfigureAppConfiguration` (lido tarde demais) e não aplicava migrations; `/metrics` (OpenTelemetry/Prometheus) voltou ao `Program.cs`; testes de `CorrelationId` usam `/health/live` no lugar do `/v1/ping` removido. `dotnet test AgroLens.slnx`: 44/44. |

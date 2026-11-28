@@ -46,9 +46,8 @@ public sealed class MetricsEndpointTests(ImagesApiFactory factory)
     public async Task GetMetrics_WhenServiceIsRunning_ContainsAspNetCoreMetrics()
     {
         // Arrange — trigger at least one HTTP request so ASP.NET Core metrics
-        // have a sample to report. The /v1/ping endpoint is cheap and has no
-        // external dependency.
-        await _client.GetAsync("/v1/ping");
+        // have a sample to report. /health/live has no external dependency.
+        await _client.GetAsync("/health/live");
 
         // Act
         var response = await _client.GetAsync("/metrics");
