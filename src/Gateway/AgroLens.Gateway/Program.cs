@@ -1,4 +1,3 @@
-using System.Security.Claims;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using AgroLens.BuildingBlocks.Auth;
 
@@ -24,16 +23,16 @@ app.MapHealthChecks("/health/ready");
 app.MapGet("/me", (HttpContext context) =>
 {
     var user = context.User;
-    var roles = user.FindAll(ClaimTypes.Role).Select(c => c.Value).ToList();
-    var scopeClaim = user.FindFirst("scope")?.Value ?? string.Empty;
+    var roles = user.FindAll(Claims.Roles).Select(c => c.Value).ToList();
+    var scopeClaim = user.FindFirst(Claims.Scope)?.Value ?? string.Empty;
 
     return Results.Ok(new
     {
-        sub = user.FindFirst(ClaimTypes.NameIdentifier)?.Value,
+        sub = user.FindFirst("sub")?.Value,
         preferred_username = user.FindFirst("preferred_username")?.Value,
         roles,
         scopes = scopeClaim,
-        exp = user.FindFirst(ClaimTypes.Expiration)?.Value
+        exp = user.FindFirst("exp")?.Value
     });
 }).RequireAuthorization();
 

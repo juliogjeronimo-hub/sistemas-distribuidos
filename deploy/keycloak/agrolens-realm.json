@@ -158,9 +158,10 @@
         {
           "name": "realm-roles-to-claim",
           "protocol": "openid-connect",
-          "protocolMapper": "oidc-realm-role-mapper",
+          "protocolMapper": "oidc-usermodel-realm-role-mapper",
           "config": {
             "multivalued": "true",
+            "userinfo.token.claim": "true",
             "claim.name": "roles",
             "jsonType.label": "String",
             "id.token.claim": "true",

@@ -17,17 +17,9 @@ using Xunit;
 namespace AgroLens.Auth.IntegrationTests;
 
 /// <summary>
-/// Authorization matrix test covering identities (anonymous, alice, bob, agrolens-cli)
-/// and protected endpoints, verifying 401/403/200 status codes as expected.
-///
-/// Validates Requirements 2 and 3:
-/// - Without valid token: 401 Unauthorized
-/// - With valid token but insufficient permissions: 403 Forbidden
-/// - With valid token and sufficient permissions: 200 OK
-///
-/// Tests use a locally-signed JWT with a custom key to verify authorization
-/// policies work correctly. The test server is created in-process without
-/// requiring external services.
+/// Authorization matrix (anonymous, alice, bob, agrolens-cli) x (/me, /images/v1/images)
+/// against the real BuildingBlocks.Auth policies, using locally-signed JWTs.
+/// bob has only "uploader" and agrolens-cli has no user roles, so both get 403 on reads.
 /// </summary>
 public sealed class AuthorizationMatrixTests
 {
@@ -50,8 +42,8 @@ public sealed class AuthorizationMatrixTests
     {
         public const string UserId = "alice-user-id";
         public const string Username = "alice";
-        public const string Role = "customer";
-        public const string Scope = "catalog.read";
+        public const string Role = "viewer";
+        public const string Scope = "images.read climate.read monitoring.read";
         public const string Identity = "alice";
 
         public static string Token => GenerateToken(UserId, Username, new[] { Role }, Scope);
@@ -61,8 +53,8 @@ public sealed class AuthorizationMatrixTests
     {
         public const string UserId = "bob-user-id";
         public const string Username = "bob";
-        public const string Role = "admin";
-        public const string Scope = "catalog.read catalog.write inventory.read inventory.write";
+        public const string Role = "uploader";
+        public const string Scope = "images.read images.write climate.read monitoring.read";
         public const string Identity = "bob";
 
         public static string Token => GenerateToken(UserId, Username, new[] { Role }, Scope);
@@ -71,7 +63,7 @@ public sealed class AuthorizationMatrixTests
     private static class AgroLensCli
     {
         public const string ClientId = "agrolens-cli";
-        public const string Scope = "catalog.read catalog.write inventory.read inventory.write";
+        public const string Scope = "images.read images.write climate.read monitoring.read";
         public const string Identity = "agrolens-cli";
 
         public static string Token => GenerateToken(ClientId, ClientId, Array.Empty<string>(), Scope);
@@ -93,6 +85,31 @@ public sealed class AuthorizationMatrixTests
 
         var token = GetTokenForIdentity(identity);
         var request = new HttpRequestMessage(HttpMethod.Get, "/me");
+
+        if (token != null)
+        {
+            request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+        }
+
+        var response = await client.SendAsync(request);
+
+        Assert.Equal(expectedStatus, response.StatusCode);
+    }
+
+    [Theory]
+    [InlineData("anonymous", HttpStatusCode.Unauthorized)]
+    [InlineData("alice", HttpStatusCode.OK)]
+    [InlineData("bob", HttpStatusCode.Forbidden)]
+    [InlineData("agrolens-cli", HttpStatusCode.Forbidden)]
+    public async Task GetImagesEndpoint_WithVariousIdentities_ReturnsExpectedStatus(
+        string identity,
+        HttpStatusCode expectedStatus)
+    {
+        using var server = BuildTestServer();
+        using var client = server.CreateClient();
+
+        var token = GetTokenForIdentity(identity);
+        var request = new HttpRequestMessage(HttpMethod.Get, "/images/v1/images");
 
         if (token != null)
         {
@@ -127,36 +144,6 @@ public sealed class AuthorizationMatrixTests
         var response = await client.SendAsync(request);
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-    }
-
-    // ── Matrix documentation ──────────────────────────────────────────────────
-
-    [Fact]
-    public void AuthorizationMatrix_DocumentsExpectedOutcomes()
-    {
-        var matrix = new (string identity, string endpoint, HttpStatusCode expectedStatus)[]
-        {
-            // Gateway /me endpoint (requires any valid token)
-            ("anonymous", "/me", HttpStatusCode.Unauthorized),
-            ("alice (customer, catalog.read)", "/me", HttpStatusCode.OK),
-            ("bob (admin, all scopes)", "/me", HttpStatusCode.OK),
-            ("agrolens-cli (service, all scopes)", "/me", HttpStatusCode.OK),
-
-            // Catalog /v1/products (requires catalog.read scope)
-            ("anonymous", "/catalog/v1/products", HttpStatusCode.Unauthorized),
-            ("alice (customer, catalog.read)", "/catalog/v1/products", HttpStatusCode.OK),
-            ("bob (admin, all scopes)", "/catalog/v1/products", HttpStatusCode.OK),
-            ("agrolens-cli (service, all scopes)", "/catalog/v1/products", HttpStatusCode.OK),
-
-            // Health endpoint (requires no auth)
-            ("anonymous", "/health/live", HttpStatusCode.OK),
-            ("alice (customer)", "/health/live", HttpStatusCode.OK),
-            ("bob (admin)", "/health/live", HttpStatusCode.OK),
-            ("agrolens-cli (service)", "/health/live", HttpStatusCode.OK),
-        };
-
-        Assert.NotEmpty(matrix);
-        Assert.All(matrix, item => Assert.False(string.IsNullOrEmpty(item.identity)));
     }
 
     // ── Helpers ────────────────────────────────────────────────────────────────
@@ -229,12 +216,8 @@ public sealed class AuthorizationMatrixTests
             });
         }).RequireAuthorization();
 
-        // Mimics the Catalog endpoint with CatalogRead policy
-        app.MapGet("/catalog/v1/products", () => new[]
-        {
-            new { Id = Guid.NewGuid(), Name = "Keyboard", Price = 199.90m },
-            new { Id = Guid.NewGuid(), Name = "Mouse", Price = 89.90m }
-        }).RequireAuthorization("CatalogRead");
+        app.MapGet("/images/v1/images", () => Results.Ok(new { Items = Array.Empty<object>() }))
+            .RequireAuthorization(Policies.ImagesRead);
 
         app.StartAsync().GetAwaiter().GetResult();
         return app.GetTestServer();

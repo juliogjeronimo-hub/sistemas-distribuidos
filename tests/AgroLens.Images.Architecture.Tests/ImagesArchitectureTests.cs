@@ -1,3 +1,4 @@
+using Mono.Cecil;
 using NetArchTest.Rules;
 using AgroLens.Images.Api;
 using AgroLens.Images.Application;
@@ -44,6 +45,24 @@ public class ImagesArchitectureTests
 
     // Shared technical contracts/utilities — the only permitted cross-project dependency.
     private const string BuildingBlocksNs = "AgroLens.BuildingBlocks";
+
+    // Collection expressions make the compiler emit types such as
+    // <>z__ReadOnlySingleElementList in the global namespace; they are not authored code.
+    private sealed class IsNotCompilerGenerated : ICustomRule
+    {
+        public bool MeetsRule(TypeDefinition type)
+        {
+            for (var current = type; current is not null; current = current.DeclaringType)
+            {
+                if (current.Name.StartsWith('<'))
+                    return false;
+            }
+            return true;
+        }
+    }
+
+    private static Conditions AuthoredTypesIn(System.Reflection.Assembly assembly) =>
+        Types.InAssembly(assembly).That().MeetCustomRule(new IsNotCompilerGenerated()).Should();
 
     // ─── Tests ─────────────────────────────────────────────────────────────────
 
@@ -139,8 +158,7 @@ public class ImagesArchitectureTests
     public void Classes_Should_Be_In_Correct_Namespaces()
     {
         // Domain types should be in AgroLens.Images.Domain.*
-        var domainResult = Types.InAssembly(DomainAssembly)
-            .Should()
+        var domainResult = AuthoredTypesIn(DomainAssembly)
             .ResideInNamespaceStartingWith(DomainNs)
             .GetResult();
 
@@ -149,8 +167,7 @@ public class ImagesArchitectureTests
             $"Violating types: {string.Join(", ", domainResult.FailingTypes ?? [])}");
 
         // Application types should be in AgroLens.Images.Application.*
-        var applicationResult = Types.InAssembly(ApplicationAssembly)
-            .Should()
+        var applicationResult = AuthoredTypesIn(ApplicationAssembly)
             .ResideInNamespaceStartingWith(ApplicationNs)
             .GetResult();
 
@@ -159,8 +176,7 @@ public class ImagesArchitectureTests
             $"Violating types: {string.Join(", ", applicationResult.FailingTypes ?? [])}");
 
         // Infrastructure types should be in AgroLens.Images.Infrastructure.*
-        var infrastructureResult = Types.InAssembly(InfrastructureAssembly)
-            .Should()
+        var infrastructureResult = AuthoredTypesIn(InfrastructureAssembly)
             .ResideInNamespaceStartingWith(InfrastructureNs)
             .GetResult();
 
@@ -169,8 +185,7 @@ public class ImagesArchitectureTests
             $"Violating types: {string.Join(", ", infrastructureResult.FailingTypes ?? [])}");
 
         // Api types should be in AgroLens.Images.Api.*
-        var apiResult = Types.InAssembly(ApiAssembly)
-            .Should()
+        var apiResult = AuthoredTypesIn(ApiAssembly)
             .ResideInNamespaceStartingWith(ApiNs)
             .GetResult();
 
