@@ -16,6 +16,7 @@ networks:
 
 volumes:
   postgres-images-data:
+  images-data:
 
 services:
 
@@ -60,6 +61,7 @@ services:
       Auth:Audience: "agrolens-api"
       Auth:RequireHttpsMetadata: "false"
       ASPNETCORE_ENVIRONMENT: "Development"
+      Kestrel__Limits__MaxRequestBodySize: "10551296"
     networks:
       - edge
       - internal
@@ -93,6 +95,18 @@ services:
       Auth:RequireHttpsMetadata: "false"
       ASPNETCORE_ENVIRONMENT: "Development"
       ConnectionStrings__Images: "Host=postgres-images;Port=5432;Username=${POSTGRES_USER:-agrolens};Password=${POSTGRES_PASSWORD:-agrolens};Database=agrolens_images;"
+      Images__StoragePath: "/data/images"
+      Images__MaxFileSizeBytes: "10485760"
+      Images__DefaultTimeZone: "America/Sao_Paulo"
+      Kestrel__Limits__MaxRequestBodySize: "10551296"
+      RabbitMq__Host: "rabbitmq"
+      RabbitMq__Port: "5672"
+      RabbitMq__VirtualHost: "/"
+      RabbitMq__Username: "${RABBITMQ_USER:-agrolens}"
+      RabbitMq__Password: "${RABBITMQ_PASSWORD:-agrolens}"
+      RabbitMq__ClientName: "agrolens-images"
+    volumes:
+      - images-data:/data/images
     networks:
       - internal
       - data
@@ -100,6 +114,8 @@ services:
       keycloak:
         condition: service_healthy
       postgres-images:
+        condition: service_healthy
+      rabbitmq:
         condition: service_healthy
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:8080/health/ready"]
