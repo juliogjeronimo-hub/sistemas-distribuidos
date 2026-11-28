@@ -82,12 +82,12 @@ Legenda: `[ ]` pendente · `[x]` concluída · `[!]` bloqueada
   - *Checagem:* `dotnet test AgroLens.slnx` passa.
   - Commit: `test(images): adiciona integracao de upload com outbox e broker`
 
-- [~] **11. ADR 0009** _(Requisitos: 6)_
+- [x] **11. ADR 0009** _(Requisitos: 6)_
   - `docs/adr/0009-imagens-em-volume-local.md`.
   - *Checagem:* `Test-Path docs/adr/0009-imagens-em-volume-local.md`.
   - Commit: `docs(adr): registra armazenamento de imagens em volume local`
 
-- [~] **12. Experimento e relatório** _(Requisitos: 7, 8)_
+- [x] **12. Experimento e relatório** _(Requisitos: 7, 8)_
   - Procedimento do requirements (30 uploads, broker parado entre a 10ª e a 20ª). Relatório `docs/experimentos/05-images-ingestion.md`.
   - *Checagem:* `Test-Path docs/experimentos/05-images-ingestion.md`.
   - Commit: `docs(images): registra experimento de upload com broker indisponivel`
@@ -108,3 +108,5 @@ Legenda: `[ ]` pendente · `[x]` concluída · `[!]` bloqueada
 | - | 6 | Concluída | Migration `InitialImages` regenerada com `dotnet ef` (mesmo DDL da versão manual, que foi descartada). `Migrations/*.cs` marcado como `generated_code` no `.editorconfig`. `IEventBus` passou a `where TEvent : class` (`IIntegrationEvent` não tinha implementações). |
 | - | 9 | Concluída | Imagem do `images` (Dockerfile da 8) reconstruída e `healthy`. Corrigidos: realm sem client scope `basic` (token sem `sub` → `401` no upload) e `ListByCapturedAtAsync` enviando `DateTimeOffset` com offset ao Npgsql (`500`). Validado: `bob` 202/400/400/413, anônimo 401, `alice` POST 403 e GET lista/id/content 200, arquivo no volume, mensagem em `vision.image-uploaded.v1`. |
 | - | 10 | Concluída | `UploadPipelineTests` (Testcontainers PostgreSQL + RabbitMQ): upload → linha em `images` e `outbox_messages` → mensagem em `vision.image-uploaded.v1`; matriz `bob` 202, `alice` 403, anônimo 401, sem `capturedAt` 400, `.txt` 400. NetArchTest: adapter RabbitMQ só na Infrastructure. Corrigidas falhas antigas: `ImagesApiFactory` usava `ConfigureAppConfiguration` (lido tarde demais) e não aplicava migrations; `/metrics` (OpenTelemetry/Prometheus) voltou ao `Program.cs`; testes de `CorrelationId` usam `/health/live` no lugar do `/v1/ping` removido. `dotnet test AgroLens.slnx`: 44/44. |
+| - | 11 | Concluída | ADR `0009-imagens-em-volume-local.md` revisado sem ajustes (contexto, conceito, decisão, alternativas, consequências, evidência). Commit `751e628`. |
+| - | 12 | Concluída | 30 uploads de `bob` pelo Gateway, broker parado antes do 11º e religado antes do 21º: 30 × `202`, Outbox zerado 29,1 s após religar, +30 mensagens na fila. Métrica `outbox_pending` não existe no código; Outbox medido por SQL. Relatório em `docs/experimentos/05-images-ingestion.md`. |
