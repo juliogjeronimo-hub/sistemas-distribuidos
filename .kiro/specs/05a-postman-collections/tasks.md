@@ -30,7 +30,7 @@ Legenda: `[ ]` pendente · `[x]` concluída · `[!]` bloqueada
   - _Requisitos: 1, 9_
   - Commit: `docs(infra): atualiza environment do Postman e remove collection do catalog`
 
-- [~] 2. Collection `auth` e arquivos de amostra
+- [x] 2. Collection `auth` e arquivos de amostra
   - Criar `auth.postman_collection.json` com os 7 passos do design (pasta `Tokens (usuários)` com auth OAuth 2.0 PKCE S256 e passos de cópia para `alice_token`/`bob_token`).
   - Criar em `files/`: `sample-exif.jpg` (JPEG pequeno com `DateTimeOriginal`), `sample-no-exif.jpg`, `sample.png`, `not-an-image.jpg` (texto puro). Criar `scripts/make-large-file.bat`.
   - *Checagem:* `.bat` valida o JSON da collection e confere os cabeçalhos de bytes dos arquivos (`FF D8 FF` nos dois JPEG, `89 50 4E 47` no PNG) e grava `postman-check.log`; resultado `ok`. `scripts\make-large-file.bat` gera `files/large-11mb.jpg` com 11 534 336 bytes, não rastreado pelo git.

@@ -1,0 +1,411 @@
+{
+  "info": {
+    "name": "AgroLens - auth",
+    "description": "Identidade: Keycloak (discovery, client_credentials, PKCE) e endpoint /me do Gateway.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "1. Discovery OIDC",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 200', function () { pm.response.to.have.status(200); });",
+              "const body = pm.response.json();",
+              "pm.test('issuer termina em /realms/agrolens', function () {",
+              "    pm.expect(body.issuer).to.match(/\\/realms\\/agrolens$/);",
+              "});",
+              "pm.test('token_endpoint presente', function () {",
+              "    pm.expect(body.token_endpoint).to.be.a('string').and.not.empty;",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{keycloak_base_url}}/realms/{{keycloak_realm}}/.well-known/openid-configuration"
+        }
+      }
+    },
+    {
+      "name": "2. Token client_credentials (agrolens-cli)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "function decodeJwt(t) {",
+              "    const p = t.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');",
+              "    return JSON.parse(decodeURIComponent(escape(atob(p + '='.repeat((4 - p.length % 4) % 4)))));",
+              "}",
+              "pm.test('Status 200', function () { pm.response.to.have.status(200); });",
+              "const token = pm.response.json().access_token;",
+              "pm.environment.set('cli_token', token);",
+              "const claims = decodeJwt(token);",
+              "pm.test('iss do realm', function () {",
+              "    pm.expect(claims.iss).to.match(/\\/realms\\/agrolens$/);",
+              "});",
+              "pm.test('aud contém agrolens-api', function () {",
+              "    pm.expect([].concat(claims.aud)).to.include('agrolens-api');",
+              "});",
+              "pm.test('scope contém images.read e images.write', function () {",
+              "    pm.expect(claims.scope.split(' ')).to.include.members(['images.read', 'images.write']);",
+              "});",
+              "pm.test('roles sem viewer/uploader', function () {",
+              "    const roles = (claims.realm_access && claims.realm_access.roles) || claims.roles || [];",
+              "    pm.expect(roles).to.not.include('viewer');",
+              "    pm.expect(roles).to.not.include('uploader');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/x-www-form-urlencoded"
+          }
+        ],
+        "url": {
+          "raw": "{{keycloak_base_url}}/realms/{{keycloak_realm}}/protocol/openid-connect/token"
+        },
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            {
+              "key": "grant_type",
+              "value": "client_credentials"
+            },
+            {
+              "key": "client_id",
+              "value": "{{cli_client_id}}"
+            },
+            {
+              "key": "client_secret",
+              "value": "{{cli_client_secret}}"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "3. GET /me sem token",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 401', function () { pm.response.to.have.status(401); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{gateway_base_url}}/me"
+        }
+      }
+    },
+    {
+      "name": "4. GET /me com cli_token",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 200', function () { pm.response.to.have.status(200); });",
+              "const body = pm.response.json();",
+              "pm.test('scopes contém images.read e images.write', function () {",
+              "    pm.expect(body.scopes.split(' ')).to.include.members(['images.read', 'images.write']);",
+              "});",
+              "pm.test('roles sem perfis de usuário', function () {",
+              "    pm.expect(body.roles).to.not.include('viewer');",
+              "    pm.expect(body.roles).to.not.include('uploader');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{cli_token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{gateway_base_url}}/me"
+        }
+      }
+    },
+    {
+      "name": "Tokens (usuários)",
+      "description": "Abre o navegador embutido do Postman (Authorization Code + PKCE S256, client agrolens-web). Faça login como alice e como bob. No Newman esta pasta é ignorada: use --env-var alice_token / bob_token.",
+      "item": [
+        {
+          "name": "5a. Autorizar alice e copiar token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "function decodeJwt(t) {",
+                  "    const p = t.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');",
+                  "    return JSON.parse(decodeURIComponent(escape(atob(p + '='.repeat((4 - p.length % 4) % 4)))));",
+                  "}",
+                  "const header = pm.request.headers.get('Authorization') || '';",
+                  "const token = header.replace(/^Bearer\\s+/i, '');",
+                  "pm.test('Token de alice obtido via PKCE', function () {",
+                  "    pm.expect(token).to.not.be.empty;",
+                  "});",
+                  "if (token) {",
+                  "    pm.environment.set('alice_token', token);",
+                  "    pm.test('Token de alice expira no futuro', function () {",
+                  "        pm.expect(decodeJwt(token).exp * 1000).to.be.above(Date.now());",
+                  "    });",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{gateway_base_url}}/me"
+            },
+            "auth": {
+              "type": "oauth2",
+              "oauth2": [
+                {
+                  "key": "grant_type",
+                  "value": "authorization_code_with_pkce",
+                  "type": "string"
+                },
+                {
+                  "key": "authUrl",
+                  "value": "{{keycloak_base_url}}/realms/{{keycloak_realm}}/protocol/openid-connect/auth",
+                  "type": "string"
+                },
+                {
+                  "key": "accessTokenUrl",
+                  "value": "{{keycloak_base_url}}/realms/{{keycloak_realm}}/protocol/openid-connect/token",
+                  "type": "string"
+                },
+                {
+                  "key": "clientId",
+                  "value": "{{web_client_id}}",
+                  "type": "string"
+                },
+                {
+                  "key": "redirect_uri",
+                  "value": "{{callback_url}}",
+                  "type": "string"
+                },
+                {
+                  "key": "challengeAlgorithm",
+                  "value": "S256",
+                  "type": "string"
+                },
+                {
+                  "key": "scope",
+                  "value": "openid",
+                  "type": "string"
+                },
+                {
+                  "key": "client_authentication",
+                  "value": "body",
+                  "type": "string"
+                },
+                {
+                  "key": "addTokenTo",
+                  "value": "header",
+                  "type": "string"
+                },
+                {
+                  "key": "tokenName",
+                  "value": "alice",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "5b. Autorizar bob e copiar token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "function decodeJwt(t) {",
+                  "    const p = t.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');",
+                  "    return JSON.parse(decodeURIComponent(escape(atob(p + '='.repeat((4 - p.length % 4) % 4)))));",
+                  "}",
+                  "const header = pm.request.headers.get('Authorization') || '';",
+                  "const token = header.replace(/^Bearer\\s+/i, '');",
+                  "pm.test('Token de bob obtido via PKCE', function () {",
+                  "    pm.expect(token).to.not.be.empty;",
+                  "});",
+                  "if (token) {",
+                  "    pm.environment.set('bob_token', token);",
+                  "    pm.test('Token de bob expira no futuro', function () {",
+                  "        pm.expect(decodeJwt(token).exp * 1000).to.be.above(Date.now());",
+                  "    });",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{gateway_base_url}}/me"
+            },
+            "auth": {
+              "type": "oauth2",
+              "oauth2": [
+                {
+                  "key": "grant_type",
+                  "value": "authorization_code_with_pkce",
+                  "type": "string"
+                },
+                {
+                  "key": "authUrl",
+                  "value": "{{keycloak_base_url}}/realms/{{keycloak_realm}}/protocol/openid-connect/auth",
+                  "type": "string"
+                },
+                {
+                  "key": "accessTokenUrl",
+                  "value": "{{keycloak_base_url}}/realms/{{keycloak_realm}}/protocol/openid-connect/token",
+                  "type": "string"
+                },
+                {
+                  "key": "clientId",
+                  "value": "{{web_client_id}}",
+                  "type": "string"
+                },
+                {
+                  "key": "redirect_uri",
+                  "value": "{{callback_url}}",
+                  "type": "string"
+                },
+                {
+                  "key": "challengeAlgorithm",
+                  "value": "S256",
+                  "type": "string"
+                },
+                {
+                  "key": "scope",
+                  "value": "openid",
+                  "type": "string"
+                },
+                {
+                  "key": "client_authentication",
+                  "value": "body",
+                  "type": "string"
+                },
+                {
+                  "key": "addTokenTo",
+                  "value": "header",
+                  "type": "string"
+                },
+                {
+                  "key": "tokenName",
+                  "value": "bob",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "6. GET /me com alice_token",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 200', function () { pm.response.to.have.status(200); });",
+              "const body = pm.response.json();",
+              "pm.test('preferred_username = alice', function () {",
+              "    pm.expect(body.preferred_username).to.eql('alice');",
+              "});",
+              "pm.test('roles contém viewer', function () {",
+              "    pm.expect(body.roles).to.include('viewer');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{alice_token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{gateway_base_url}}/me"
+        }
+      }
+    },
+    {
+      "name": "7. GET /me com bob_token",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 200', function () { pm.response.to.have.status(200); });",
+              "const body = pm.response.json();",
+              "pm.test('preferred_username = bob', function () {",
+              "    pm.expect(body.preferred_username).to.eql('bob');",
+              "});",
+              "pm.test('roles contém uploader', function () {",
+              "    pm.expect(body.roles).to.include('uploader');",
+              "});",
+              "pm.test('roles não contém viewer', function () {",
+              "    pm.expect(body.roles).to.not.include('viewer');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{bob_token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{gateway_base_url}}/me"
+        }
+      }
+    }
+  ]
+}
