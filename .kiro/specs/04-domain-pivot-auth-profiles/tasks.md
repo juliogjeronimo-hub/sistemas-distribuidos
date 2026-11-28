@@ -79,12 +79,12 @@ Legenda: `[ ]` pendente · `[x]` concluída · `[!]` bloqueada
   - *Checagem:* `Select-String .kiro/steering/product.md -Pattern 'Vision'` retorna resultado.
   - Commit: `docs(docs): descreve dominio de monitoramento agricola no steering`
 
-- [~] **10. ADR 0008** _(Requisitos: 8)_
+- [x] **10. ADR 0008** _(Requisitos: 8)_
   - `docs/adr/0008-pivo-monitoramento-agricola.md`: contexto, decisão, reaproveitamento, conceitos de SD que saem e que entram, consequências.
   - *Checagem:* `Test-Path docs/adr/0008-pivo-monitoramento-agricola.md`.
   - Commit: `docs(adr): registra pivo para monitoramento agricola`
 
-- [~] **11. Experimento e relatório** _(Requisitos: 5, 6)_
+- [!] **11. Experimento e relatório** _(Requisitos: 5, 6)_
   - Procedimento da seção *Evidência* do requirements; relatório `docs/experimentos/04-domain-pivot-auth-profiles.md`.
   - *Checagem:* `Test-Path docs/experimentos/04-domain-pivot-auth-profiles.md`.
   - Commit: `docs(auth): registra experimento de autorizacao por perfil`
