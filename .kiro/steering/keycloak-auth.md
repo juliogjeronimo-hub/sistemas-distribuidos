@@ -13,7 +13,7 @@ fileMatchPattern: ["**/Auth/**", "**/Program.cs", "**/*Authentication*.cs", "**/
 
 ## Escopos (exemplos)
 
-`catalog.read`, `catalog.write`, `orders.read`, `orders.write`, `inventory.write`.
+`images.read`, `images.write`, `climate.read`, `monitoring.read`. Roles: `viewer` (somente leitura) e `uploader` (leitura e envio de imagens).
 
 ## Implementação
 

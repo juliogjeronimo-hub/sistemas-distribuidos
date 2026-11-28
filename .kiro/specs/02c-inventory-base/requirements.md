@@ -1,3 +1,5 @@
+> **Cancelada pelo pivô (ADR 0008).** Esta spec pertence ao domínio de e-commerce e não será executada.
+
 # Requisitos: Servico de estoque (base, sem reservas)
 
 > **Pre-requisito:** specs `02a-login-oauth` (policies `InventoryRead`/`InventoryWrite` e `OrderHub.BuildingBlocks.Auth`) e `02b-catalog-crud` (padrao de servico com PostgreSQL) concluidas.

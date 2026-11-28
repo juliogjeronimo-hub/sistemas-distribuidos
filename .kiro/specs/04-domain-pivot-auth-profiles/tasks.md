@@ -45,36 +45,36 @@ Legenda: `[ ]` pendente · `[x]` concluída · `[!]` bloqueada
   - *Checagem:* `Select-String src/building-blocks/AgroLens.BuildingBlocks.Auth/*.cs -Pattern 'ImagesWrite'` retorna resultado.
   - Commit: `feat(auth)!: adiciona policies de imagens, clima e monitoramento`
 
-- [~] **3. Mover Catalog para Images** _(Requisitos: 9)_
+- [x] **3. Mover Catalog para Images** _(Requisitos: 9)_
   - `git mv` de `src/Catalog` → `src/Images` e `tests/catalog` → `tests/images`, projetos `AgroLens.Catalog.*` → `AgroLens.Images.*`, namespaces, `CatalogDbContext` → `ImagesDbContext`, Dockerfile, `.slnx`, CI.
   - *Checagem:* `Get-ChildItem -Recurse -Filter AgroLens.Images.*.csproj` retorna 4 projetos de `src`.
   - Commit: `refactor(images): move esqueleto do catalog para o servico images`
 
-- [~] **4. Remover domínio de e-commerce** _(Requisitos: 8)_
+- [x] **4. Remover domínio de e-commerce** _(Requisitos: 8)_
   - Apagar `Product`, `Money`, commands/queries/handlers/validators/DTOs de produto, `ProductEndpoints`, `IProductRepository`, `ProductRepository`, configuração EF, migration `Initial` e snapshot, testes de produto. Manter `Result`, `Error`, abstrações de handler, decorators, `PaginatedResponse`, `ICurrentUser`.
   - *Checagem:* `git grep -n "Product\|Money" -- src tests` vazio e `dotnet build AgroLens.slnx -c Release` sem warnings.
   - Commit: `refactor(images)!: remove dominio de produtos do e-commerce`
 
-- [~] **5. Endpoint `GET /v1/images` mínimo** _(Requisitos: 5, 9)_
+- [x] **5. Endpoint `GET /v1/images` mínimo** _(Requisitos: 5, 9)_
   - `ListImagesQuery`/handler retornando página vazia via porta `IImageReader` (implementação temporária sem tabela, removida na 05); endpoint com `ImagesRead`.
   - *Checagem:* `Select-String src/Images/**/*.cs -Pattern 'Policies.ImagesRead'` retorna resultado.
   - Commit: `feat(images): expoe listagem de imagens protegida por ImagesRead`
 
-- [~] **6. Compose e Gateway** _(Requisitos: 6, 9)_
+- [x] **6. Compose e Gateway** _(Requisitos: 6, 9)_
   - `catalog` → `images`, `postgres-catalog` → `postgres-images` (banco `agrolens_images`, volume `postgres-images-data`), `ConnectionStrings__Images`; rota `/images/{**rest}` no YARP; job do Prometheus; botão "Listar imagens" em `app.js`.
   - *Checagem:* `docker compose -f deploy/docker-compose.yml -f deploy/docker-compose.services.yml config --services` lista `images` e `postgres-images`.
   - Commit: `feat(gateway): roteia /images para o servico images`
 
-- [~] **7. Subir e validar** _(Requisitos: 5, 6, 7)_
+- [x] **7. Subir e validar** _(Requisitos: 5, 6, 7)_
   - `up --build -d` (recriar volumes de dev após confirmar com o usuário). `alice` → `GET /images/v1/images` 200; `bob` → 403; sem token → 401 no 5000 e no 5001; `/me` mostra `viewer`/`uploader`.
   - Se falhar: `docker compose logs images gateway --tail 40`.
 
-- [~] **8. Testes: arquitetura e matriz** _(Requisitos: 3, 5, 6, 9)_
+- [!] **8. Testes: arquitetura e matriz** _(Requisitos: 3, 5, 6, 9)_
   - Atualizar NetArchTest para `AgroLens.Images.*`; matriz anônimo/`alice`/`bob`/`agrolens-cli` × `/me` e `/v1/images`; manter health, CorrelationId, métricas e cadeia de decorators.
   - *Checagem:* `dotnet test AgroLens.slnx` passa.
   - Commit: `test(images): atualiza arquitetura e matriz de autorizacao`
 
-- [~] **9. Steering e docs do domínio** _(Requisitos: 8)_
+- [x] **9. Steering e docs do domínio** _(Requisitos: 8)_
   - Reescrever `product.md` (serviços Images, Climate, Vision, Monitoring, Alerts; fluxo upload → análise → consulta; glossário `Image`, `Detection`, `OcrResult`, `TemperatureReading`, `Timeline`), `learning-objectives.md`, `structure.md` (pastas novas, `Worker` no Vision), `git-commits.md` (escopos `images`, `climate`, `vision`, `monitoring`, `alerts`, `gateway`, `contracts`, `infra`, `auth`, `docs`, `labs`), exemplos de scopes em `keycloak-auth.md`; `docs/ideia-do-projeto.md` e `docs/mapa-disciplina.md` com o domínio novo; banner "Cancelada pelo pivô (ADR 0008)" no topo dos três arquivos de `02c-inventory-base`.
   - *Checagem:* `Select-String .kiro/steering/product.md -Pattern 'Vision'` retorna resultado.
   - Commit: `docs(docs): descreve dominio de monitoramento agricola no steering`
@@ -99,4 +99,4 @@ Legenda: `[ ]` pendente · `[x]` concluída · `[!]` bloqueada
 
 | Data/hora | Tarefa | Situação | Observação |
 |---|---|---|---|
-| | | | |
+| | 8 | Bloqueada | Código escrito. Na 1ª execução, Auth passou 12/12 e falhou `Classes_Should_Be_In_Correct_Namespaces` (tipos `<>z__ReadOnlySingleElementList` gerados pelo compilador), já corrigida. Depois disso o terminal parou de executar comandos; falta rodar `dotnet test AgroLens.slnx` e commitar. |
