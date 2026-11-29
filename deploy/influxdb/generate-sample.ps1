@@ -25,5 +25,6 @@ for ($t = $start; $t -le $end; $t = $t.AddMinutes($StepMinutes)) {
     $lines.Add(("{0},sensor={1} {2}={3} {4}" -f $Measurement, $Sensor, $Field, $value.ToString([System.Globalization.CultureInfo]::InvariantCulture), $nanos))
 }
 
-[System.IO.File]::WriteAllLines($OutFile, $lines, [System.Text.UTF8Encoding]::new($false))
+# InfluxDB line protocol rejects CRLF, which WriteAllLines emits on Windows.
+[System.IO.File]::WriteAllText($OutFile, ($lines -join "`n") + "`n", [System.Text.UTF8Encoding]::new($false))
 Write-Host "Wrote $($lines.Count) points to $OutFile"

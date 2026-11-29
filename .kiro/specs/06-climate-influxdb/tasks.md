@@ -71,7 +71,7 @@ Registro da fonte: amostra sintética. Versão InfluxDB 2.7, measurement/field/t
   - *Checagem:* `Select-String src/Gateway/**/appsettings.json -Pattern '/climate'` retorna resultado.
   - Commit: `feat(gateway): roteia /climate para o servico climate`
 
-- [~] **8. Subir e validar** _(Requisitos: 1, 2, 5, 6)_
+- [-] **8. Subir e validar** _(Requisitos: 1, 2, 5, 6)_
   - `alice` → 200 com dados; `bob` → 403; intervalo inválido → 400; `docker pause` no InfluxDB → 503.
   - Se falhar: `docker compose logs climate influxdb --tail 40`.
 
@@ -108,3 +108,4 @@ Registro da fonte: amostra sintética. Versão InfluxDB 2.7, measurement/field/t
 | - | 6 | Concluída | Serviço `influxdb` (profile `dev`, volume, redes `data`+`internal`, 8086 no `debug`), `generate-sample.ps1` (1009 pontos, `.lp` ignorado no git), `load-sample.sh` via initdb; `config --services` lista `influxdb`. Rodar script com `-ExecutionPolicy Bypass` |
 | - | 5 | Concluída | `GET /v1/temperatures` (`Policies.ClimateRead`, 200/400/503), `InfluxHealthCheck` (`/health`, `Degraded`); handler/validator/`ClimateSettings` na DI; build ok, 5+4 testes passam |
 | - | 7 | Concluída | Serviço `climate` (5002:8080, `Influx__*`, `INFLUX_TOKEN` via `deploy/.env`, padrão dev `agrolens-dev-token`), rota `/climate/{**rest}` no YARP, job no Prometheus, seção Climate em `docs/variaveis-de-ambiente.md` |
+| - | 8 | Concluída | Via Gateway: `alice` 200 (1009 leituras), `bob` 403, sem token 401, `from>to` 400; `docker pause` no InfluxDB → 503 em ~5 s; após `unpause` volta a 200. Corrigido CRLF no `.lp` (`generate-sample.ps1`); após falha do init, recriar com `up -d --force-recreate -V influxdb` (volume anônimo `/etc/influxdb2` guarda config) |
