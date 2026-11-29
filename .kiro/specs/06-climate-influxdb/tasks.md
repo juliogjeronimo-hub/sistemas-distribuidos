@@ -51,7 +51,7 @@ Registro da fonte: amostra sintética. Versão InfluxDB 2.7, measurement/field/t
   - *Checagem:* `Select-String src/Climate/**/GetTemperaturesHandler.cs -Pattern 'ITemperatureReader'` retorna resultado.
   - Commit: `feat(climate): adiciona consulta de temperaturas por intervalo`
 
-- [~] **4. Adapter InfluxDB v2 + parser** _(Requisitos: 3, 4, 5, 6)_
+- [x] **4. Adapter InfluxDB v2 + parser** _(Requisitos: 3, 4, 5, 6)_
   - `InfluxOptions` (validados na inicialização), `InfluxV2TemperatureReader` (Flux, CSV anotado), `InfluxTokenHandler`, `AddStandardResilienceHandler` com os valores do design; testes unitários do parser.
   - *Checagem:* `dotnet test` dos unitários do Climate passa.
   - Commit: `feat(climate): adiciona leitor do InfluxDB com resiliencia`
@@ -104,3 +104,4 @@ Registro da fonte: amostra sintética. Versão InfluxDB 2.7, measurement/field/t
 | - | 1 | Concluída | 4 projetos em `src/Climate`, build ok; commit não confirmado (terminal sem saída) |
 | - | 2 | Concluída | `TimeRange`, `TemperatureReading`, `Result`/`Error`; 5 testes passam |
 | - | 3 | Concluída | `ITemperatureReader`, `GetTemperaturesQuery`/handler, validador, `Error.SourceUnavailable`; build da Application ok |
+| - | 4 | Concluída | `InfluxOptions` + validador (`ValidateOnStart`), `InfluxV2TemperatureReader`, `InfluxCsvParser`, `InfluxTokenHandler`, resiliência; 4 testes do parser passam. Sem `Influx__Token` a API não inicia (intencional) |

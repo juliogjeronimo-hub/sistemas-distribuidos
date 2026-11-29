@@ -22,6 +22,11 @@
       <Project Path="src/building-blocks/AgroLens.BuildingBlocks.Auth/AgroLens.BuildingBlocks.Auth.csproj" />
     </Folder>
   </Folder>
+  <Folder Name="/src/Climate/">
+    <Project Path="src/Climate/AgroLens.Climate.Application/AgroLens.Climate.Application.csproj" />
+    <Project Path="src/Climate/AgroLens.Climate.Domain/AgroLens.Climate.Domain.csproj" />
+    <Project Path="src/Climate/AgroLens.Climate.Infrastructure/AgroLens.Climate.Infrastructure.csproj" />
+  </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/AgroLens.Images.Architecture.Tests/AgroLens.Images.Architecture.Tests.csproj" />
     <Project Path="tests/AgroLens.BuildingBlocks.Architecture.Tests/AgroLens.BuildingBlocks.Architecture.Tests.csproj" />
@@ -31,7 +36,11 @@
     </Folder>
     <Folder Name="/tests/climate/">
       <Project Path="tests/climate/AgroLens.Climate.Domain.UnitTests/AgroLens.Climate.Domain.UnitTests.csproj" />
+      <Project Path="tests/climate/AgroLens.Climate.Infrastructure.UnitTests/AgroLens.Climate.Infrastructure.UnitTests.csproj" />
     </Folder>
+  </Folder>
+  <Folder Name="/tests/climate/">
+    <Project Path="tests/climate/AgroLens.Climate.Infrastructure.UnitTests/AgroLens.Climate.Infrastructure.UnitTests.csproj" />
   </Folder>
   <Folder Name="/tests/images/">
     <Project Path="src/Images/AgroLens.Images.Api/AgroLens.Images.Api.csproj" />
