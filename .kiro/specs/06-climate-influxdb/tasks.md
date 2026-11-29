@@ -56,7 +56,7 @@ Registro da fonte: amostra sintética. Versão InfluxDB 2.7, measurement/field/t
   - *Checagem:* `dotnet test` dos unitários do Climate passa.
   - Commit: `feat(climate): adiciona leitor do InfluxDB com resiliencia`
 
-- [~] **5. Endpoint e health** _(Requisitos: 1, 2, 5, 6, 7)_
+- [x] **5. Endpoint e health** _(Requisitos: 1, 2, 5, 6, 7)_
   - `GET /v1/temperatures` com `ClimateRead`; `Result` → 200/400/503; health check do InfluxDB (`/ping` ou `/health`) com status `Degraded`.
   - *Checagem:* `Select-String src/Climate/**/*.cs -Pattern 'Policies.ClimateRead'` retorna resultado.
   - Commit: `feat(climate): expoe endpoint de temperaturas`
@@ -105,3 +105,4 @@ Registro da fonte: amostra sintética. Versão InfluxDB 2.7, measurement/field/t
 | - | 2 | Concluída | `TimeRange`, `TemperatureReading`, `Result`/`Error`; 5 testes passam |
 | - | 3 | Concluída | `ITemperatureReader`, `GetTemperaturesQuery`/handler, validador, `Error.SourceUnavailable`; build da Application ok |
 | - | 4 | Concluída | `InfluxOptions` + validador (`ValidateOnStart`), `InfluxV2TemperatureReader`, `InfluxCsvParser`, `InfluxTokenHandler`, resiliência; 4 testes do parser passam. Sem `Influx__Token` a API não inicia (intencional) |
+| - | 5 | Concluída | `GET /v1/temperatures` (`Policies.ClimateRead`, 200/400/503), `InfluxHealthCheck` (`/health`, `Degraded`); handler/validator/`ClimateSettings` na DI; build ok, 5+4 testes passam |
