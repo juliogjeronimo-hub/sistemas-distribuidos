@@ -19,6 +19,24 @@ O ASP.NET Core lê seções aninhadas com `__` (dois sublinhados): `Auth__ValidI
 | `ReverseProxy__Clusters__catalog__Destinations__d1__Address` | Não | `http://catalog:8080/` | Endereço interno do Catalog. O padrão do `appsettings.json` é `http://catalog:8080/`; só mude se o nome ou a porta do serviço forem outros. |
 | `ASPNETCORE_HTTP_PORTS` | Não | `8080` | Porta HTTP dentro do container. A imagem `aspnet` já usa `8080` por padrão. |
 
+## Climate (`AgroLens.Climate.Api`)
+
+| Variável | Obrigatória | Exemplo | Descrição |
+|---|---|---|---|
+| `ASPNETCORE_ENVIRONMENT` | Sim | `Production` | Ambiente da aplicação. |
+| `Auth__ValidIssuer` | Sim | `https://auth.exemplo.com/realms/agrolens` | Igual ao do Gateway. |
+| `Auth__Audience` | Sim | `agrolens-api` | Igual ao do Gateway. |
+| `Auth__RequireHttpsMetadata` | Sim | `true` | Igual ao do Gateway. |
+| `Influx__Url` | Sim | `http://influxdb:8086` | URL base do InfluxDB (somente leitura). |
+| `Influx__ApiVersion` | Sim | `2` | Versão da API do InfluxDB. |
+| `Influx__Org` | Sim | `agrolens-dev` | Organização do InfluxDB. |
+| `Influx__Bucket` | Sim | `temperatures` | Bucket consultado. |
+| `Influx__Measurement` | Sim | `temperature` | Measurement das leituras. |
+| `Influx__Field` | Não | `value` | Field com o valor da temperatura. |
+| `Influx__SensorTag` | Não | `sensor` | Tag que identifica o sensor. |
+| `Influx__TimeoutSeconds` | Não | `5` | Timeout das requisições ao InfluxDB. |
+| `Influx__Token` | Sim (secret) | `<secret>` | Token de leitura. Sem ele a API não inicia. No compose vem de `INFLUX_TOKEN` em `deploy/.env` (não versionado); o padrão de dev é `agrolens-dev-token`. |
+
 ## Catalog (`AgroLens.Catalog.Api`)
 
 | Variável | Obrigatória | Exemplo | Descrição |

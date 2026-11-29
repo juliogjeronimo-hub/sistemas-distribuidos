@@ -66,7 +66,7 @@ Registro da fonte: amostra sintética. Versão InfluxDB 2.7, measurement/field/t
   - *Checagem:* `docker compose --profile dev ... config --services` lista `influxdb`.
   - Commit: `feat(infra): adiciona influxdb local com amostra de temperaturas`
 
-- [~] **7. Compose e Gateway** _(Requisitos: 3)_
+- [x] **7. Compose e Gateway** _(Requisitos: 3)_
   - Serviço `climate` (5002:8080, `Influx__*` por variável, token por `.env` não versionado); rota `/climate/{**rest}` no YARP; job no Prometheus; `docs/variaveis-de-ambiente.md`.
   - *Checagem:* `Select-String src/Gateway/**/appsettings.json -Pattern '/climate'` retorna resultado.
   - Commit: `feat(gateway): roteia /climate para o servico climate`
@@ -107,3 +107,4 @@ Registro da fonte: amostra sintética. Versão InfluxDB 2.7, measurement/field/t
 | - | 4 | Concluída | `InfluxOptions` + validador (`ValidateOnStart`), `InfluxV2TemperatureReader`, `InfluxCsvParser`, `InfluxTokenHandler`, resiliência; 4 testes do parser passam. Sem `Influx__Token` a API não inicia (intencional) |
 | - | 6 | Concluída | Serviço `influxdb` (profile `dev`, volume, redes `data`+`internal`, 8086 no `debug`), `generate-sample.ps1` (1009 pontos, `.lp` ignorado no git), `load-sample.sh` via initdb; `config --services` lista `influxdb`. Rodar script com `-ExecutionPolicy Bypass` |
 | - | 5 | Concluída | `GET /v1/temperatures` (`Policies.ClimateRead`, 200/400/503), `InfluxHealthCheck` (`/health`, `Degraded`); handler/validator/`ClimateSettings` na DI; build ok, 5+4 testes passam |
+| - | 7 | Concluída | Serviço `climate` (5002:8080, `Influx__*`, `INFLUX_TOKEN` via `deploy/.env`, padrão dev `agrolens-dev-token`), rota `/climate/{**rest}` no YARP, job no Prometheus, seção Climate em `docs/variaveis-de-ambiente.md` |

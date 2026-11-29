@@ -126,3 +126,40 @@ services:
     cpus: "0.5"
     mem_limit: 256m
     restart: unless-stopped
+
+  # ─── Climate ─────────────────────────────────────────────────────────────
+  # Read-only access to InfluxDB. Token comes from deploy/.env (not versioned).
+  climate:
+    build:
+      context: ../
+      dockerfile: src/Climate/AgroLens.Climate.Api/Dockerfile
+    container_name: agrolens-climate
+    environment:
+      Auth:ValidIssuer: "http://keycloak:8080/realms/agrolens"
+      Auth:Audience: "agrolens-api"
+      Auth:RequireHttpsMetadata: "false"
+      ASPNETCORE_ENVIRONMENT: "Development"
+      Influx__Url: "${INFLUX_URL:-http://influxdb:8086}"
+      Influx__ApiVersion: "2"
+      Influx__Org: "${INFLUX_ORG:-agrolens-dev}"
+      Influx__Bucket: "${INFLUX_BUCKET:-temperatures}"
+      Influx__Measurement: "${INFLUX_MEASUREMENT:-temperature}"
+      Influx__Field: "${INFLUX_FIELD:-value}"
+      Influx__SensorTag: "${INFLUX_SENSOR_TAG:-sensor}"
+      Influx__TimeoutSeconds: "5"
+      Influx__Token: "${INFLUX_TOKEN:-agrolens-dev-token}"
+    networks:
+      - internal
+      - data
+    depends_on:
+      keycloak:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/health/ready"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+    cpus: "0.5"
+    mem_limit: 256m
+    restart: unless-stopped

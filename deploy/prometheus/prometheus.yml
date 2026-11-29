@@ -24,6 +24,12 @@ scrape_configs:
         labels:
           service: images
 
+  - job_name: climate
+    metrics_path: /metrics
+    static_configs:
+      - targets: ["climate:8080"]
+        labels:
+          service: climate
   # Gateway — métricas do proxy YARP
   - job_name: gateway
     metrics_path: /metrics
