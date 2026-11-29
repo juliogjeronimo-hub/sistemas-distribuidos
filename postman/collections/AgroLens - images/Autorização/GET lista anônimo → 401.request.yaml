@@ -1,0 +1,11 @@
+$kind: http-request
+url: "{{gateway_base_url}}/images/v1/images?from={{from}}&to={{to}}"
+method: GET
+queryParams:
+  from: "{{from}}"
+  to: "{{to}}"
+scripts:
+  - type: afterResponse
+    code: pm.test('Status 401', function () { pm.response.to.have.status(401); });
+    language: text/javascript
+order: 4000

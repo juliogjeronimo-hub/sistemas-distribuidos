@@ -1,0 +1,25 @@
+$kind: http-request
+url: "{{gateway_base_url}}/images/v1/images"
+method: POST
+headers:
+  Authorization: Bearer {{bob_token}}
+body:
+  type: formdata
+  content:
+    - type: file
+      key: file
+      src:
+        - files/sample-no-exif.jpg
+    - type: text
+      key: capturedAt
+      value: 2024-05-01T10:00:00
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status 400', function () { pm.response.to.have.status(400); });
+      pm.test('ProblemDetails em JSON', function () {
+          pm.expect(pm.response.headers.get('Content-Type')).to.include('application/problem+json');
+          pm.expect(pm.response.json().title).to.eql('Invalid request');
+      });
+    language: text/javascript
+order: 4000

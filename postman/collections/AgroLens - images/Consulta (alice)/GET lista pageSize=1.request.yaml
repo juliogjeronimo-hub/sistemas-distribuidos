@@ -1,0 +1,22 @@
+$kind: http-request
+url: "{{gateway_base_url}}/images/v1/images?from={{from}}&to={{to}}&pageSize=1"
+method: GET
+headers:
+  Authorization: Bearer {{alice_token}}
+queryParams:
+  from: "{{from}}"
+  to: "{{to}}"
+  pageSize: "1"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status 200', function () { pm.response.to.have.status(200); });
+      const body = pm.response.json();
+      pm.test('Corpo paginado', function () {
+          pm.expect(body).to.have.keys(['items', 'page', 'pageSize', 'totalCount']);
+      });
+      pm.test('page = 1', function () { pm.expect(body.page).to.eql(1); });
+      pm.test('pageSize = 1', function () { pm.expect(body.pageSize).to.eql(1); });
+      pm.test('No máximo 1 item', function () { pm.expect(body.items.length).to.be.at.most(1); });
+    language: text/javascript
+order: 4000

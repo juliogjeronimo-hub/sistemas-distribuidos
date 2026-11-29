@@ -1,0 +1,8 @@
+$kind: http-request
+url: "{{gateway_base_url}}/images/v1/images"
+method: POST
+scripts:
+  - type: afterResponse
+    code: pm.test('Status 401', function () { pm.response.to.have.status(401); });
+    language: text/javascript
+order: 1000

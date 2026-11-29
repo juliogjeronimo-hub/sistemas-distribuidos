@@ -1,0 +1,13 @@
+$kind: http-request
+url: "{{gateway_base_url}}/images/v1/images?from={{from}}&to={{to}}"
+method: GET
+headers:
+  Authorization: Bearer {{bob_token}}
+queryParams:
+  from: "{{from}}"
+  to: "{{to}}"
+scripts:
+  - type: afterResponse
+    code: pm.test('Status 403', function () { pm.response.to.have.status(403); });
+    language: text/javascript
+order: 1000

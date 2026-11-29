@@ -1,0 +1,19 @@
+$kind: http-request
+url: "{{gateway_base_url}}/images/v1/images"
+method: POST
+headers:
+  Authorization: Bearer {{bob_token}}
+body:
+  type: formdata
+  content:
+    - type: file
+      key: file
+      src:
+        - files/sample-exif.jpg
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status 202', function () { pm.response.to.have.status(202); });
+      pm.test('Status Pending', function () { pm.expect(pm.response.json().status).to.eql('Pending'); });
+    language: text/javascript
+order: 2000

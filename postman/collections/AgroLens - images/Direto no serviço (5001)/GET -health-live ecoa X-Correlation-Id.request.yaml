@@ -1,0 +1,18 @@
+$kind: http-request
+name: GET /health/live ecoa X-Correlation-Id
+url: "{{images_base_url}}/health/live"
+method: GET
+headers:
+  X-Correlation-Id: pm-{{$guid}}
+scripts:
+  - type: beforeRequest
+    code: pm.variables.set('corr', pm.request.headers.get('X-Correlation-Id'));
+    language: text/javascript
+  - type: afterResponse
+    code: |-
+      pm.test('Status 200', function () { pm.response.to.have.status(200); });
+      pm.test('Eco do X-Correlation-Id', function () {
+          pm.expect(pm.response.headers.get('X-Correlation-Id')).to.eql(pm.request.headers.get('X-Correlation-Id'));
+      });
+    language: text/javascript
+order: 6000

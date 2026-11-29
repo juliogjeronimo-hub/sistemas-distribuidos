@@ -1,0 +1,19 @@
+$kind: http-request
+url: "{{gateway_base_url}}/images/v1/images/{{image_id}}"
+method: GET
+headers:
+  Authorization: Bearer {{alice_token}}
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status 200', function () { pm.response.to.have.status(200); });
+      const body = pm.response.json();
+      pm.test('Campos de ImageResponse', function () {
+          pm.expect(body).to.include.keys(['id', 'capturedAt', 'capturedAtSource', 'uploadedAt', 'contentType', 'sizeBytes', 'status']);
+          pm.expect(body.id).to.eql(pm.environment.get('image_id'));
+      });
+      pm.test('status válido', function () {
+          pm.expect(['Pending', 'Processing', 'Completed', 'Failed']).to.include(body.status);
+      });
+    language: text/javascript
+order: 1000
