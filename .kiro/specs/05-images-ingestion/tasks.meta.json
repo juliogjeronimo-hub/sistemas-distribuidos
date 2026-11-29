@@ -1,0 +1,213 @@
+{
+  "pbtResults": {},
+  "executionHistory": {
+    "**0. Mapear caminhos reais**": [
+      {
+        "executionId": "090d5c4b-b15d-4f08-b6c3-ed22e6bc631b",
+        "chatSessionId": "sess_66d14276-53a2-4273-81c2-c69051b569db",
+        "timestamp": 1795892298941
+      },
+      {
+        "executionId": "090d5c4b-b15d-4f08-b6c3-ed22e6bc631b",
+        "chatSessionId": "sess_66d14276-53a2-4273-81c2-c69051b569db",
+        "timestamp": 1795892322755
+      }
+    ],
+    "**1. Domínio: aggregate `Image`** _(Requisitos: 3, 4, 5)_": [
+      {
+        "executionId": "090d5c4b-b15d-4f08-b6c3-ed22e6bc631b",
+        "chatSessionId": "sess_66d14276-53a2-4273-81c2-c69051b569db",
+        "timestamp": 1795892299180
+      },
+      {
+        "executionId": "090d5c4b-b15d-4f08-b6c3-ed22e6bc631b",
+        "chatSessionId": "sess_66d14276-53a2-4273-81c2-c69051b569db",
+        "timestamp": 1795892403153
+      }
+    ],
+    "**2. Testes de domínio** _(Requisitos: 3, 4, 5)_": [
+      {
+        "executionId": "090d5c4b-b15d-4f08-b6c3-ed22e6bc631b",
+        "chatSessionId": "sess_66d14276-53a2-4273-81c2-c69051b569db",
+        "timestamp": 1795892299375
+      },
+      {
+        "executionId": "c9f297ac-bf0b-45f0-87f6-126ff259df5f",
+        "chatSessionId": "sess_5c5ad9c1-62e6-469a-bd52-cd1cd0ad6306",
+        "timestamp": 1795893034253
+      }
+    ],
+    "**3. Contrato `ImageUploadedV1`** _(Requisitos: 7)_": [
+      {
+        "executionId": "090d5c4b-b15d-4f08-b6c3-ed22e6bc631b",
+        "chatSessionId": "sess_66d14276-53a2-4273-81c2-c69051b569db",
+        "timestamp": 1795892299758
+      },
+      {
+        "executionId": "c9f297ac-bf0b-45f0-87f6-126ff259df5f",
+        "chatSessionId": "sess_5c5ad9c1-62e6-469a-bd52-cd1cd0ad6306",
+        "timestamp": 1795893160301
+      }
+    ],
+    "**4. Application: caso de uso de upload** _(Requisitos: 1, 2, 3, 6, 9)_": [
+      {
+        "executionId": "090d5c4b-b15d-4f08-b6c3-ed22e6bc631b",
+        "chatSessionId": "sess_66d14276-53a2-4273-81c2-c69051b569db",
+        "timestamp": 1795892299996
+      },
+      {
+        "executionId": "c9f297ac-bf0b-45f0-87f6-126ff259df5f",
+        "chatSessionId": "sess_5c5ad9c1-62e6-469a-bd52-cd1cd0ad6306",
+        "timestamp": 1795893196444
+      },
+      {
+        "executionId": "2f82d48d-a7c5-4534-8d28-d57f9946c896",
+        "chatSessionId": "sess_151fe66f-cbf1-404d-9f2a-788f3eca7811",
+        "timestamp": 1795894511458
+      },
+      {
+        "executionId": "50ee454d-826d-46e9-89a8-cb420e68dfdb",
+        "chatSessionId": "sess_151fe66f-cbf1-404d-9f2a-788f3eca7811",
+        "timestamp": 1795894936947
+      },
+      {
+        "executionId": "50ee454d-826d-46e9-89a8-cb420e68dfdb",
+        "chatSessionId": "sess_151fe66f-cbf1-404d-9f2a-788f3eca7811",
+        "timestamp": 1795894940289
+      },
+      {
+        "executionId": "50ee454d-826d-46e9-89a8-cb420e68dfdb",
+        "chatSessionId": "sess_151fe66f-cbf1-404d-9f2a-788f3eca7811",
+        "timestamp": 1795895314037
+      }
+    ],
+    "**5. Adapter RabbitMQ compartilhado** _(Requisitos: 7)_": [
+      {
+        "executionId": "090d5c4b-b15d-4f08-b6c3-ed22e6bc631b",
+        "chatSessionId": "sess_66d14276-53a2-4273-81c2-c69051b569db",
+        "timestamp": 1795892300234
+      },
+      {
+        "executionId": "cb19a397-9975-428e-94bd-e16391b1d45d",
+        "chatSessionId": "sess_998ea532-0d90-47ec-bfb8-69c803aa5019",
+        "timestamp": 1795894205877
+      },
+      {
+        "executionId": "2f82d48d-a7c5-4534-8d28-d57f9946c896",
+        "chatSessionId": "sess_151fe66f-cbf1-404d-9f2a-788f3eca7811",
+        "timestamp": 1795894511084
+      },
+      {
+        "executionId": "02fe92ee-4a2d-405d-b2d8-d8e87d3bf339",
+        "chatSessionId": "sess_efe59325-b43d-4705-90ff-e6b71eca17b0",
+        "timestamp": 1795895394083
+      },
+      {
+        "executionId": "02fe92ee-4a2d-405d-b2d8-d8e87d3bf339",
+        "chatSessionId": "sess_efe59325-b43d-4705-90ff-e6b71eca17b0",
+        "timestamp": 1795895500684
+      }
+    ],
+    "**6. Infrastructure: EF, Outbox, storage, EXIF** _(Requisitos: 5, 6, 7, 8)_": [
+      {
+        "executionId": "090d5c4b-b15d-4f08-b6c3-ed22e6bc631b",
+        "chatSessionId": "sess_66d14276-53a2-4273-81c2-c69051b569db",
+        "timestamp": 1795892300602
+      },
+      {
+        "executionId": "6f08a5e8-2349-417a-a897-bf6a25fd4416",
+        "chatSessionId": "sess_d1829919-653b-4bb3-ad86-9383ad403e71",
+        "timestamp": 1795895526984
+      }
+    ],
+    "**7. Endpoints e limites HTTP** _(Requisitos: 1, 2, 10, 11)_": [
+      {
+        "executionId": "090d5c4b-b15d-4f08-b6c3-ed22e6bc631b",
+        "chatSessionId": "sess_66d14276-53a2-4273-81c2-c69051b569db",
+        "timestamp": 1795892300853
+      },
+      {
+        "executionId": "fbaada94-2a03-46bd-84c9-571c0f4b7816",
+        "chatSessionId": "sess_d1829919-653b-4bb3-ad86-9383ad403e71",
+        "timestamp": 1795896423250
+      }
+    ],
+    "**8. Compose** _(Requisitos: 6, 8)_": [
+      {
+        "executionId": "090d5c4b-b15d-4f08-b6c3-ed22e6bc631b",
+        "chatSessionId": "sess_66d14276-53a2-4273-81c2-c69051b569db",
+        "timestamp": 1795892301225
+      },
+      {
+        "executionId": "fbaada94-2a03-46bd-84c9-571c0f4b7816",
+        "chatSessionId": "sess_d1829919-653b-4bb3-ad86-9383ad403e71",
+        "timestamp": 1795896828488
+      },
+      {
+        "executionId": "fbaada94-2a03-46bd-84c9-571c0f4b7816",
+        "chatSessionId": "sess_d1829919-653b-4bb3-ad86-9383ad403e71",
+        "timestamp": 1795896902806
+      }
+    ],
+    "**9. Subir e validar** _(Requisitos: 1, 2, 3, 8, 10)_": [
+      {
+        "executionId": "090d5c4b-b15d-4f08-b6c3-ed22e6bc631b",
+        "chatSessionId": "sess_66d14276-53a2-4273-81c2-c69051b569db",
+        "timestamp": 1795892301423
+      },
+      {
+        "executionId": "fbaada94-2a03-46bd-84c9-571c0f4b7816",
+        "chatSessionId": "sess_d1829919-653b-4bb3-ad86-9383ad403e71",
+        "timestamp": 1795896905425
+      }
+    ],
+    "**10. Testes de integração e arquitetura** _(Requisitos: 1, 7, 11)_": [
+      {
+        "executionId": "090d5c4b-b15d-4f08-b6c3-ed22e6bc631b",
+        "chatSessionId": "sess_66d14276-53a2-4273-81c2-c69051b569db",
+        "timestamp": 1795892301749
+      },
+      {
+        "executionId": "fbaada94-2a03-46bd-84c9-571c0f4b7816",
+        "chatSessionId": "sess_d1829919-653b-4bb3-ad86-9383ad403e71",
+        "timestamp": 1795897713419
+      }
+    ],
+    "**11. ADR 0009** _(Requisitos: 6)_": [
+      {
+        "executionId": "090d5c4b-b15d-4f08-b6c3-ed22e6bc631b",
+        "chatSessionId": "sess_66d14276-53a2-4273-81c2-c69051b569db",
+        "timestamp": 1795892302070
+      },
+      {
+        "executionId": "fbaada94-2a03-46bd-84c9-571c0f4b7816",
+        "chatSessionId": "sess_d1829919-653b-4bb3-ad86-9383ad403e71",
+        "timestamp": 1795899358659
+      }
+    ],
+    "**12. Experimento e relatório** _(Requisitos: 7, 8)_": [
+      {
+        "executionId": "090d5c4b-b15d-4f08-b6c3-ed22e6bc631b",
+        "chatSessionId": "sess_66d14276-53a2-4273-81c2-c69051b569db",
+        "timestamp": 1795892302707
+      },
+      {
+        "executionId": "fbaada94-2a03-46bd-84c9-571c0f4b7816",
+        "chatSessionId": "sess_d1829919-653b-4bb3-ad86-9383ad403e71",
+        "timestamp": 1795899510884
+      }
+    ],
+    "**13. Fechamento**": [
+      {
+        "executionId": "090d5c4b-b15d-4f08-b6c3-ed22e6bc631b",
+        "chatSessionId": "sess_66d14276-53a2-4273-81c2-c69051b569db",
+        "timestamp": 1795892302968
+      },
+      {
+        "executionId": "fbaada94-2a03-46bd-84c9-571c0f4b7816",
+        "chatSessionId": "sess_d1829919-653b-4bb3-ad86-9383ad403e71",
+        "timestamp": 1795899853990
+      }
+    ]
+  }
+}
