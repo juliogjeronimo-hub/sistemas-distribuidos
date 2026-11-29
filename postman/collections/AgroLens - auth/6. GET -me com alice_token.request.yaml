@@ -1,0 +1,19 @@
+$kind: http-request
+name: 6. GET /me com alice_token
+url: "{{gateway_base_url}}/me"
+method: GET
+headers:
+  Authorization: Bearer {{alice_token}}
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status 200', function () { pm.response.to.have.status(200); });
+      const body = pm.response.json();
+      pm.test('preferred_username = alice', function () {
+          pm.expect(body.preferred_username).to.eql('alice');
+      });
+      pm.test('roles contém viewer', function () {
+          pm.expect(body.roles).to.include('viewer');
+      });
+    language: text/javascript
+order: 6000

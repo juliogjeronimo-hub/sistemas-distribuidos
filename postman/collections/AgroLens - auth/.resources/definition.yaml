@@ -1,0 +1,2 @@
+$kind: collection
+description: "Identidade: Keycloak (discovery, client_credentials, PKCE) e endpoint /me do Gateway."
