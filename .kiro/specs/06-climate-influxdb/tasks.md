@@ -41,7 +41,7 @@ Registro da fonte: amostra sintética. Versão InfluxDB 2.7, measurement/field/t
   - *Checagem:* `Get-ChildItem -Recurse -Filter AgroLens.Climate.*.csproj` retorna 4 projetos.
   - Commit: `feat(climate): cria esqueleto do servico climate`
 
-- [~] **2. Domínio e testes** _(Requisitos: 1, 2)_
+- [x] **2. Domínio e testes** _(Requisitos: 1, 2)_
   - `TemperatureReading`, `TimeRange.Create` com `Result`; testes unitários dos limites.
   - *Checagem:* `dotnet test` do `AgroLens.Climate.Domain.UnitTests` passa.
   - Commit: `feat(climate): adiciona TimeRange e TemperatureReading`
@@ -102,3 +102,4 @@ Registro da fonte: amostra sintética. Versão InfluxDB 2.7, measurement/field/t
 |---|---|---|---|
 | - | 0 | Concluída | Caminhos mapeados; fonte: amostra sintética (sem amostra do professor) |
 | - | 1 | Concluída | 4 projetos em `src/Climate`, build ok; commit não confirmado (terminal sem saída) |
+| - | 2 | Concluída | `TimeRange`, `TemperatureReading`, `Result`/`Error`; 5 testes passam |

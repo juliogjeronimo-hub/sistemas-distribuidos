@@ -29,6 +29,9 @@
     <Folder Name="/tests/images/">
       <Project Path="tests/images/AgroLens.Images.Api.IntegrationTests/AgroLens.Images.Api.IntegrationTests.csproj" />
     </Folder>
+    <Folder Name="/tests/climate/">
+      <Project Path="tests/climate/AgroLens.Climate.Domain.UnitTests/AgroLens.Climate.Domain.UnitTests.csproj" />
+    </Folder>
   </Folder>
   <Folder Name="/tests/images/">
     <Project Path="src/Images/AgroLens.Images.Api/AgroLens.Images.Api.csproj" />
