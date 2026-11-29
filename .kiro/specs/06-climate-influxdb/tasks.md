@@ -21,74 +21,76 @@ Legenda: `[ ]` pendente · `[x]` concluída · `[!]` bloqueada
 
 ## Caminhos reais (preencher na Tarefa 0)
 
-- Projetos Images (modelo): `...`
-- Amostra do professor (se já recebida): `...`
-- Compose: `...`
+- Projetos Images (modelo): `src/images/AgroLens.Images.{Domain,Application,Infrastructure,Api}`; testes em `tests/images/AgroLens.Images.{Domain.UnitTests,Api.IntegrationTests}`
+- Amostra do professor (se já recebida): não recebida (nenhum arquivo InfluxDB no repositório); usar amostra sintética
+- Compose: `deploy/docker-compose.yml` (+ `docker-compose.override.yml`, `docker-compose.services.yml`, `docker-compose.debug.yml`)
+
+Registro da fonte: amostra sintética. Versão InfluxDB 2.7, measurement/field/tags/fuso a definir em `deploy/influxdb/generate-sample.ps1` (tarefa 6), conforme o design.
 
 ---
 
 ## Tarefas
 
-- [ ] **0. Mapear caminhos e dados da fonte**
+- [x] **0. Mapear caminhos e dados da fonte**
   - Preencher *Caminhos reais*. Se a amostra do professor existir, anotar versão, measurement, field, tags e fuso em *Registro*; senão, registrar "amostra sintética".
   - *Checagem:* seção sem `...`.
   - Commit: não necessário.
 
-- [ ] **1. Esqueleto Climate** _(Requisitos: 1)_
+- [x] **1. Esqueleto Climate** _(Requisitos: 1)_
   - `AgroLens.Climate.{Domain,Application,Infrastructure,Api}` no padrão do Images (sem EF), Dockerfile, solution, `AddAgroLensJwtAuth`, health, CorrelationId, OpenTelemetry.
   - *Checagem:* `Get-ChildItem -Recurse -Filter AgroLens.Climate.*.csproj` retorna 4 projetos.
   - Commit: `feat(climate): cria esqueleto do servico climate`
 
-- [ ] **2. Domínio e testes** _(Requisitos: 1, 2)_
+- [~] **2. Domínio e testes** _(Requisitos: 1, 2)_
   - `TemperatureReading`, `TimeRange.Create` com `Result`; testes unitários dos limites.
   - *Checagem:* `dotnet test` do `AgroLens.Climate.Domain.UnitTests` passa.
   - Commit: `feat(climate): adiciona TimeRange e TemperatureReading`
 
-- [ ] **3. Caso de uso** _(Requisitos: 1, 2, 5)_
+- [~] **3. Caso de uso** _(Requisitos: 1, 2, 5)_
   - Porta `ITemperatureReader`; `GetTemperaturesQuery`/handler; validador; erro `Climate.SourceUnavailable`.
   - *Checagem:* `Select-String src/Climate/**/GetTemperaturesHandler.cs -Pattern 'ITemperatureReader'` retorna resultado.
   - Commit: `feat(climate): adiciona consulta de temperaturas por intervalo`
 
-- [ ] **4. Adapter InfluxDB v2 + parser** _(Requisitos: 3, 4, 5, 6)_
+- [~] **4. Adapter InfluxDB v2 + parser** _(Requisitos: 3, 4, 5, 6)_
   - `InfluxOptions` (validados na inicialização), `InfluxV2TemperatureReader` (Flux, CSV anotado), `InfluxTokenHandler`, `AddStandardResilienceHandler` com os valores do design; testes unitários do parser.
   - *Checagem:* `dotnet test` dos unitários do Climate passa.
   - Commit: `feat(climate): adiciona leitor do InfluxDB com resiliencia`
 
-- [ ] **5. Endpoint e health** _(Requisitos: 1, 2, 5, 6, 7)_
+- [~] **5. Endpoint e health** _(Requisitos: 1, 2, 5, 6, 7)_
   - `GET /v1/temperatures` com `ClimateRead`; `Result` → 200/400/503; health check do InfluxDB (`/ping` ou `/health`) com status `Degraded`.
   - *Checagem:* `Select-String src/Climate/**/*.cs -Pattern 'Policies.ClimateRead'` retorna resultado.
   - Commit: `feat(climate): expoe endpoint de temperaturas`
 
-- [ ] **6. InfluxDB local e amostra** _(Requisitos: 8)_
+- [~] **6. InfluxDB local e amostra** _(Requisitos: 8)_
   - Serviço `influxdb` (`influxdb:2.7`, profile `dev`, volume nomeado, rede `data`, porta 8086 só no `debug`); `deploy/influxdb/generate-sample.ps1` (7 dias, 10 min) e script de carga; `.lp` gerado não versionado se for grande.
   - *Checagem:* `docker compose --profile dev ... config --services` lista `influxdb`.
   - Commit: `feat(infra): adiciona influxdb local com amostra de temperaturas`
 
-- [ ] **7. Compose e Gateway** _(Requisitos: 3)_
+- [~] **7. Compose e Gateway** _(Requisitos: 3)_
   - Serviço `climate` (5002:8080, `Influx__*` por variável, token por `.env` não versionado); rota `/climate/{**rest}` no YARP; job no Prometheus; `docs/variaveis-de-ambiente.md`.
   - *Checagem:* `Select-String src/Gateway/**/appsettings.json -Pattern '/climate'` retorna resultado.
   - Commit: `feat(gateway): roteia /climate para o servico climate`
 
-- [ ] **8. Subir e validar** _(Requisitos: 1, 2, 5, 6)_
+- [~] **8. Subir e validar** _(Requisitos: 1, 2, 5, 6)_
   - `alice` → 200 com dados; `bob` → 403; intervalo inválido → 400; `docker pause` no InfluxDB → 503.
   - Se falhar: `docker compose logs climate influxdb --tail 40`.
 
-- [ ] **9. Integração e arquitetura** _(Requisitos: 1, 4)_
+- [~] **9. Integração e arquitetura** _(Requisitos: 1, 4)_
   - Testcontainers InfluxDB 2.7; NetArchTest; matriz de autorização do endpoint.
   - *Checagem:* `dotnet test AgroLens.slnx` passa.
   - Commit: `test(climate): adiciona integracao com influxdb e arquitetura`
 
-- [ ] **10. ADR 0010** _(Requisitos: 3, 4)_
+- [~] **10. ADR 0010** _(Requisitos: 3, 4)_
   - `docs/adr/0010-influxdb-via-api-http.md`.
   - *Checagem:* `Test-Path docs/adr/0010-influxdb-via-api-http.md`.
   - Commit: `docs(adr): registra acesso ao influxdb via api http`
 
-- [ ] **11. Experimento e relatório** _(Requisitos: 5, 6)_
+- [~] **11. Experimento e relatório** _(Requisitos: 5, 6)_
   - k6 com `docker pause`, com e sem resiliência. Relatório `docs/experimentos/06-climate-influxdb.md`.
   - *Checagem:* `Test-Path docs/experimentos/06-climate-influxdb.md`.
   - Commit: `docs(climate): registra experimento de falha do influxdb`
 
-- [ ] **12. Fechamento**
+- [~] **12. Fechamento**
   - Resumo de até 6 linhas.
   - Commit final, se restar algo: `chore(climate): conclui leitura de temperaturas da fase 06`
 
@@ -98,4 +100,5 @@ Legenda: `[ ]` pendente · `[x]` concluída · `[!]` bloqueada
 
 | Data/hora | Tarefa | Situação | Observação |
 |---|---|---|---|
-| | | | |
+| - | 0 | Concluída | Caminhos mapeados; fonte: amostra sintética (sem amostra do professor) |
+| - | 1 | Concluída | 4 projetos em `src/Climate`, build ok; commit não confirmado (terminal sem saída) |
