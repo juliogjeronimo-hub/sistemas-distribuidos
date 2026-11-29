@@ -61,7 +61,7 @@ Registro da fonte: amostra sintética. Versão InfluxDB 2.7, measurement/field/t
   - *Checagem:* `Select-String src/Climate/**/*.cs -Pattern 'Policies.ClimateRead'` retorna resultado.
   - Commit: `feat(climate): expoe endpoint de temperaturas`
 
-- [~] **6. InfluxDB local e amostra** _(Requisitos: 8)_
+- [x] **6. InfluxDB local e amostra** _(Requisitos: 8)_
   - Serviço `influxdb` (`influxdb:2.7`, profile `dev`, volume nomeado, rede `data`, porta 8086 só no `debug`); `deploy/influxdb/generate-sample.ps1` (7 dias, 10 min) e script de carga; `.lp` gerado não versionado se for grande.
   - *Checagem:* `docker compose --profile dev ... config --services` lista `influxdb`.
   - Commit: `feat(infra): adiciona influxdb local com amostra de temperaturas`
@@ -105,4 +105,5 @@ Registro da fonte: amostra sintética. Versão InfluxDB 2.7, measurement/field/t
 | - | 2 | Concluída | `TimeRange`, `TemperatureReading`, `Result`/`Error`; 5 testes passam |
 | - | 3 | Concluída | `ITemperatureReader`, `GetTemperaturesQuery`/handler, validador, `Error.SourceUnavailable`; build da Application ok |
 | - | 4 | Concluída | `InfluxOptions` + validador (`ValidateOnStart`), `InfluxV2TemperatureReader`, `InfluxCsvParser`, `InfluxTokenHandler`, resiliência; 4 testes do parser passam. Sem `Influx__Token` a API não inicia (intencional) |
+| - | 6 | Concluída | Serviço `influxdb` (profile `dev`, volume, redes `data`+`internal`, 8086 no `debug`), `generate-sample.ps1` (1009 pontos, `.lp` ignorado no git), `load-sample.sh` via initdb; `config --services` lista `influxdb`. Rodar script com `-ExecutionPolicy Bypass` |
 | - | 5 | Concluída | `GET /v1/temperatures` (`Policies.ClimateRead`, 200/400/503), `InfluxHealthCheck` (`/health`, `Degraded`); handler/validator/`ClimateSettings` na DI; build ok, 5+4 testes passam |

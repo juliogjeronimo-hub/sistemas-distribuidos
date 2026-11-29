@@ -10,3 +10,7 @@ services:
   postgres-images:
     ports:
       - "5432:5432"
+
+  influxdb:
+    ports:
+      - "8086:8086"
