@@ -1,0 +1,19 @@
+$kind: http-request
+name: 7. X-Correlation-Id via /images/health/live (eco do Images)
+url: "{{gateway_base_url}}/images/health/live"
+method: GET
+headers:
+  Authorization: Bearer {{cli_token}}
+  X-Correlation-Id: "{{corr_id}}"
+scripts:
+  - type: beforeRequest
+    code: pm.variables.set('corr_id', 'pm-' + pm.variables.replaceIn('{{$guid}}'));
+    language: text/javascript
+  - type: afterResponse
+    code: |-
+      pm.test('Status 200', function () { pm.response.to.have.status(200); });
+      pm.test('Images ecoa o mesmo X-Correlation-Id', function () {
+          pm.expect(pm.response.headers.get('X-Correlation-Id')).to.equal(pm.variables.get('corr_id'));
+      });
+    language: text/javascript
+order: 7000

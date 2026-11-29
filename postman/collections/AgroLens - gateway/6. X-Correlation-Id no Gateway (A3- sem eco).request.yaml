@@ -1,0 +1,18 @@
+$kind: http-request
+name: "6. X-Correlation-Id no Gateway (A3: sem eco)"
+url: "{{gateway_base_url}}/health/live"
+method: GET
+headers:
+  X-Correlation-Id: "{{corr_id}}"
+scripts:
+  - type: beforeRequest
+    code: pm.variables.set('corr_id', 'pm-' + pm.variables.replaceIn('{{$guid}}'));
+    language: text/javascript
+  - type: afterResponse
+    code: |-
+      pm.test('Status 200', function () { pm.response.to.have.status(200); });
+      pm.test('Gateway não ecoa X-Correlation-Id (A3)', function () {
+          pm.expect(pm.response.headers.has('X-Correlation-Id')).to.be.false;
+      });
+    language: text/javascript
+order: 6000
