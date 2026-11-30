@@ -147,6 +147,7 @@ services:
       Influx__Field: "${INFLUX_FIELD:-value}"
       Influx__SensorTag: "${INFLUX_SENSOR_TAG:-sensor}"
       Influx__TimeoutSeconds: "5"
+      Influx__ResilienceEnabled: "${INFLUX_RESILIENCE_ENABLED:-true}"
       Influx__Token: "${INFLUX_TOKEN:-agrolens-dev-token}"
     networks:
       - internal

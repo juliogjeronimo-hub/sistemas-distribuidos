@@ -12,5 +12,6 @@ public sealed class InfluxOptions
     public string Field { get; set; } = "value";
     public string SensorTag { get; set; } = "sensor";
     public int TimeoutSeconds { get; set; } = 5;
+    public bool ResilienceEnabled { get; set; } = true;
     public string Token { get; set; } = string.Empty;
 }

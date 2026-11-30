@@ -68,3 +68,6 @@ docs/testing/postman/*.log
 
 # Generated InfluxDB sample
 deploy/influxdb/sample/*.lp
+
+# k6 experiment outputs (summarized in docs/experimentos)
+tests/load/results/

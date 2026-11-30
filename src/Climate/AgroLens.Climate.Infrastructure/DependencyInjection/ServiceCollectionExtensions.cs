@@ -29,6 +29,11 @@ public static class ServiceCollectionExtensions
             })
             .AddHttpMessageHandler<InfluxTokenHandler>();
 
+        if (!influx.ResilienceEnabled)
+        {
+            return services;
+        }
+
         http.AddStandardResilienceHandler(resilience =>
         {
             resilience.TotalRequestTimeout.Timeout = total;
