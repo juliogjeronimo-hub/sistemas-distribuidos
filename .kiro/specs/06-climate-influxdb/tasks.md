@@ -75,12 +75,12 @@ Registro da fonte: amostra sintética. Versão InfluxDB 2.7, measurement/field/t
   - `alice` → 200 com dados; `bob` → 403; intervalo inválido → 400; `docker pause` no InfluxDB → 503.
   - Se falhar: `docker compose logs climate influxdb --tail 40`.
 
-- [!] **9. Integração e arquitetura** _(Requisitos: 1, 4)_
+- [x] **9. Integração e arquitetura** _(Requisitos: 1, 4)_
   - Testcontainers InfluxDB 2.7; NetArchTest; matriz de autorização do endpoint.
   - *Checagem:* `dotnet test AgroLens.slnx` passa.
   - Commit: `test(climate): adiciona integracao com influxdb e arquitetura`
 
-- [ ] **10. ADR 0010** _(Requisitos: 3, 4)_
+- [x] **10. ADR 0010** _(Requisitos: 3, 4)_
   - `docs/adr/0010-influxdb-via-api-http.md`.
   - *Checagem:* `Test-Path docs/adr/0010-influxdb-via-api-http.md`.
   - Commit: `docs(adr): registra acesso ao influxdb via api http`
@@ -109,4 +109,5 @@ Registro da fonte: amostra sintética. Versão InfluxDB 2.7, measurement/field/t
 | - | 5 | Concluída | `GET /v1/temperatures` (`Policies.ClimateRead`, 200/400/503), `InfluxHealthCheck` (`/health`, `Degraded`); handler/validator/`ClimateSettings` na DI; build ok, 5+4 testes passam |
 | - | 7 | Concluída | Serviço `climate` (5002:8080, `Influx__*`, `INFLUX_TOKEN` via `deploy/.env`, padrão dev `agrolens-dev-token`), rota `/climate/{**rest}` no YARP, job no Prometheus, seção Climate em `docs/variaveis-de-ambiente.md` |
 | - | 8 | Concluída | Via Gateway: `alice` 200 (1009 leituras), `bob` 403, sem token 401, `from>to` 400; `docker pause` no InfluxDB → 503 em ~5 s; após `unpause` volta a 200. Corrigido CRLF no `.lp` (`generate-sample.ps1`); após falha do init, recriar com `up -d --force-recreate -V influxdb` (volume anônimo `/etc/influxdb2` guarda config) |
-| - | 9 | Bloqueada | Testes escritos (`ClimateApiFactory` com Testcontainers InfluxDB 2.7, matriz 401/200/403/403, 400, health; NetArchTest). Corrigido `AgroLens.slnx`: pastas raiz duplicadas (`/src/Climate/`, `/tests/climate/`, `/tests/images/`) faziam `dotnet test AgroLens.slnx` ignorar os testes Domain/Api/Architecture do Climate. Não confirmado: a execução anterior dos testes de integração travou em "Execução de teste para ..."; nesta sessão o terminal parou de executar comandos. Rodar `dotnet test tests/climate/AgroLens.Climate.Api.IntegrationTests` e `dotnet test AgroLens.slnx` |
+| - | 9 | Concluída | Bloqueio resolvido pelo usuário: testes rodados e commit `4a61fb4` feito. Histórico: testes escritos (`ClimateApiFactory` com Testcontainers InfluxDB 2.7, matriz 401/200/403/403, 400, health; NetArchTest). Corrigido `AgroLens.slnx`: pastas raiz duplicadas (`/src/Climate/`, `/tests/climate/`, `/tests/images/`) faziam `dotnet test AgroLens.slnx` ignorar os testes Domain/Api/Architecture do Climate. Não confirmado: a execução anterior dos testes de integração travou em "Execução de teste para ..."; nesta sessão o terminal parou de executar comandos. Rodar `dotnet test tests/climate/AgroLens.Climate.Api.IntegrationTests` e `dotnet test AgroLens.slnx` |
+| - | 10 | Concluída | `docs/adr/0010-influxdb-via-api-http.md` criado (formato do template, conceito e evidência declarados) |
