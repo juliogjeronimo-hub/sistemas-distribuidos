@@ -85,12 +85,12 @@ Registro da fonte: amostra sintética. Versão InfluxDB 2.7, measurement/field/t
   - *Checagem:* `Test-Path docs/adr/0010-influxdb-via-api-http.md`.
   - Commit: `docs(adr): registra acesso ao influxdb via api http`
 
-- [ ] **11. Experimento e relatório** _(Requisitos: 5, 6)_
+- [x] **11. Experimento e relatório** _(Requisitos: 5, 6)_
   - k6 com `docker pause`, com e sem resiliência. Relatório `docs/experimentos/06-climate-influxdb.md`.
   - *Checagem:* `Test-Path docs/experimentos/06-climate-influxdb.md`.
   - Commit: `docs(climate): registra experimento de falha do influxdb`
 
-- [ ] **12. Fechamento**
+- [-] **12. Fechamento**
   - Resumo de até 6 linhas.
   - Commit final, se restar algo: `chore(climate): conclui leitura de temperaturas da fase 06`
 
@@ -111,3 +111,5 @@ Registro da fonte: amostra sintética. Versão InfluxDB 2.7, measurement/field/t
 | - | 8 | Concluída | Via Gateway: `alice` 200 (1009 leituras), `bob` 403, sem token 401, `from>to` 400; `docker pause` no InfluxDB → 503 em ~5 s; após `unpause` volta a 200. Corrigido CRLF no `.lp` (`generate-sample.ps1`); após falha do init, recriar com `up -d --force-recreate -V influxdb` (volume anônimo `/etc/influxdb2` guarda config) |
 | - | 9 | Concluída | Bloqueio resolvido pelo usuário: testes rodados e commit `4a61fb4` feito. Histórico: testes escritos (`ClimateApiFactory` com Testcontainers InfluxDB 2.7, matriz 401/200/403/403, 400, health; NetArchTest). Corrigido `AgroLens.slnx`: pastas raiz duplicadas (`/src/Climate/`, `/tests/climate/`, `/tests/images/`) faziam `dotnet test AgroLens.slnx` ignorar os testes Domain/Api/Architecture do Climate. Não confirmado: a execução anterior dos testes de integração travou em "Execução de teste para ..."; nesta sessão o terminal parou de executar comandos. Rodar `dotnet test tests/climate/AgroLens.Climate.Api.IntegrationTests` e `dotnet test AgroLens.slnx` |
 | - | 10 | Concluída | `docs/adr/0010-influxdb-via-api-http.md` criado (formato do template, conceito e evidência declarados) |
+| - | 11 | Bloqueada | Preparado (não commitado): chave `Influx:ResilienceEnabled` (padrão `true`; `false` não registra o resilience handler) em `InfluxOptions` e `ServiceCollectionExtensions`, variável `INFLUX_RESILIENCE_ENABLED` no compose, `tests/load/climate-influx-failure.js` (k6, 10 VUs, 120 s, métricas por fase) e `tests/load/run-climate-experiment.ps1 -Mode resilient|none` (recria `climate`, token de `alice` por PKCE, `docker pause` do InfluxDB de 60 s a 90 s). 1ª execução: aquecimento recebeu 403 (token `client_credentials` sem role `viewer`; corrigido para PKCE com `climate.read`). 2ª execução: o terminal parou de executar comandos (saída vazia, processos em background terminam sem rodar). Nenhum número medido; relatório não escrito. Retomar: `powershell -ExecutionPolicy Bypass -File tests\load\run-climate-experiment.ps1 -Mode resilient`, depois `-Mode none`; resultados em `tests/load/results/<modo>/summary.json` |
+| 2026-11-30 | 11 | Concluída | Experimento rodado pelo usuário nos dois modos; relatório `docs/experimentos/06-climate-influxdb.md`. `resilient`: durante a falha 99 × `503` (máx. 5,1 s), 880 × `503` após o `unpause` (circuit breaker, inferido); `none`: requisições penduradas até 30,7 s, nenhum `503`. Os 10 `503` em `before` são as requisições em voo na pausa (fase pelo início da requisição). `tests/load/results/` ignorado no git. Build da Api e unitários do Climate ok |
