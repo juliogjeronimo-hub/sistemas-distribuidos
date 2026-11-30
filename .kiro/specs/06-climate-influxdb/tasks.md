@@ -90,7 +90,7 @@ Registro da fonte: amostra sintética. Versão InfluxDB 2.7, measurement/field/t
   - *Checagem:* `Test-Path docs/experimentos/06-climate-influxdb.md`.
   - Commit: `docs(climate): registra experimento de falha do influxdb`
 
-- [-] **12. Fechamento**
+- [x] **12. Fechamento**
   - Resumo de até 6 linhas.
   - Commit final, se restar algo: `chore(climate): conclui leitura de temperaturas da fase 06`
 
@@ -113,3 +113,4 @@ Registro da fonte: amostra sintética. Versão InfluxDB 2.7, measurement/field/t
 | - | 10 | Concluída | `docs/adr/0010-influxdb-via-api-http.md` criado (formato do template, conceito e evidência declarados) |
 | - | 11 | Bloqueada | Preparado (não commitado): chave `Influx:ResilienceEnabled` (padrão `true`; `false` não registra o resilience handler) em `InfluxOptions` e `ServiceCollectionExtensions`, variável `INFLUX_RESILIENCE_ENABLED` no compose, `tests/load/climate-influx-failure.js` (k6, 10 VUs, 120 s, métricas por fase) e `tests/load/run-climate-experiment.ps1 -Mode resilient|none` (recria `climate`, token de `alice` por PKCE, `docker pause` do InfluxDB de 60 s a 90 s). 1ª execução: aquecimento recebeu 403 (token `client_credentials` sem role `viewer`; corrigido para PKCE com `climate.read`). 2ª execução: o terminal parou de executar comandos (saída vazia, processos em background terminam sem rodar). Nenhum número medido; relatório não escrito. Retomar: `powershell -ExecutionPolicy Bypass -File tests\load\run-climate-experiment.ps1 -Mode resilient`, depois `-Mode none`; resultados em `tests/load/results/<modo>/summary.json` |
 | 2026-11-30 | 11 | Concluída | Experimento rodado pelo usuário nos dois modos; relatório `docs/experimentos/06-climate-influxdb.md`. `resilient`: durante a falha 99 × `503` (máx. 5,1 s), 880 × `503` após o `unpause` (circuit breaker, inferido); `none`: requisições penduradas até 30,7 s, nenhum `503`. Os 10 `503` em `before` são as requisições em voo na pausa (fase pelo início da requisição). `tests/load/results/` ignorado no git. Build da Api e unitários do Climate ok |
+| 2026-11-30 | 12 | Concluída | Fase 06 fechada: Climate com `GET /v1/temperatures` (200/400/401/403/503), leitor InfluxDB v2 com resiliência desligável, InfluxDB local com amostra, rota no Gateway, testes (unitários, integração, arquitetura), ADR 0010 e experimento 06 |
