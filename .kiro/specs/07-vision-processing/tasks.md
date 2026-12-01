@@ -46,7 +46,7 @@ Legenda: `[ ]` pendente · `[x]` concluída · `[!]` bloqueada
   - *Checagem:* `dotnet test` do `AgroLens.Vision.Domain.UnitTests` passa.
   - Commit: `feat(vision): cria servico vision e aggregate Analysis`
 
-- [ ] **3. Detector YOLO (ONNX)** _(Requisitos: 2)_
+- [x] **3. Detector YOLO (ONNX)** _(Requisitos: 2)_
   - Porta `IObjectDetector`; `OnnxYoloDetector` (letterbox, inferência, NMS, coordenadas originais); testes unitários do pós-processamento com tensor sintético.
   - *Checagem:* `dotnet test` dos unitários do Vision passa.
   - Commit: `feat(vision): adiciona detector yolo com onnx runtime`
@@ -101,3 +101,5 @@ Legenda: `[ ]` pendente · `[x]` concluída · `[!]` bloqueada
 | Data/hora | Tarefa | Situação | Observação |
 |---|---|---|---|
 | | 0 | concluída | Modelo baixado e verificado (tamanho e SHA-256). ONNX sem metadados de classes: `potted plant` (índice 58) e `cup` (índice 41) conferidos só pela ordem COCO padrão. |
+| | 3 | bloqueada | Build do Vision com TreatWarningsAsErrors: 0 erros (log `build-vision-yolo.log`; único aviso é de licença do SixLabors.ImageSharp). `dotnet test` dos unitários: log `test-vision-yolo.log` sem resumo de resultado. Limite de 2 tentativas atingido; sem commit. Próximo passo: rodar o teste de novo com `--logger trx` e verificar o resultado. |
+| | 3 | concluída | `dotnet test` dos unitários do `AgroLens.Vision.Domain.UnitTests`: 30 total, 30 aprovados, 0 falhas (TRX `vision-unit.trx`). |
