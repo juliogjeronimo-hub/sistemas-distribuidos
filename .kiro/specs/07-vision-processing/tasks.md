@@ -51,46 +51,46 @@ Legenda: `[ ]` pendente · `[x]` concluída · `[!]` bloqueada
   - *Checagem:* `dotnet test` dos unitários do Vision passa.
   - Commit: `feat(vision): adiciona detector yolo com onnx runtime`
 
-- [ ] **4. OCR Tesseract** _(Requisitos: 3, 6)_
+- [!] **4. OCR Tesseract** _(Requisitos: 3, 6)_
   - Porta `ITextRecognizer`; `TesseractCliRecognizer` (`Process` com `ArgumentList`, timeout, `stdout`).
   - *Checagem:* `Select-String src/Vision/**/TesseractCliRecognizer.cs -Pattern 'ArgumentList'` retorna resultado.
   - Commit: `feat(vision): adiciona reconhecimento de texto com tesseract`
 
-- [ ] **5. Pipeline e consumidor** _(Requisitos: 1, 4, 5, 6, 7, 9)_
+- [-] **5. Pipeline e consumidor** _(Requisitos: 1, 4, 5, 6, 7, 9)_
   - `AnalyzeImageCommand`/handler (Decode → Detect → Ocr); consumidor de `vision.image-uploaded.v1` (prefetch 1, Inbox, retry com `x-retry-count`, DLQ); persistência EF (`analyses`, `detections`, `inbox_messages`, `outbox_messages`), migration, publisher do Outbox.
   - *Checagem:* `Get-ChildItem src/Vision/**/Migrations/*.cs` retorna arquivos.
   - Commit: `feat(vision): adiciona pipeline de analise e consumidor da fila`
 
-- [ ] **6. Dockerfile e compose** _(Requisitos: 9, 10)_
+- [~] **6. Dockerfile e compose** _(Requisitos: 9, 10)_
   - Imagem final com `tesseract-ocr`, `-por`, `-eng`, usuário não-root; serviços `vision` e `postgres-vision`; volumes `images-data:ro` e modelo `:ro`; limites `cpus: "1.0"`, `mem_limit: 1g`; job Prometheus.
   - *Checagem:* `docker compose ... config --services` lista `vision` e `postgres-vision`.
   - Commit: `build(vision): adiciona imagem com tesseract e servico no compose`
 
-- [ ] **7. Images consome resultados** _(Requisitos: 8)_
+- [~] **7. Images consome resultados** _(Requisitos: 8)_
   - Consumidores dos três eventos no Images (Inbox, transições sem regressão); tabelas `image_detections`, `image_ocr_results`; `ImageResponse` com `detections` e `ocr`; testes unitários de ordem e duplicata.
   - *Checagem:* `dotnet test` dos unitários do Images passa.
   - Commit: `feat(images): consome resultados da analise e atualiza estado`
 
-- [ ] **8. Subir e validar** _(Requisitos: 1, 2, 3, 5, 8, 9)_
+- [~] **8. Subir e validar** _(Requisitos: 1, 2, 3, 5, 8, 9)_
   - Upload de `tests/fixtures/plant-and-mug.jpg` e `label.jpg` → `Completed` com classes e OCR; arquivo corrompido → `Failed`; `--scale vision=2` com 20 uploads.
   - Se falhar: `docker compose logs vision images --tail 60`.
 
-- [ ] **9. Integração e arquitetura** _(Requisitos: 4, 7)_
+- [~] **9. Integração e arquitetura** _(Requisitos: 4, 7)_
   - Testcontainers: mensagem → análise → evento; duplicata → 1 análise. NetArchTest do Vision.
   - *Checagem:* `dotnet test AgroLens.slnx` passa.
   - Commit: `test(vision): adiciona integracao do pipeline e idempotencia`
 
-- [ ] **10. ADR 0011** _(Requisitos: 2, 3)_
+- [~] **10. ADR 0011** _(Requisitos: 2, 3)_
   - `docs/adr/0011-yolo-onnx-e-tesseract.md` (inclui licença do modelo e alternativa Python).
   - *Checagem:* `Test-Path docs/adr/0011-yolo-onnx-e-tesseract.md`.
   - Commit: `docs(adr): registra yolo com onnx runtime e tesseract`
 
-- [ ] **11. Experimento e relatório** _(Requisitos: 4, 9)_
+- [~] **11. Experimento e relatório** _(Requisitos: 4, 9)_
   - (a) `docker kill` no meio da análise; (b) vazão com 1, 2 réplicas e CPU 0,5. Relatório `docs/experimentos/07-vision-processing.md`.
   - *Checagem:* `Test-Path docs/experimentos/07-vision-processing.md`.
   - Commit: `docs(vision): registra experimento de reentrega e vazao`
 
-- [ ] **12. Fechamento**
+- [~] **12. Fechamento**
   - Resumo de até 6 linhas.
   - Commit final, se restar algo: `chore(vision): conclui processamento de imagens da fase 07`
 
@@ -103,3 +103,4 @@ Legenda: `[ ]` pendente · `[x]` concluída · `[!]` bloqueada
 | | 0 | concluída | Modelo baixado e verificado (tamanho e SHA-256). ONNX sem metadados de classes: `potted plant` (índice 58) e `cup` (índice 41) conferidos só pela ordem COCO padrão. |
 | | 3 | bloqueada | Build do Vision com TreatWarningsAsErrors: 0 erros (log `build-vision-yolo.log`; único aviso é de licença do SixLabors.ImageSharp). `dotnet test` dos unitários: log `test-vision-yolo.log` sem resumo de resultado. Limite de 2 tentativas atingido; sem commit. Próximo passo: rodar o teste de novo com `--logger trx` e verificar o resultado. |
 | | 3 | concluída | `dotnet test` dos unitários do `AgroLens.Vision.Domain.UnitTests`: 30 total, 30 aprovados, 0 falhas (TRX `vision-unit.trx`). |
+| | 4 | bloqueada | Código escrito (`ITextRecognizer`, `TesseractOptions`, `TesseractCliRecognizer` com `ArgumentList`, registro no Worker). Build do `AgroLens.Vision.Worker` não gerou `bin`, e a saída do shell não mostrou o erro. Limite de 2 tentativas atingido. Tesseract não está instalado na máquina, então OCR real não foi executado. Sem commit. Próximo passo: rodar o build com log legível e instalar o Tesseract. |
