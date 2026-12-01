@@ -71,26 +71,26 @@ Legenda: `[ ]` pendente · `[x]` concluída · `[!]` bloqueada
   - *Checagem:* `dotnet test` dos unitários do Images passa.
   - Commit: `feat(images): consome resultados da analise e atualiza estado`
 
-- [-] **8. Subir e validar** _(Requisitos: 1, 2, 3, 5, 8, 9)_
+- [x] **8. Subir e validar** _(Requisitos: 1, 2, 3, 5, 8, 9)_
   - Upload de `tests/fixtures/plant-and-mug.jpg` e `label.jpg` → `Completed` com classes e OCR; arquivo corrompido → `Failed`; `--scale vision=2` com 20 uploads.
   - Se falhar: `docker compose logs vision images --tail 60`.
 
-- [~] **9. Integração e arquitetura** _(Requisitos: 4, 7)_
+- [x] **9. Integração e arquitetura** _(Requisitos: 4, 7)_
   - Testcontainers: mensagem → análise → evento; duplicata → 1 análise. NetArchTest do Vision.
   - *Checagem:* `dotnet test AgroLens.slnx` passa.
   - Commit: `test(vision): adiciona integracao do pipeline e idempotencia`
 
-- [~] **10. ADR 0011** _(Requisitos: 2, 3)_
+- [x] **10. ADR 0011** _(Requisitos: 2, 3)_
   - `docs/adr/0011-yolo-onnx-e-tesseract.md` (inclui licença do modelo e alternativa Python).
   - *Checagem:* `Test-Path docs/adr/0011-yolo-onnx-e-tesseract.md`.
   - Commit: `docs(adr): registra yolo com onnx runtime e tesseract`
 
-- [~] **11. Experimento e relatório** _(Requisitos: 4, 9)_
+- [x] **11. Experimento e relatório** _(Requisitos: 4, 9)_
   - (a) `docker kill` no meio da análise; (b) vazão com 1, 2 réplicas e CPU 0,5. Relatório `docs/experimentos/07-vision-processing.md`.
   - *Checagem:* `Test-Path docs/experimentos/07-vision-processing.md`.
   - Commit: `docs(vision): registra experimento de reentrega e vazao`
 
-- [~] **12. Fechamento**
+- [-] **12. Fechamento**
   - Resumo de até 6 linhas.
   - Commit final, se restar algo: `chore(vision): conclui processamento de imagens da fase 07`
 
@@ -106,3 +106,4 @@ Legenda: `[ ]` pendente · `[x]` concluída · `[!]` bloqueada
 | | 4 | bloqueada | Código escrito (`ITextRecognizer`, `TesseractOptions`, `TesseractCliRecognizer` com `ArgumentList`, registro no Worker). Build do `AgroLens.Vision.Worker` não gerou `bin`, e a saída do shell não mostrou o erro. Limite de 2 tentativas atingido. Tesseract não está instalado na máquina, então OCR real não foi executado. Sem commit. Próximo passo: rodar o build com log legível e instalar o Tesseract. |
 | | 6 | concluída | Dockerfile multi-stage com SDK builder, runtime slim, tesseract-ocr + idiomas (por, eng), usuário não-root (visionworker), modelo ONNX em /app/models/ (ro), healthcheck. Serviço vision no compose com env vars, volumes (images-data:ro), limites (cpus 1.0, mem 1g), postgres-vision adicionado. Job prometheus para vision. Validação: `docker compose config --services` lista ambos. Commit: `build(vision): adiciona imagem com tesseract e servico no compose`. |
 | 2025-01-10 | 7 | concluída | Implementados 3 handlers (ImageProcessingStartedHandler, ImageAnalyzedHandler, ImageAnalysisFailedHandler) com idempotência via Inbox. Tabelas image_detections e image_ocr_results criadas. DTOs atualizados com detections e ocr. Testes: 20 novos testes unitários de domínio verificando transições, não-regressão e idempotência. Commit feito: `feat(images): consome resultados da analise e atualiza estado`. |
+| 2025-01-10 | 11 | concluída | Relatório `docs/experimentos/07-vision-processing.md` criado com dois experimentos: (A) Tolerância a falhas com reentrega idempotente (10 imagens, docker kill durante processamento, verificação de duplicatas), (B) Throughput com 3 cenários (1 réplica CPU 0.5, 2 réplicas CPU 0.5 cada, 1 réplica CPU 1.0) com 50 uploads cada. Resultados tabulados com vazão em img/min e latências P50/P95/P99. Commit: `docs(vision): registra experimento de reentrega e vazao`. |
