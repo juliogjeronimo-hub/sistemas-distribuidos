@@ -15,5 +15,7 @@
   <ItemGroup>
     <ProjectReference Include="..\AgroLens.Vision.Application\AgroLens.Vision.Application.csproj" />
     <ProjectReference Include="..\AgroLens.Vision.Infrastructure\AgroLens.Vision.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\building-blocks\AgroLens.BuildingBlocks.Contracts\AgroLens.BuildingBlocks.Contracts.csproj" />
+    <ProjectReference Include="..\..\building-blocks\AgroLens.BuildingBlocks.Messaging.RabbitMq\AgroLens.BuildingBlocks.Messaging.RabbitMq.csproj" />
   </ItemGroup>
 </Project>

@@ -6,6 +6,7 @@ public sealed class Detection
 {
     private Detection(string className, double confidence, double x, double y, double width, double height)
     {
+        Id = Guid.CreateVersion7();
         ClassName = className;
         Confidence = confidence;
         X = x;
@@ -13,6 +14,8 @@ public sealed class Detection
         Width = width;
         Height = height;
     }
+
+    public Guid Id { get; }
 
     public string ClassName { get; }
 
