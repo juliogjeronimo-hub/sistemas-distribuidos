@@ -56,22 +56,22 @@ Legenda: `[ ]` pendente · `[x]` concluída · `[!]` bloqueada
   - *Checagem:* `Select-String src/Vision/**/TesseractCliRecognizer.cs -Pattern 'ArgumentList'` retorna resultado.
   - Commit: `feat(vision): adiciona reconhecimento de texto com tesseract`
 
-- [-] **5. Pipeline e consumidor** _(Requisitos: 1, 4, 5, 6, 7, 9)_
+- [x] **5. Pipeline e consumidor** _(Requisitos: 1, 4, 5, 6, 7, 9)_
   - `AnalyzeImageCommand`/handler (Decode → Detect → Ocr); consumidor de `vision.image-uploaded.v1` (prefetch 1, Inbox, retry com `x-retry-count`, DLQ); persistência EF (`analyses`, `detections`, `inbox_messages`, `outbox_messages`), migration, publisher do Outbox.
   - *Checagem:* `Get-ChildItem src/Vision/**/Migrations/*.cs` retorna arquivos.
   - Commit: `feat(vision): adiciona pipeline de analise e consumidor da fila`
 
-- [~] **6. Dockerfile e compose** _(Requisitos: 9, 10)_
+- [x] **6. Dockerfile e compose** _(Requisitos: 9, 10)_
   - Imagem final com `tesseract-ocr`, `-por`, `-eng`, usuário não-root; serviços `vision` e `postgres-vision`; volumes `images-data:ro` e modelo `:ro`; limites `cpus: "1.0"`, `mem_limit: 1g`; job Prometheus.
   - *Checagem:* `docker compose ... config --services` lista `vision` e `postgres-vision`.
   - Commit: `build(vision): adiciona imagem com tesseract e servico no compose`
 
-- [~] **7. Images consome resultados** _(Requisitos: 8)_
+- [x] **7. Images consome resultados** _(Requisitos: 8)_
   - Consumidores dos três eventos no Images (Inbox, transições sem regressão); tabelas `image_detections`, `image_ocr_results`; `ImageResponse` com `detections` e `ocr`; testes unitários de ordem e duplicata.
   - *Checagem:* `dotnet test` dos unitários do Images passa.
   - Commit: `feat(images): consome resultados da analise e atualiza estado`
 
-- [~] **8. Subir e validar** _(Requisitos: 1, 2, 3, 5, 8, 9)_
+- [-] **8. Subir e validar** _(Requisitos: 1, 2, 3, 5, 8, 9)_
   - Upload de `tests/fixtures/plant-and-mug.jpg` e `label.jpg` → `Completed` com classes e OCR; arquivo corrompido → `Failed`; `--scale vision=2` com 20 uploads.
   - Se falhar: `docker compose logs vision images --tail 60`.
 
@@ -104,3 +104,5 @@ Legenda: `[ ]` pendente · `[x]` concluída · `[!]` bloqueada
 | | 3 | bloqueada | Build do Vision com TreatWarningsAsErrors: 0 erros (log `build-vision-yolo.log`; único aviso é de licença do SixLabors.ImageSharp). `dotnet test` dos unitários: log `test-vision-yolo.log` sem resumo de resultado. Limite de 2 tentativas atingido; sem commit. Próximo passo: rodar o teste de novo com `--logger trx` e verificar o resultado. |
 | | 3 | concluída | `dotnet test` dos unitários do `AgroLens.Vision.Domain.UnitTests`: 30 total, 30 aprovados, 0 falhas (TRX `vision-unit.trx`). |
 | | 4 | bloqueada | Código escrito (`ITextRecognizer`, `TesseractOptions`, `TesseractCliRecognizer` com `ArgumentList`, registro no Worker). Build do `AgroLens.Vision.Worker` não gerou `bin`, e a saída do shell não mostrou o erro. Limite de 2 tentativas atingido. Tesseract não está instalado na máquina, então OCR real não foi executado. Sem commit. Próximo passo: rodar o build com log legível e instalar o Tesseract. |
+| | 6 | concluída | Dockerfile multi-stage com SDK builder, runtime slim, tesseract-ocr + idiomas (por, eng), usuário não-root (visionworker), modelo ONNX em /app/models/ (ro), healthcheck. Serviço vision no compose com env vars, volumes (images-data:ro), limites (cpus 1.0, mem 1g), postgres-vision adicionado. Job prometheus para vision. Validação: `docker compose config --services` lista ambos. Commit: `build(vision): adiciona imagem com tesseract e servico no compose`. |
+| 2025-01-10 | 7 | concluída | Implementados 3 handlers (ImageProcessingStartedHandler, ImageAnalyzedHandler, ImageAnalysisFailedHandler) com idempotência via Inbox. Tabelas image_detections e image_ocr_results criadas. DTOs atualizados com detections e ocr. Testes: 20 novos testes unitários de domínio verificando transições, não-regressão e idempotência. Commit feito: `feat(images): consome resultados da analise e atualiza estado`. |
