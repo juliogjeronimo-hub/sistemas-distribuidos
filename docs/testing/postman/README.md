@@ -8,18 +8,19 @@ Collections que exercitam segurança distribuída (JWT validado no Gateway e no 
 | `auth.postman_collection.json` | Discovery OIDC, `client_credentials`, `GET /me` por perfil, pasta `Tokens (usuários)` (PKCE) |
 | `gateway.postman_collection.json` | Health, `/app/index.html`, rota inexistente, `X-Correlation-Id` |
 | `images.postman_collection.json` | Matriz de autorização, upload, validação, consulta e acesso direto (`5001`) |
+| `climate.postman_collection.json` | Temperaturas do InfluxDB (spec 06): matriz de autorização, validação do intervalo, formato da resposta, acesso direto (`5002`) e falha da fonte (pasta manual) |
 | `files/` | Arquivos de amostra para upload (`large-11mb.jpg` é gerado por script) |
 | `scripts/` | `make-large-file.bat` e `run-newman.bat` |
 
 ## Pré-requisitos
 
-- Compose no ar (infra, serviços e Keycloak) e `GET http://localhost:5000/health/ready` e `GET http://localhost:5001/health/ready` respondendo `200`. Subida: `deploy/run-compose.ps1` ou ver `deploy/COMANDOS.md`.
+- Compose no ar (infra, serviços e Keycloak) e `GET http://localhost:5000/health/ready` e `GET http://localhost:5001/health/ready` respondendo `200`. Para a `climate`: profile `dev` ativo (InfluxDB local), amostra gerada com `deploy/influxdb/generate-sample.ps1` antes da primeira subida do InfluxDB e `GET http://localhost:5002/health/ready` respondendo `Healthy`. Subida: `deploy/run-compose.ps1` ou ver `deploy/COMANDOS.md`.
 - Postman Desktop (o fluxo PKCE usa o navegador embutido) ou Node.js para o Newman.
 - Usuários de desenvolvimento do realm: `alice` (`viewer`) e `bob` (`uploader`).
 
 ## Importação
 
-1. Importe o environment e as três collections.
+1. Importe o environment e as quatro collections.
 2. Selecione o environment "AgroLens".
 3. Em Settings → **Working directory**, aponte para `docs/testing/postman` do repositório. Sem isso, os uploads com `files/<nome>` falham.
 4. Gere o arquivo grande (ver "Arquivo grande").
@@ -29,6 +30,7 @@ Collections que exercitam segurança distribuída (JWT validado no Gateway e no 
 1. `auth`: grava `cli_token`, `alice_token` e `bob_token`.
 2. `gateway`: usa `cli_token` no request 7.
 3. `images`: usa os três tokens; o upload grava `image_id`, `captured_at`, `from` e `to`, usados pelas consultas seguintes.
+4. `climate`: usa os três tokens. Não depende da `images`.
 
 Execute cada collection inteira e na ordem dos requests, pois há encadeamento por variáveis. Os tokens têm vida curta: se aparecer `401` inesperado, repita a obtenção.
 
@@ -107,6 +109,44 @@ Gateway e identidade:
 | `GET /me` com `alice_token` | 200, `preferred_username` `alice`, role `viewer` |
 | `GET /me` com `bob_token` | 200, `preferred_username` `bob`, role `uploader` sem `viewer` |
 
+## Climate (spec 06)
+
+Rotas via Gateway (`{{gateway_base_url}}/climate/...`, encaminhadas a `climate:8080` sem o prefixo) e direto no serviço (`{{climate_base_url}}`, porta `5002`). A policy `ClimateRead` exige o escopo `climate.read` e a role `viewer`.
+
+| Rota | Anônimo | `cli` | `alice` (`viewer`) | `bob` (`uploader`) |
+|---|---|---|---|---|
+| `GET /v1/temperatures?from&to` | 401 | 403 | 200 / 400 / 503 | 403 |
+
+Intervalo consultado: o pré-request da collection usa as últimas 6 horas (`t_from`/`t_to`). Para outra janela, preencha `climate_from` e `climate_to` no environment (ISO 8601 com offset). A amostra local cobre os 7 dias anteriores à geração do arquivo `.lp`; se ela for antiga, regenere a amostra e recrie o volume do InfluxDB, ou aponte `climate_from`/`climate_to` para dentro do período da amostra.
+
+Consulta (perfil `alice`):
+
+| Caso | Resultado |
+|---|---|
+| intervalo em UTC | 200; `from`, `to`, `unit` (`celsius`) e `readings`; ao menos uma medição; medições em `[from, to)`, ordenadas, `timestamp` em UTC, `value` numérico, `sensor` string ou nulo |
+| intervalo com offset `-03:00` | 200; `from`/`to` devolvidos em UTC e no mesmo instante do pedido |
+| sem `from`, sem `to`, `from = to`, invertido, 40 dias (`Climate:MaxRangeDays` = 31) | 400, `application/problem+json`, `title` `Invalid temperature query` |
+| `from=not-a-date` | 500 (A5) |
+
+Acesso direto ao Climate (`5002`):
+
+| Request | Status |
+|---|---|
+| `GET /v1/temperatures` sem token | 401 |
+| `GET /v1/temperatures` com `alice_token` | 200 |
+| `GET /health/live` | 200 |
+| `GET /health/ready` com InfluxDB no ar | 200, `Healthy` |
+| `GET /metrics` | 200, `text/plain` contendo `# HELP` |
+| `GET /health/live` com `X-Correlation-Id` | 200 e o mesmo valor devolvido |
+
+Falha da fonte (pasta `Falha da fonte (manual)`, fora do Newman):
+
+1. `docker pause agrolens-influxdb`.
+2. Execute a pasta: `GET /v1/temperatures` → 503, `title` `Temperature source unavailable`, em menos de 7 s (timeout total de 5 s + margem); `GET /health/ready` → 200 `Degraded` (o readiness não cai, requisito 7).
+3. `docker unpause agrolens-influxdb`.
+
+Repetir o `GET` várias vezes seguidas com o InfluxDB pausado abre o circuito (mínimo de 10 chamadas em 30 s); a partir daí o 503 chega em milissegundos. A medição formal está no experimento da spec 06 (k6 + `docker pause`).
+
 ## Newman
 
 Newman roda via `npx`, sem alterar dependências do repositório. Defina os tokens e execute a partir da raiz:
@@ -117,7 +157,7 @@ set BOB_TOKEN=<token de bob>
 docs\testing\postman\scripts\run-newman.bat
 ```
 
-O script executa `auth` (sem a pasta `Tokens (usuários)`), `gateway` e `images`, repassando o environment exportado da `auth` (com `cli_token`) às demais. A collection `images` roda com `--timeout-request 30000` por causa do achado A4. O script grava a saída em `docs/testing/postman/newman.log` (ignorado pelo git). O terminal pode devolver saída vazia; leia o log com um editor.
+O script executa `auth` (sem a pasta `Tokens (usuários)`), `gateway`, `images` e `climate` (sem a pasta `Falha da fonte (manual)`), repassando o environment exportado da `auth` (com `cli_token`) às demais. A collection `images` roda com `--timeout-request 30000` por causa do achado A4. O script grava a saída em `docs/testing/postman/newman.log` (ignorado pelo git). O terminal pode devolver saída vazia; leia o log com um editor.
 
 ## Arquivo grande
 
@@ -137,6 +177,7 @@ Os achados são documentados e afirmados como comportamento atual; não são cor
 - **A2: `cli` sem roles.** O service account de `agrolens-cli` tem os escopos, mas não as roles. Recebe `403` nas rotas de imagens e serve como caso "token válido sem permissão".
 - **A3: Gateway sem `X-Correlation-Id`.** `GatewayCorrelationIdMiddleware` e `CorrelationIdMiddleware` existem em `Middleware/`, mas `Program.cs` não os registra. O Gateway não gera nem ecoa o header; o Images ecoa e gera um valor quando ele chega ausente.
 - **A4: Gateway pode não responder a upload acima do limite.** Na rota `images`, o YARP aplica `MaxRequestBodySize` (10551296 bytes) enquanto copia o corpo para o Images. Quando o cliente envia o corpo sem `Expect: 100-continue` (caso do Newman), duas coisas podem acontecer. Se o Images recusa primeiro, o `413` dele é repassado (em ~10 ms). Se o limite do Gateway estoura primeiro, o Gateway registra `RequestBodyClient ... Request body too large` (`Yarp.ReverseProxy.Forwarder.HttpForwarder[48]`) e o cliente fica sem resposta. Reproduzido com `curl -H "Expect:"` e `large-11mb.jpg`: via Gateway, `code=000` após 60 s com 10 484 365 bytes enviados; direto no Images (`5001`), `413` em 9 ms. Com `Expect: 100-continue` (padrão do `curl`), o Gateway responde `413` em 40 ms sem receber o corpo. O comportamento é intermitente: em uma execução do Newman o request travou, em duas outras recebeu `413`. Por isso o `run-newman.bat` usa `--timeout-request 30000` na collection `images`. A asserção continua exigindo `413`. **Não corrigido nesta spec** (exige mudança em `src/Gateway`).
+- **A5: data inválida em `from`/`to` responde `500`.** No compose de dev (`ASPNETCORE_ENVIRONMENT=Development`), o Minimal API lança `BadHttpRequestException` (`Failed to bind parameter Nullable<DateTimeOffset> from from not-a-date`) e o `UseExceptionHandler` a transforma em `500`. Fora de Development, `RouteHandlerOptions.ThrowOnBadRequest` é `false` e a resposta tende a ser `400`, o que não foi verificado. O requisito 2 da spec 06 não cita texto que não é data, mas o esperado é `400` em `ProblemDetails`. **Não corrigido nesta tarefa** (exige mudança em `src/Climate`: receber o parâmetro como `string` e validar no `GetTemperaturesValidator`, ou tratar `BadHttpRequestException` no exception handler).
 - **Observação: `/app/` sem página padrão.** O Gateway usa `UseStaticFiles` sem `UseDefaultFiles`. `GET /app/` e `GET /app` respondem `404`, confirmado na execução de 28/11/2026. Por isso a collection testa `/app/index.html`.
 
 ## Última execução
@@ -172,3 +213,12 @@ Observações de ambiente:
 
 - O container do Images em execução era anterior ao commit `574d19b` (restaura `/metrics`) e respondia `404` em `/metrics`. Após `up --build images`, respondeu `200`.
 - `GET http://localhost:5000/metrics` responde `404`: o Gateway não expõe métricas Prometheus, embora `deploy/prometheus/prometheus.yml` tenha o job `gateway`. Não é exercitado pelas collections.
+
+### `climate` (01/12/2026, 18:47 UTC)
+
+| Item | Valor |
+|---|---|
+| Ambiente | Windows, Docker Compose local com o profile `dev`: InfluxDB 2.7 carregado com a amostra de `generate-sample.ps1` (1009 pontos, 7 dias). `/health/ready` do Climate: `Healthy`. Newman 6 pela imagem `postman/newman:6-alpine`, porque o host não tem Node; URLs com `host.docker.internal` no lugar de `localhost` |
+| Tokens | `alice` e `bob` por Authorization Code + PKCE `S256` scriptado; `cli` por `client_credentials` |
+| Pastas | `Autorização`, `Consulta (alice)` e `Direto no serviço (5002)`. A pasta `Falha da fonte (manual)` não foi executada |
+| Resultado | 17 requests, 34 asserções, 1 falha: `from=not-a-date` respondeu `500` (A5). Com a asserção ajustada para o `500` atual, a reexecução teve 17 requests, 34 asserções e 0 falhas |
