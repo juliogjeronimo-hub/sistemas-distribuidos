@@ -7,4 +7,8 @@
   <ItemGroup>
     <ProjectReference Include="..\AgroLens.Vision.Application\AgroLens.Vision.Application.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.ML.OnnxRuntime" Version="1.32.0" />
+    <PackageReference Include="SixLabors.ImageSharp" Version="4.1.4" />
+  </ItemGroup>
 </Project>

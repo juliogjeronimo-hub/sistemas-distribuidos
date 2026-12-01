@@ -23,25 +23,25 @@ Legenda: `[ ]` pendente · `[x]` concluída · `[!]` bloqueada
 
 ## Caminhos reais (preencher na Tarefa 0)
 
-- Projetos Images: `...`
-- Adapter RabbitMQ: `...`
-- Modelo ONNX (fora do repositório): `...`
+- Projetos Images: `src/Images/AgroLens.Images.{Api,Application,Domain,Infrastructure}`
+- Adapter RabbitMQ: `src/building-blocks/AgroLens.BuildingBlocks.Messaging.RabbitMq`
+- Modelo ONNX (fora do repositório): `deploy/vision/models/yolov8n.onnx` (gerado por `deploy/vision/download-model.ps1`; YOLOv8n COCO, 80 classes; SHA-256 `65158DAD…8B5`)
 
 ---
 
 ## Tarefas
 
-- [ ] **0. Mapear caminhos e obter o modelo**
+- [x] **0. Mapear caminhos e obter o modelo**
   - `deploy/vision/download-model.ps1` (URL e SHA-256 fixos; `deploy/vision/models/` no `.gitignore`); conferir as classes `potted plant` e `cup` nos metadados do ONNX.
   - *Checagem:* seção sem `...` e `Test-Path deploy/vision/models/*.onnx`.
   - Commit: `chore(vision): adiciona script de download do modelo yolo`
 
-- [ ] **1. Contratos de resultado** _(Requisitos: 1, 5)_
+- [x] **1. Contratos de resultado** _(Requisitos: 1, 5)_
   - `ImageProcessingStartedV1`, `ImageAnalyzedV1`, `ImageAnalysisFailedV1` em `BuildingBlocks.Contracts`.
   - *Checagem:* `Select-String src/building-blocks/**/ImageAnalyzedV1.cs -Pattern 'record'` retorna resultado.
   - Commit: `feat(contracts): adiciona eventos de resultado da analise de imagem`
 
-- [ ] **2. Esqueleto Vision + domínio** _(Requisitos: 2, 3, 10)_
+- [x] **2. Esqueleto Vision + domínio** _(Requisitos: 2, 3, 10)_
   - `AgroLens.Vision.{Domain,Application,Infrastructure,Worker}`; aggregate `Analysis` com `Detection` e `OcrResult`; filtro de classes e confiança; testes unitários.
   - *Checagem:* `dotnet test` do `AgroLens.Vision.Domain.UnitTests` passa.
   - Commit: `feat(vision): cria servico vision e aggregate Analysis`
@@ -100,4 +100,4 @@ Legenda: `[ ]` pendente · `[x]` concluída · `[!]` bloqueada
 
 | Data/hora | Tarefa | Situação | Observação |
 |---|---|---|---|
-| | | | |
+| | 0 | concluída | Modelo baixado e verificado (tamanho e SHA-256). ONNX sem metadados de classes: `potted plant` (índice 58) e `cup` (índice 41) conferidos só pela ordem COCO padrão. |
