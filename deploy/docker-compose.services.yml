@@ -16,6 +16,7 @@ networks:
 
 volumes:
   postgres-images-data:
+  postgres-vision-data:
   images-data:
 
 services:
@@ -37,6 +38,31 @@ services:
       - data
     healthcheck:
       test: ["CMD", "pg_isready", "-U", "agrolens", "-d", "agrolens_images"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 15s
+    cpus: "0.5"
+    mem_limit: 256m
+    restart: unless-stopped
+
+  # ─── PostgreSQL (Vision) ──────────────────────────────────────────────────
+  # Dedicated PostgreSQL 17 instance for the Vision service.
+  # Stores analyses, detections, OCR results, and Inbox/Outbox messages.
+  # Lives on the "data" network, not exposed to host except in "debug" profile.
+  postgres-vision:
+    image: postgres:17-alpine
+    container_name: agrolens-postgres-vision
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-agrolens}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-agrolens}
+      POSTGRES_DB: agrolens_vision
+    volumes:
+      - postgres-vision-data:/var/lib/postgresql/data
+    networks:
+      - data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "agrolens", "-d", "agrolens_vision"]
       interval: 10s
       timeout: 5s
       retries: 10
@@ -163,4 +189,54 @@ services:
       start_period: 20s
     cpus: "0.5"
     mem_limit: 256m
+    restart: unless-stopped
+
+  # ─── Vision Worker ────────────────────────────────────────────────────────
+  # Background worker that consumes ImageUploadedV1 events, runs YOLO and
+  # Tesseract, and publishes analysis results (ImageAnalyzedV1 or
+  # ImageAnalysisFailedV1). Processes one image at a time (prefetch=1).
+  # Can be scaled horizontally: docker compose up --scale vision=N
+  vision:
+    build:
+      context: ../
+      dockerfile: src/Vision/AgroLens.Vision.Worker/Dockerfile
+    container_name: agrolens-vision
+    environment:
+      ASPNETCORE_ENVIRONMENT: "Development"
+      ConnectionStrings__Vision: "Host=postgres-vision;Port=5432;Username=${POSTGRES_USER:-agrolens};Password=${POSTGRES_PASSWORD:-agrolens};Database=agrolens_vision;"
+      Vision__StageTimeoutSeconds: "60"
+      Vision__Classes__0: "potted plant"
+      Vision__Classes__1: "cup"
+      Vision__MinConfidence: "0.25"
+      Vision__Ocr__ExecutablePath: "/usr/bin/tesseract"
+      Vision__Ocr__Languages: "por+eng"
+      Vision__Yolo__ModelPath: "/app/models/yolov8n.onnx"
+      Vision__Yolo__IntraOpNumThreads: "1"
+      RabbitMq__Host: "rabbitmq"
+      RabbitMq__Port: "5672"
+      RabbitMq__VirtualHost: "/"
+      RabbitMq__Username: "${RABBITMQ_USER:-agrolens}"
+      RabbitMq__Password: "${RABBITMQ_PASSWORD:-agrolens}"
+      RabbitMq__ClientName: "agrolens-vision"
+      RabbitMq__PrefetchCount: "1"
+    volumes:
+      - images-data:/data/images:ro
+    networks:
+      - internal
+      - data
+    depends_on:
+      postgres-vision:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+      images:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost:8080/health/ready"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+    cpus: "1.0"
+    mem_limit: 1g
     restart: unless-stopped
