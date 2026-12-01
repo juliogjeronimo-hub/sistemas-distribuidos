@@ -1,12 +1,12 @@
-# ─── Plataforma compartilhada de infraestrutura ───────────────────────────────
+﻿# ─── Plataforma compartilhada de infraestrutura ───────────────────────────────
 # Base com a infra comum a todos os serviços: Keycloak, RabbitMQ, Redis,
-# Prometheus e Grafana. Os serviços .NET (Catalog, Gateway) vivem em
+# Prometheus e Grafana. Os serviços .NET (Images, Gateway) vivem em
 # docker-compose.services.yml; as portas de host de dev, em
 # docker-compose.override.yml.
 #
 #   docker compose -f docker-compose.yml -f docker-compose.services.yml up
 
-name: orderhub
+name: agrolens
 
 # ─── Redes ────────────────────────────────────────────────────────────────────
 # edge:     borda pública; só Gateway e Keycloak (login) alcançáveis por ela.
@@ -27,16 +27,50 @@ networks:
 volumes:
   rabbitmq-data:
   grafana-data:
+  influxdb-data:
 
 services:
 
+  # ─── InfluxDB (dev only) ──────────────────────────────────────────────────
+  # Local stand-in for the professor's read-only InfluxDB. Enabled by the
+  # "dev" profile. Sample data (.lp files in ./influxdb/sample) is loaded by
+  # the init script on first start. Host port 8086 lives in
+  # docker-compose.debug.yml.
+  influxdb:
+    image: influxdb:2.7
+    container_name: agrolens-influxdb
+    profiles: ["dev"]
+    environment:
+      DOCKER_INFLUXDB_INIT_MODE: setup
+      DOCKER_INFLUXDB_INIT_USERNAME: admin                  # dev only
+      DOCKER_INFLUXDB_INIT_PASSWORD: agrolens-dev-password  # dev only
+      DOCKER_INFLUXDB_INIT_ORG: agrolens-dev
+      DOCKER_INFLUXDB_INIT_BUCKET: temperatures
+      DOCKER_INFLUXDB_INIT_ADMIN_TOKEN: ${INFLUX_DEV_TOKEN:-agrolens-dev-token}
+    volumes:
+      - influxdb-data:/var/lib/influxdb2
+      - ./influxdb/load-sample.sh:/docker-entrypoint-initdb.d/load-sample.sh:ro
+      - ./influxdb/sample:/sample:ro
+    networks:
+      - data
+      - internal
+    healthcheck:
+      test: ["CMD", "influx", "ping"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+    cpus: "0.5"
+    mem_limit: 512m
+    restart: unless-stopped
+
   # ─── Keycloak ─────────────────────────────────────────────────────────────
-  # Identity provider (realm "orderhub"). Reachable from "edge" for the login
+  # Identity provider (realm "agrolens"). Reachable from "edge" for the login
   # flow and from "internal" for JWT validation by the services.
   # Host ports are declared only in docker-compose.override.yml (dev).
   keycloak:
     image: quay.io/keycloak/keycloak:26.0
-    container_name: orderhub-keycloak
+    container_name: agrolens-keycloak
     command: ["start-dev", "--import-realm"]
     environment:
       KC_BOOTSTRAP_ADMIN_USERNAME: admin      # dev only
@@ -46,7 +80,7 @@ services:
       KC_HTTP_ENABLED: "true"
       KC_HEALTH_ENABLED: "true"               # exposes /health on the management port 9000
     volumes:
-      - ./keycloak/orderhub-realm.json:/opt/keycloak/data/import/orderhub-realm.json:ro
+      - ./keycloak/agrolens-realm.json:/opt/keycloak/data/import/agrolens-realm.json:ro
     networks:
       - edge
       - internal
@@ -68,10 +102,10 @@ services:
   # "internal"; host ports (15672/5672) live in docker-compose.override.yml (dev).
   rabbitmq:
     image: rabbitmq:4.0-management
-    container_name: orderhub-rabbitmq
+    container_name: agrolens-rabbitmq
     environment:
-      RABBITMQ_DEFAULT_USER: orderhub   # dev only
-      RABBITMQ_DEFAULT_PASS: orderhub   # dev only
+      RABBITMQ_DEFAULT_USER: agrolens   # dev only
+      RABBITMQ_DEFAULT_PASS: agrolens   # dev only
     volumes:
       - ./rabbitmq/rabbitmq.conf:/etc/rabbitmq/rabbitmq.conf:ro
       - rabbitmq-data:/var/lib/rabbitmq
@@ -92,7 +126,7 @@ services:
   # declared solely in docker-compose.override.yml (dev).
   redis:
     image: redis:7.4-alpine
-    container_name: orderhub-redis
+    container_name: agrolens-redis
     networks:
       - internal
     healthcheck:
@@ -107,11 +141,11 @@ services:
 
   # ─── Prometheus ─────────────────────────────────────────────────────────────
   # Metrics collector. Scrapes the targets declared in prometheus.yml (jobs
-  # "prometheus", "catalog", "gateway"). Reachable only from "internal"; the
+  # "prometheus", "images", "gateway"). Reachable only from "internal"; the
   # host port (9090) is declared solely in docker-compose.override.yml (dev).
   prometheus:
     image: prom/prometheus:v3.1.0
-    container_name: orderhub-prometheus
+    container_name: agrolens-prometheus
     volumes:
       - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
     networks:
@@ -136,7 +170,7 @@ services:
   # docker-compose.override.yml (dev).
   grafana:
     image: grafana/grafana:11.4.0
-    container_name: orderhub-grafana
+    container_name: agrolens-grafana
     environment:
       GF_SECURITY_ADMIN_USER: admin        # dev only
       GF_SECURITY_ADMIN_PASSWORD: admin    # dev only

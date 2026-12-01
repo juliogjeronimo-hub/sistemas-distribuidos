@@ -1,3 +1,5 @@
+> **Cancelada pelo pivô (ADR 0008).** Esta spec pertence ao domínio de e-commerce e não será executada.
+
 # Design: Servico de estoque (base, sem reservas)
 
 ## Visao geral

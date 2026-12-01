@@ -1,4 +1,4 @@
-﻿---
+---
 inclusion: always
 ---
 # Convenção de commits (Conventional Commits em pt-br)
@@ -41,7 +41,7 @@ Só use estes tipos. Se um commit se encaixa em mais de um tipo, divida em commi
 
 ## Escopos permitidos
 
-Serviços e áreas do monorepo: `catalog`, `inventory`, `orders`, `payments`, `notifications`, `gateway`, `contracts`, `infra`, `auth`, `docs`, `labs`.
+Serviços e áreas do monorepo: `images`, `climate`, `vision`, `monitoring`, `alerts`, `gateway`, `contracts`, `infra`, `auth`, `docs`, `labs`.
 
 O escopo é um substantivo entre parênteses que indica a parte do código afetada. Use o escopo sempre que a mudança for localizada em uma dessas áreas.
 
@@ -49,7 +49,7 @@ O escopo é um substantivo entre parênteses que indica a parte do código afeta
 
 Uma quebra de compatibilidade **DEVE** ser sinalizada de uma das formas:
 
-- `!` antes dos dois-pontos no prefixo: `feat(orders)!: ...`; ou
+- `!` antes dos dois-pontos no prefixo: `feat(images)!: ...`; ou
 - rodapé em maiúsculas `BREAKING CHANGE: <descrição>`.
 
 Se usar `!` no prefixo, o rodapé `BREAKING CHANGE:` pode ser omitido e a própria descrição explica a quebra. `BREAKING CHANGE` pode acompanhar qualquer tipo e corresponde a um bump MAJOR.
@@ -58,7 +58,7 @@ Se usar `!` no prefixo, o rodapé `BREAKING CHANGE:` pode ser omitido e a própr
 
 Commit simples com escopo:
 ```
-feat(orders): adiciona orquestração da saga de pedido
+feat(vision): adiciona worker de análise de imagens
 ```
 
 Correção com escopo:
@@ -78,14 +78,14 @@ feat(contracts)!: renomeia OrderPlaced para OrderPlacedV2
 
 Quebra de compatibilidade por rodapé:
 ```
-feat(gateway): remove rota legada de catálogo
+feat(gateway): remove rota legada de imagens
 
-BREAKING CHANGE: a rota `/catalog-legacy` foi removida; use `/catalog`.
+BREAKING CHANGE: a rota `/images-legacy` foi removida; use `/images`.
 ```
 
 Corpo com múltiplos parágrafos e rodapés:
 ```
-fix(inventory): previne corrida na reserva de estoque
+fix(images): previne corrida no registro de metadados
 
 Introduz um identificador de requisição e descarta respostas que não
 sejam da requisição mais recente.
@@ -96,7 +96,7 @@ Refs: #123
 
 Reversão:
 ```
-revert: desfaz "feat(payments): injeta falhas simuladas"
+revert: desfaz "feat(climate): adiciona cache de leituras"
 
 Refs: 676104e
 ```

@@ -1,0 +1,2 @@
+$kind: collection
+description: "Borda do sistema: health, front-end estático, rota inexistente e X-Correlation-Id. O achado A3 (Gateway não ecoa X-Correlation-Id) é afirmado como comportamento atual. Requer cli_token da collection auth."

@@ -1,10 +1,10 @@
-# Script para subir o ambiente OrderHub com Docker Compose
+# Script para subir o ambiente AgroLens com Docker Compose
 # Uso: .\start-env.ps1
 
 $ErrorActionPreference = 'Continue'
 $compose_dir = Split-Path -Parent $MyInvocation.MyCommand.Path
 
-Write-Host "=== Iniciando ambiente OrderHub ===" -ForegroundColor Green
+Write-Host "=== Iniciando ambiente AgroLens ===" -ForegroundColor Green
 Write-Host "Diretório: $compose_dir"
 
 # Verificar se Docker Compose está disponível

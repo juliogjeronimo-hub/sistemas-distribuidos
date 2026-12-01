@@ -1,0 +1,36 @@
+$kind: http-request
+url: "{{gateway_base_url}}/me"
+method: GET
+auth:
+  type: oauth2
+  credentials:
+    clientId: "{{web_client_id}}"
+    accessTokenUrl: "{{keycloak_base_url}}/realms/{{keycloak_realm}}/protocol/openid-connect/token"
+    authUrl: "{{keycloak_base_url}}/realms/{{keycloak_realm}}/protocol/openid-connect/auth"
+    tokenName: alice
+    addTokenTo: header
+    challengeAlgorithm: S256
+    scope: openid
+    client_authentication: body
+    redirect_uri: "{{callback_url}}"
+    grant_type: authorization_code_with_pkce
+scripts:
+  - type: afterResponse
+    code: |-
+      function decodeJwt(t) {
+          const p = t.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+          return JSON.parse(decodeURIComponent(escape(atob(p + '='.repeat((4 - p.length % 4) % 4)))));
+      }
+      const header = pm.request.headers.get('Authorization') || '';
+      const token = header.replace(/^Bearer\s+/i, '');
+      pm.test('Token de alice obtido via PKCE', function () {
+          pm.expect(token).to.not.be.empty;
+      });
+      if (token) {
+          pm.environment.set('alice_token', token);
+          pm.test('Token de alice expira no futuro', function () {
+              pm.expect(decodeJwt(token).exp * 1000).to.be.above(Date.now());
+          });
+      }
+    language: text/javascript
+order: 1000

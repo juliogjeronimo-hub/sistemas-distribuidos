@@ -1,0 +1,116 @@
+{
+  "pbtResults": {},
+  "executionHistory": {
+    "**0. Mapear caminhos e obter o modelo**": [
+      {
+        "executionId": "e22e0eeb-80f4-4fba-9cda-011dd51d70aa",
+        "chatSessionId": "sess_1886b48b-fc29-4fe2-9872-1f8f478c50fb",
+        "timestamp": 1796151526848
+      },
+      {
+        "executionId": "e22e0eeb-80f4-4fba-9cda-011dd51d70aa",
+        "chatSessionId": "sess_1886b48b-fc29-4fe2-9872-1f8f478c50fb",
+        "timestamp": 1796151540936
+      }
+    ],
+    "**1. Contratos de resultado** _(Requisitos: 1, 5)_": [
+      {
+        "executionId": "e22e0eeb-80f4-4fba-9cda-011dd51d70aa",
+        "chatSessionId": "sess_1886b48b-fc29-4fe2-9872-1f8f478c50fb",
+        "timestamp": 1796151529606
+      },
+      {
+        "executionId": "e22e0eeb-80f4-4fba-9cda-011dd51d70aa",
+        "chatSessionId": "sess_1886b48b-fc29-4fe2-9872-1f8f478c50fb",
+        "timestamp": 1796152266666
+      }
+    ],
+    "**2. Esqueleto Vision + domínio** _(Requisitos: 2, 3, 10)_": [
+      {
+        "executionId": "e22e0eeb-80f4-4fba-9cda-011dd51d70aa",
+        "chatSessionId": "sess_1886b48b-fc29-4fe2-9872-1f8f478c50fb",
+        "timestamp": 1796151533510
+      },
+      {
+        "executionId": "e22e0eeb-80f4-4fba-9cda-011dd51d70aa",
+        "chatSessionId": "sess_1886b48b-fc29-4fe2-9872-1f8f478c50fb",
+        "timestamp": 1796152387488
+      }
+    ],
+    "**3. Detector YOLO (ONNX)** _(Requisitos: 2)_": [
+      {
+        "executionId": "e22e0eeb-80f4-4fba-9cda-011dd51d70aa",
+        "chatSessionId": "sess_1886b48b-fc29-4fe2-9872-1f8f478c50fb",
+        "timestamp": 1796151533743
+      },
+      {
+        "executionId": "e22e0eeb-80f4-4fba-9cda-011dd51d70aa",
+        "chatSessionId": "sess_1886b48b-fc29-4fe2-9872-1f8f478c50fb",
+        "timestamp": 1796152595755
+      }
+    ],
+    "**4. OCR Tesseract** _(Requisitos: 3, 6)_": [
+      {
+        "executionId": "e22e0eeb-80f4-4fba-9cda-011dd51d70aa",
+        "chatSessionId": "sess_1886b48b-fc29-4fe2-9872-1f8f478c50fb",
+        "timestamp": 1796151534053
+      }
+    ],
+    "**5. Pipeline e consumidor** _(Requisitos: 1, 4, 5, 6, 7, 9)_": [
+      {
+        "executionId": "e22e0eeb-80f4-4fba-9cda-011dd51d70aa",
+        "chatSessionId": "sess_1886b48b-fc29-4fe2-9872-1f8f478c50fb",
+        "timestamp": 1796151534369
+      }
+    ],
+    "**6. Dockerfile e compose** _(Requisitos: 9, 10)_": [
+      {
+        "executionId": "e22e0eeb-80f4-4fba-9cda-011dd51d70aa",
+        "chatSessionId": "sess_1886b48b-fc29-4fe2-9872-1f8f478c50fb",
+        "timestamp": 1796151534574
+      }
+    ],
+    "**7. Images consome resultados** _(Requisitos: 8)_": [
+      {
+        "executionId": "e22e0eeb-80f4-4fba-9cda-011dd51d70aa",
+        "chatSessionId": "sess_1886b48b-fc29-4fe2-9872-1f8f478c50fb",
+        "timestamp": 1796151534718
+      }
+    ],
+    "**8. Subir e validar** _(Requisitos: 1, 2, 3, 5, 8, 9)_": [
+      {
+        "executionId": "e22e0eeb-80f4-4fba-9cda-011dd51d70aa",
+        "chatSessionId": "sess_1886b48b-fc29-4fe2-9872-1f8f478c50fb",
+        "timestamp": 1796151534904
+      }
+    ],
+    "**9. Integração e arquitetura** _(Requisitos: 4, 7)_": [
+      {
+        "executionId": "e22e0eeb-80f4-4fba-9cda-011dd51d70aa",
+        "chatSessionId": "sess_1886b48b-fc29-4fe2-9872-1f8f478c50fb",
+        "timestamp": 1796151535088
+      }
+    ],
+    "**10. ADR 0011** _(Requisitos: 2, 3)_": [
+      {
+        "executionId": "e22e0eeb-80f4-4fba-9cda-011dd51d70aa",
+        "chatSessionId": "sess_1886b48b-fc29-4fe2-9872-1f8f478c50fb",
+        "timestamp": 1796151535237
+      }
+    ],
+    "**11. Experimento e relatório** _(Requisitos: 4, 9)_": [
+      {
+        "executionId": "e22e0eeb-80f4-4fba-9cda-011dd51d70aa",
+        "chatSessionId": "sess_1886b48b-fc29-4fe2-9872-1f8f478c50fb",
+        "timestamp": 1796151535423
+      }
+    ],
+    "**12. Fechamento**": [
+      {
+        "executionId": "e22e0eeb-80f4-4fba-9cda-011dd51d70aa",
+        "chatSessionId": "sess_1886b48b-fc29-4fe2-9872-1f8f478c50fb",
+        "timestamp": 1796151535690
+      }
+    ]
+  }
+}

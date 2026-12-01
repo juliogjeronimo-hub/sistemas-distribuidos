@@ -1,0 +1,32 @@
+name: AgroLens — Development
+values:
+  - key: gateway_base_url
+    value: 'http://localhost:5000'
+  - key: images_base_url
+    value: 'http://localhost:5001'
+  - key: keycloak_base_url
+    value: 'http://localhost:8180'
+  - key: keycloak_realm
+    value: agrolens
+  - key: cli_client_id
+    value: agrolens-cli
+  - key: cli_client_secret
+    value: agrolens-cli-dev-secret
+  - key: web_client_id
+    value: agrolens-web
+  - key: callback_url
+    value: 'http://localhost:5000/app/postman-callback'
+  - key: cli_token
+    value: ''
+  - key: alice_token
+    value: ''
+  - key: bob_token
+    value: ''
+  - key: image_id
+    value: ''
+  - key: from
+    value: ''
+  - key: to
+    value: ''
+  - key: captured_at
+    value: ''

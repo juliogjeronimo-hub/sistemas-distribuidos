@@ -1,4 +1,4 @@
-# Comandos rápidos — OrderHub (hello world Keycloak + JWT)
+# Comandos rápidos — AgroLens (hello world Keycloak + JWT)
 
 Guia prático para subir, testar e derrubar o stack atual (`Keycloak` + `Catalog` + `Gateway`). Todos os comandos assumem **Windows + PowerShell** e são executados a partir da pasta `deploy/`.
 
@@ -24,7 +24,7 @@ docker compose -f docker-compose.yml -f docker-compose.services.yml -f docker-co
 Aguardar o Keycloak estar pronto (leva ~30-60 s; repita até retornar `200`):
 
 ```powershell
-curl.exe -s -o NUL -w "%{http_code}`n" http://localhost:8180/realms/orderhub/.well-known/openid-configuration
+curl.exe -s -o NUL -w "%{http_code}`n" http://localhost:8180/realms/agrolens/.well-known/openid-configuration
 ```
 
 Depois confirmar que Gateway e Catalog estão healthy:
@@ -57,7 +57,7 @@ docker compose -f docker-compose.yml -f docker-compose.services.yml -f docker-co
 
 | Recurso | URL | Observação |
 |---|---|---|
-| Keycloak (admin console) | http://localhost:8180 | login `admin` / `admin` (dev). Troque o realm de `master` para `orderhub`. |
+| Keycloak (admin console) | http://localhost:8180 | login `admin` / `admin` (dev). Troque o realm de `master` para `agrolens`. |
 | Gateway — health | http://localhost:5000/health/live | anônimo, retorna `200` |
 | Catalog — health | http://localhost:5001/health/live | anônimo, retorna `200` |
 
@@ -94,7 +94,7 @@ Este script executa todos os testes automaticamente e mostra os resultados com e
 ### 📋 Teste manual passo a passo
 
 ```powershell
-curl.exe -s -o NUL -w "%{http_code}`n" http://localhost:8180/realms/orderhub/.well-known/openid-configuration
+curl.exe -s -o NUL -w "%{http_code}`n" http://localhost:8180/realms/agrolens/.well-known/openid-configuration
 ```
 
 Resposta esperada: `200`
@@ -103,16 +103,16 @@ Resposta esperada: `200`
 
 ### 2. Obter um access token
 
-O client `orderhub-cli` tem credenciais `client_credentials`:
+O client `agrolens-cli` tem credenciais `client_credentials`:
 
 ```powershell
 $response = Invoke-RestMethod -Method Post `
-  -Uri "http://localhost:8180/realms/orderhub/protocol/openid-connect/token" `
+  -Uri "http://localhost:8180/realms/agrolens/protocol/openid-connect/token" `
   -ContentType "application/x-www-form-urlencoded" `
   -Body @{
     grant_type="client_credentials"
-    client_id="orderhub-cli"
-    client_secret="orderhub-cli-dev-secret"
+    client_id="agrolens-cli"
+    client_secret="agrolens-cli-dev-secret"
   }
 
 $token = $response.access_token
@@ -181,8 +181,8 @@ $decoded | ConvertFrom-Json | ConvertTo-Json
 ```
 
 Você deve ver:
-- `iss`: `http://localhost:8180/realms/orderhub`
-- `aud`: `orderhub-api`
+- `iss`: `http://localhost:8180/realms/agrolens`
+- `aud`: `agrolens-api`
 - `sub`: ID do cliente
 - `scope`: `catalog.read catalog.write inventory.read inventory.write`
 - `exp`: timestamp de expiração (300 segundos)
@@ -221,14 +221,13 @@ Resposta esperada após expiração: `401 Unauthorized`
 
 ### Importar e executar
 
-1. **Importar collection**: `deploy/OrderHub-Auth-Tests.postman_collection.json`
-2. **Importar environment**: `deploy/OrderHub-Dev.postman_environment.json`
-3. **Selecionar environment**: Dropdown no canto superior direito → "OrderHub — Development"
-4. **Executar testes**: Na ordem 1️⃣ → 2️⃣ → ... → 8️⃣
+1. **Importar collections**: `auth`, `gateway` e `images` (`docs/testing/postman/*.postman_collection.json`)
+2. **Importar environment**: `docs/testing/postman/AgroLens.postman_environment.json`
+3. **Selecionar environment**: Dropdown no canto superior direito → "AgroLens"
+4. **Working directory**: Settings → `docs/testing/postman` (necessário para os uploads)
+5. **Executar**: `auth` → `gateway` → `images`, nesta ordem
 
-Para instruções detalhadas, veja: `deploy/POSTMAN_SETUP.md`
-
-A collection inclui 8 testes pré-configurados com validações automáticas, decodificação de JWT, e geração/salvamento de variáveis.
+Tokens de `alice` e `bob` (PKCE), tabela de resultados esperados, achados e execução pelo Newman estão em `docs/testing/postman/README.md`. Newman: `docs\testing\postman\scripts\run-newman.bat` (requer `ALICE_TOKEN` e `BOB_TOKEN`).
 
 ---
 
@@ -265,7 +264,7 @@ docker compose -f docker-compose.yml -f docker-compose.services.yml -f docker-co
 **Solução:**
 1. Verificar se o container está rodando: `docker ps | Select-String keycloak`
 2. Aguardar mais tempo (~60s) para o Keycloak ficar ready
-3. Verificar logs: `docker logs orderhub-keycloak --tail 50`
+3. Verificar logs: `docker logs agrolens-keycloak --tail 50`
 
 ### Erro: `Invalid token` (401) com token válido
 
@@ -273,7 +272,7 @@ docker compose -f docker-compose.yml -f docker-compose.services.yml -f docker-co
 
 **Solução:**
 1. Decodificar o token (passo 5 acima) e verificar `aud`
-2. Garantir que `Auth:Audience` no Gateway é `orderhub-api`
+2. Garantir que `Auth:Audience` no Gateway é `agrolens-api`
 3. Verificar se o Keycloak está respondendo em `http://keycloak:8080/` (URL interna dos containers)
 
 ### Erro: `The issuer is invalid` (401)
@@ -282,7 +281,7 @@ docker compose -f docker-compose.yml -f docker-compose.services.yml -f docker-co
 
 **Solução:**
 1. Decodificar o token e verificar o campo `iss`
-2. Garantir que `Auth:ValidIssuer` no Gateway é `http://keycloak:8080/realms/orderhub`
+2. Garantir que `Auth:ValidIssuer` no Gateway é `http://keycloak:8080/realms/agrolens`
 3. Notar que na URL externa é `http://localhost:8180`, mas internamente nos containers é `http://keycloak:8080`
 
 ### Erro: `Gateway keeps restarting` após up
@@ -292,7 +291,7 @@ docker compose -f docker-compose.yml -f docker-compose.services.yml -f docker-co
 **Solução:**
 1. Verificar se `docker-compose.services.yml` tem as variáveis `Auth:ValidIssuer`, `Auth:Audience`, etc.
 2. Se mudou, fazer rebuild: `docker compose ... up --build -d gateway catalog`
-3. Ver logs: `docker logs orderhub-gateway`
+3. Ver logs: `docker logs agrolens-gateway`
 
 ---
 

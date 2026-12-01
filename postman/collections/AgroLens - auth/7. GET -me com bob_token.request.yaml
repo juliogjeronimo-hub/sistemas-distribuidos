@@ -1,0 +1,22 @@
+$kind: http-request
+name: 7. GET /me com bob_token
+url: "{{gateway_base_url}}/me"
+method: GET
+headers:
+  Authorization: Bearer {{bob_token}}
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status 200', function () { pm.response.to.have.status(200); });
+      const body = pm.response.json();
+      pm.test('preferred_username = bob', function () {
+          pm.expect(body.preferred_username).to.eql('bob');
+      });
+      pm.test('roles contém uploader', function () {
+          pm.expect(body.roles).to.include('uploader');
+      });
+      pm.test('roles não contém viewer', function () {
+          pm.expect(body.roles).to.not.include('viewer');
+      });
+    language: text/javascript
+order: 7000

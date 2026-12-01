@@ -5,7 +5,7 @@ inclusion: manual
 
 Incluir no chat com `#distributed-patterns.md` ao projetar fluxos distribuídos.
 
-| Padrão | Uso no OrderHub | Conceito da disciplina |
+| Padrão | Uso no AgroLens | Conceito da disciplina |
 |---|---|---|
 | Transactional Outbox | Toda publicação de evento | Troca de mensagens, confiabilidade |
 | Inbox / consumer idempotente | Todo consumer | Semânticas de entrega |

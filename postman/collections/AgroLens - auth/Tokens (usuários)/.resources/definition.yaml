@@ -1,0 +1,3 @@
+$kind: collection
+description: "Abre o navegador embutido do Postman (Authorization Code + PKCE S256, client agrolens-web). Faça login como alice e como bob. No Newman esta pasta é ignorada: use --env-var alice_token / bob_token."
+order: 1000

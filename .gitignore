@@ -58,4 +58,19 @@ appsettings.*.local.json
 deploy/run-checks.ps1
 
 ## Postman (exportações YAML de ambiente)
-deploy/OrderHub\ —\ *
+deploy/*\ —\ *.environment.yaml
+## Logs de build gerados localmente
+deploy/build.log
+
+## Postman: arquivo grande gerado e logs locais
+docs/testing/postman/files/large-11mb.jpg
+docs/testing/postman/*.log
+
+# Generated InfluxDB sample
+deploy/influxdb/sample/*.lp
+
+# Vision ONNX models (downloaded by deploy/vision/download-model.ps1)
+deploy/vision/models/
+
+# k6 experiment outputs (summarized in docs/experimentos)
+tests/load/results/

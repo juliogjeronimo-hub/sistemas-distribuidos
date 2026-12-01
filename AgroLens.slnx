@@ -1,0 +1,48 @@
+<Solution>
+  <Folder Name="/src/">
+    <Folder Name="/src/Images/">
+      <Project Path="src/Images/AgroLens.Images.Domain/AgroLens.Images.Domain.csproj" />
+      <Project Path="src/Images/AgroLens.Images.Application/AgroLens.Images.Application.csproj" />
+      <Project Path="src/Images/AgroLens.Images.Infrastructure/AgroLens.Images.Infrastructure.csproj" />
+      <Project Path="src/Images/AgroLens.Images.Api/AgroLens.Images.Api.csproj" />
+    </Folder>
+    <Folder Name="/src/Climate/">
+      <Project Path="src/Climate/AgroLens.Climate.Domain/AgroLens.Climate.Domain.csproj" />
+      <Project Path="src/Climate/AgroLens.Climate.Application/AgroLens.Climate.Application.csproj" />
+      <Project Path="src/Climate/AgroLens.Climate.Infrastructure/AgroLens.Climate.Infrastructure.csproj" />
+      <Project Path="src/Climate/AgroLens.Climate.Api/AgroLens.Climate.Api.csproj" />
+    </Folder>
+    <Folder Name="/src/Vision/">
+      <Project Path="src/Vision/AgroLens.Vision.Domain/AgroLens.Vision.Domain.csproj" />
+      <Project Path="src/Vision/AgroLens.Vision.Application/AgroLens.Vision.Application.csproj" />
+      <Project Path="src/Vision/AgroLens.Vision.Infrastructure/AgroLens.Vision.Infrastructure.csproj" />
+      <Project Path="src/Vision/AgroLens.Vision.Worker/AgroLens.Vision.Worker.csproj" />
+    </Folder>
+    <Folder Name="/src/Gateway/">
+      <Project Path="src/Gateway/AgroLens.Gateway/AgroLens.Gateway.csproj" />
+    </Folder>
+    <Folder Name="/src/building-blocks/">
+      <Project Path="src/building-blocks/AgroLens.BuildingBlocks.Contracts/AgroLens.BuildingBlocks.Contracts.csproj" />
+      <Project Path="src/building-blocks/AgroLens.BuildingBlocks.Messaging/AgroLens.BuildingBlocks.Messaging.csproj" />
+      <Project Path="src/building-blocks/AgroLens.BuildingBlocks.Messaging.RabbitMq/AgroLens.BuildingBlocks.Messaging.RabbitMq.csproj" />
+      <Project Path="src/building-blocks/AgroLens.BuildingBlocks.Auth/AgroLens.BuildingBlocks.Auth.csproj" />
+    </Folder>
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/AgroLens.Images.Architecture.Tests/AgroLens.Images.Architecture.Tests.csproj" />
+    <Project Path="tests/AgroLens.BuildingBlocks.Architecture.Tests/AgroLens.BuildingBlocks.Architecture.Tests.csproj" />
+    <Project Path="tests/AgroLens.Auth.IntegrationTests/AgroLens.Auth.IntegrationTests.csproj" />
+    <Folder Name="/tests/images/">
+      <Project Path="tests/images/AgroLens.Images.Api.IntegrationTests/AgroLens.Images.Api.IntegrationTests.csproj" />
+    </Folder>
+    <Folder Name="/tests/climate/">
+      <Project Path="tests/climate/AgroLens.Climate.Domain.UnitTests/AgroLens.Climate.Domain.UnitTests.csproj" />
+      <Project Path="tests/climate/AgroLens.Climate.Infrastructure.UnitTests/AgroLens.Climate.Infrastructure.UnitTests.csproj" />
+      <Project Path="tests/climate/AgroLens.Climate.Api.IntegrationTests/AgroLens.Climate.Api.IntegrationTests.csproj" />
+      <Project Path="tests/climate/AgroLens.Climate.Architecture.Tests/AgroLens.Climate.Architecture.Tests.csproj" />
+    </Folder>
+    <Folder Name="/tests/vision/">
+      <Project Path="tests/vision/AgroLens.Vision.Domain.UnitTests/AgroLens.Vision.Domain.UnitTests.csproj" />
+    </Folder>
+  </Folder>
+</Solution>

@@ -1,3 +1,5 @@
+> **Cancelada pelo pivô (ADR 0008).** Esta spec pertence ao domínio de e-commerce e não será executada.
+
 # Tarefas 02c: Servico de estoque (base, sem reservas)
 
 **Objetivo:** criar o servico Inventory no padrao do Catalog (4 camadas, banco proprio, rota no Gateway, auth compartilhada), com saldo por produto, ajustes manuais do admin e concorrencia otimista. Sem reserva. Nao implemente nada alem do descrito.

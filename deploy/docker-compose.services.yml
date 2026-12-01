@@ -1,10 +1,10 @@
-# ─── Serviços .NET ────────────────────────────────────────────────────────────
-# Gateway (YARP) e Catalog (API). Construídos a partir dos Dockerfiles locais.
+﻿# ─── Serviços .NET ────────────────────────────────────────────────────────────
+# Gateway (YARP) e Images (API). Construídos a partir dos Dockerfiles locais.
 # Integram-se com a infraestrutura base (Keycloak, RabbitMQ, Redis, etc).
 #
 # As portas e configurações de dev são declaradas em docker-compose.override.yml.
 
-name: orderhub
+name: agrolens
 
 networks:
   edge:
@@ -15,27 +15,28 @@ networks:
     driver: bridge
 
 volumes:
-  postgres-catalog-data:
+  postgres-images-data:
+  images-data:
 
 services:
 
-  # ─── PostgreSQL (Catalog) ──────────────────────────────────────────────────
-  # Dedicated PostgreSQL 17 instance for the Catalog service.
+  # ─── PostgreSQL (Images) ──────────────────────────────────────────────────
+  # Dedicated PostgreSQL 17 instance for the Images service.
   # Lives on the "data" network, not exposed to host except in "debug" profile.
-  # Health check ensures the database is ready before the Catalog starts.
-  postgres-catalog:
+  # Health check ensures the database is ready before the Images starts.
+  postgres-images:
     image: postgres:17-alpine
-    container_name: orderhub-postgres-catalog
+    container_name: agrolens-postgres-images
     environment:
-      POSTGRES_USER: ${POSTGRES_USER:-orderhub}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-orderhub}
-      POSTGRES_DB: orderhub_catalog
+      POSTGRES_USER: ${POSTGRES_USER:-agrolens}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-agrolens}
+      POSTGRES_DB: agrolens_images
     volumes:
-      - postgres-catalog-data:/var/lib/postgresql/data
+      - postgres-images-data:/var/lib/postgresql/data
     networks:
       - data
     healthcheck:
-      test: ["CMD", "pg_isready", "-U", "orderhub", "-d", "orderhub_catalog"]
+      test: ["CMD", "pg_isready", "-U", "agrolens", "-d", "agrolens_images"]
       interval: 10s
       timeout: 5s
       retries: 10
@@ -46,20 +47,21 @@ services:
 
   # ─── Gateway ──────────────────────────────────────────────────────────────
   # YARP (reverse proxy). Ponto de entrada único para a plataforma.
-  # Orquestra rotas para Catalog e futuros serviços, injeta trace headers,
+  # Orquestra rotas para Images e futuros serviços, injeta trace headers,
   # valida JWT (delegado ao JwtBearer middleware).
   #
   # Port mapping e ASPNETCORE_ENVIRONMENT: declarados em docker-compose.override.yml.
   gateway:
     build:
       context: ../
-      dockerfile: src/Gateway/OrderHub.Gateway/Dockerfile
-    container_name: orderhub-gateway
+      dockerfile: src/Gateway/AgroLens.Gateway/Dockerfile
+    container_name: agrolens-gateway
     environment:
-      Auth:ValidIssuer: "http://keycloak:8080/realms/orderhub"
-      Auth:Audience: "orderhub-api"
+      Auth:ValidIssuer: "http://keycloak:8080/realms/agrolens"
+      Auth:Audience: "agrolens-api"
       Auth:RequireHttpsMetadata: "false"
       ASPNETCORE_ENVIRONMENT: "Development"
+      Kestrel__Limits__MaxRequestBodySize: "10551296"
     networks:
       - edge
       - internal
@@ -76,30 +78,82 @@ services:
     mem_limit: 256m
     restart: unless-stopped
 
-  # ─── Catalog ──────────────────────────────────────────────────────────────
+  # ─── Images ──────────────────────────────────────────────────────────────
   # API de produtos. Esqueleto funcional com autenticação JWT.
   # Fase 02a: login de usuários e validação de tokens.
   # Fase 02b: persistência em banco com EF Core.
   #
   # Port mapping e ASPNETCORE_ENVIRONMENT: declarados em docker-compose.override.yml.
-  catalog:
+  images:
     build:
       context: ../
-      dockerfile: src/Catalog/OrderHub.Catalog.Api/Dockerfile
-    container_name: orderhub-catalog
+      dockerfile: src/Images/AgroLens.Images.Api/Dockerfile
+    container_name: agrolens-images
     environment:
-      Auth:ValidIssuer: "http://keycloak:8080/realms/orderhub"
-      Auth:Audience: "orderhub-api"
+      Auth:ValidIssuer: "http://keycloak:8080/realms/agrolens"
+      Auth:Audience: "agrolens-api"
       Auth:RequireHttpsMetadata: "false"
       ASPNETCORE_ENVIRONMENT: "Development"
-      ConnectionStrings__Catalog: "Host=postgres-catalog;Port=5432;Username=${POSTGRES_USER:-orderhub};Password=${POSTGRES_PASSWORD:-orderhub};Database=orderhub_catalog;"
+      ConnectionStrings__Images: "Host=postgres-images;Port=5432;Username=${POSTGRES_USER:-agrolens};Password=${POSTGRES_PASSWORD:-agrolens};Database=agrolens_images;"
+      Images__StoragePath: "/data/images"
+      Images__MaxFileSizeBytes: "10485760"
+      Images__DefaultTimeZone: "America/Sao_Paulo"
+      Kestrel__Limits__MaxRequestBodySize: "10551296"
+      RabbitMq__Host: "rabbitmq"
+      RabbitMq__Port: "5672"
+      RabbitMq__VirtualHost: "/"
+      RabbitMq__Username: "${RABBITMQ_USER:-agrolens}"
+      RabbitMq__Password: "${RABBITMQ_PASSWORD:-agrolens}"
+      RabbitMq__ClientName: "agrolens-images"
+    volumes:
+      - images-data:/data/images
     networks:
       - internal
       - data
     depends_on:
       keycloak:
         condition: service_healthy
-      postgres-catalog:
+      postgres-images:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/health/ready"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+    cpus: "0.5"
+    mem_limit: 256m
+    restart: unless-stopped
+
+  # ─── Climate ─────────────────────────────────────────────────────────────
+  # Read-only access to InfluxDB. Token comes from deploy/.env (not versioned).
+  climate:
+    build:
+      context: ../
+      dockerfile: src/Climate/AgroLens.Climate.Api/Dockerfile
+    container_name: agrolens-climate
+    environment:
+      Auth:ValidIssuer: "http://keycloak:8080/realms/agrolens"
+      Auth:Audience: "agrolens-api"
+      Auth:RequireHttpsMetadata: "false"
+      ASPNETCORE_ENVIRONMENT: "Development"
+      Influx__Url: "${INFLUX_URL:-http://influxdb:8086}"
+      Influx__ApiVersion: "2"
+      Influx__Org: "${INFLUX_ORG:-agrolens-dev}"
+      Influx__Bucket: "${INFLUX_BUCKET:-temperatures}"
+      Influx__Measurement: "${INFLUX_MEASUREMENT:-temperature}"
+      Influx__Field: "${INFLUX_FIELD:-value}"
+      Influx__SensorTag: "${INFLUX_SENSOR_TAG:-sensor}"
+      Influx__TimeoutSeconds: "5"
+      Influx__ResilienceEnabled: "${INFLUX_RESILIENCE_ENABLED:-true}"
+      Influx__Token: "${INFLUX_TOKEN:-agrolens-dev-token}"
+    networks:
+      - internal
+      - data
+    depends_on:
+      keycloak:
         condition: service_healthy
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:8080/health/ready"]

@@ -1,0 +1,105 @@
+# Tarefas 07: Processamento de imagens com YOLO e Tesseract
+
+**Objetivo:** worker Vision que consome `ImageUploadedV1`, executa YOLO e Tesseract, grava a análise e publica o resultado; Images atualiza estado e projeção dos resultados.
+
+**Ambiente:** Windows + PowerShell, .NET 10, Docker Compose. Usar `curl.exe`. Código, comentários e logs em inglês.
+
+---
+
+## Protocolo de execução (ler antes de começar)
+
+1. **Retomada:** leia **apenas este arquivo**. Vá à primeira tarefa `[ ]`. Rode a *Checagem*: se já feita, marque `[x]` e siga.
+2. **Uma tarefa por vez.** Ao concluir, marque `[x]` e faça o commit indicado.
+3. **Economia de créditos:** sem docs extras, sem testes além dos listados, sem refatoração, sem pacotes extras além de `Microsoft.ML.OnnxRuntime` e `SixLabors.ImageSharp`. Cada arquivo escrito uma vez, completo.
+4. **Falhas:** no máximo **2 tentativas** por tarefa; persistindo, registre o erro, marque `[!]` e **pare**.
+5. **Interrupção:** ao retomar, comece pela *Checagem* da primeira pendente. Não refaça `[x]`.
+6. **Resposta final:** no máximo 6 linhas.
+
+**Decisão D1 (roadmap):** processamento em C# com ONNX Runtime. Se o modelo não rodar no ambiente (CPU, memória, bibliotecas nativas), marcar a tarefa como `[!]`, registrar o impedimento e parar; não trocar de linguagem sem aprovação.
+
+Legenda: `[ ]` pendente · `[x]` concluída · `[!]` bloqueada
+
+---
+
+## Caminhos reais (preencher na Tarefa 0)
+
+- Projetos Images: `src/Images/AgroLens.Images.{Api,Application,Domain,Infrastructure}`
+- Adapter RabbitMQ: `src/building-blocks/AgroLens.BuildingBlocks.Messaging.RabbitMq`
+- Modelo ONNX (fora do repositório): `deploy/vision/models/yolov8n.onnx` (gerado por `deploy/vision/download-model.ps1`; YOLOv8n COCO, 80 classes; SHA-256 `65158DAD…8B5`)
+
+---
+
+## Tarefas
+
+- [x] **0. Mapear caminhos e obter o modelo**
+  - `deploy/vision/download-model.ps1` (URL e SHA-256 fixos; `deploy/vision/models/` no `.gitignore`); conferir as classes `potted plant` e `cup` nos metadados do ONNX.
+  - *Checagem:* seção sem `...` e `Test-Path deploy/vision/models/*.onnx`.
+  - Commit: `chore(vision): adiciona script de download do modelo yolo`
+
+- [x] **1. Contratos de resultado** _(Requisitos: 1, 5)_
+  - `ImageProcessingStartedV1`, `ImageAnalyzedV1`, `ImageAnalysisFailedV1` em `BuildingBlocks.Contracts`.
+  - *Checagem:* `Select-String src/building-blocks/**/ImageAnalyzedV1.cs -Pattern 'record'` retorna resultado.
+  - Commit: `feat(contracts): adiciona eventos de resultado da analise de imagem`
+
+- [x] **2. Esqueleto Vision + domínio** _(Requisitos: 2, 3, 10)_
+  - `AgroLens.Vision.{Domain,Application,Infrastructure,Worker}`; aggregate `Analysis` com `Detection` e `OcrResult`; filtro de classes e confiança; testes unitários.
+  - *Checagem:* `dotnet test` do `AgroLens.Vision.Domain.UnitTests` passa.
+  - Commit: `feat(vision): cria servico vision e aggregate Analysis`
+
+- [x] **3. Detector YOLO (ONNX)** _(Requisitos: 2)_
+  - Porta `IObjectDetector`; `OnnxYoloDetector` (letterbox, inferência, NMS, coordenadas originais); testes unitários do pós-processamento com tensor sintético.
+  - *Checagem:* `dotnet test` dos unitários do Vision passa.
+  - Commit: `feat(vision): adiciona detector yolo com onnx runtime`
+
+- [ ] **4. OCR Tesseract** _(Requisitos: 3, 6)_
+  - Porta `ITextRecognizer`; `TesseractCliRecognizer` (`Process` com `ArgumentList`, timeout, `stdout`).
+  - *Checagem:* `Select-String src/Vision/**/TesseractCliRecognizer.cs -Pattern 'ArgumentList'` retorna resultado.
+  - Commit: `feat(vision): adiciona reconhecimento de texto com tesseract`
+
+- [ ] **5. Pipeline e consumidor** _(Requisitos: 1, 4, 5, 6, 7, 9)_
+  - `AnalyzeImageCommand`/handler (Decode → Detect → Ocr); consumidor de `vision.image-uploaded.v1` (prefetch 1, Inbox, retry com `x-retry-count`, DLQ); persistência EF (`analyses`, `detections`, `inbox_messages`, `outbox_messages`), migration, publisher do Outbox.
+  - *Checagem:* `Get-ChildItem src/Vision/**/Migrations/*.cs` retorna arquivos.
+  - Commit: `feat(vision): adiciona pipeline de analise e consumidor da fila`
+
+- [ ] **6. Dockerfile e compose** _(Requisitos: 9, 10)_
+  - Imagem final com `tesseract-ocr`, `-por`, `-eng`, usuário não-root; serviços `vision` e `postgres-vision`; volumes `images-data:ro` e modelo `:ro`; limites `cpus: "1.0"`, `mem_limit: 1g`; job Prometheus.
+  - *Checagem:* `docker compose ... config --services` lista `vision` e `postgres-vision`.
+  - Commit: `build(vision): adiciona imagem com tesseract e servico no compose`
+
+- [ ] **7. Images consome resultados** _(Requisitos: 8)_
+  - Consumidores dos três eventos no Images (Inbox, transições sem regressão); tabelas `image_detections`, `image_ocr_results`; `ImageResponse` com `detections` e `ocr`; testes unitários de ordem e duplicata.
+  - *Checagem:* `dotnet test` dos unitários do Images passa.
+  - Commit: `feat(images): consome resultados da analise e atualiza estado`
+
+- [ ] **8. Subir e validar** _(Requisitos: 1, 2, 3, 5, 8, 9)_
+  - Upload de `tests/fixtures/plant-and-mug.jpg` e `label.jpg` → `Completed` com classes e OCR; arquivo corrompido → `Failed`; `--scale vision=2` com 20 uploads.
+  - Se falhar: `docker compose logs vision images --tail 60`.
+
+- [ ] **9. Integração e arquitetura** _(Requisitos: 4, 7)_
+  - Testcontainers: mensagem → análise → evento; duplicata → 1 análise. NetArchTest do Vision.
+  - *Checagem:* `dotnet test AgroLens.slnx` passa.
+  - Commit: `test(vision): adiciona integracao do pipeline e idempotencia`
+
+- [ ] **10. ADR 0011** _(Requisitos: 2, 3)_
+  - `docs/adr/0011-yolo-onnx-e-tesseract.md` (inclui licença do modelo e alternativa Python).
+  - *Checagem:* `Test-Path docs/adr/0011-yolo-onnx-e-tesseract.md`.
+  - Commit: `docs(adr): registra yolo com onnx runtime e tesseract`
+
+- [ ] **11. Experimento e relatório** _(Requisitos: 4, 9)_
+  - (a) `docker kill` no meio da análise; (b) vazão com 1, 2 réplicas e CPU 0,5. Relatório `docs/experimentos/07-vision-processing.md`.
+  - *Checagem:* `Test-Path docs/experimentos/07-vision-processing.md`.
+  - Commit: `docs(vision): registra experimento de reentrega e vazao`
+
+- [ ] **12. Fechamento**
+  - Resumo de até 6 linhas.
+  - Commit final, se restar algo: `chore(vision): conclui processamento de imagens da fase 07`
+
+---
+
+## Registro de execução
+
+| Data/hora | Tarefa | Situação | Observação |
+|---|---|---|---|
+| | 0 | concluída | Modelo baixado e verificado (tamanho e SHA-256). ONNX sem metadados de classes: `potted plant` (índice 58) e `cup` (índice 41) conferidos só pela ordem COCO padrão. |
+| | 3 | bloqueada | Build do Vision com TreatWarningsAsErrors: 0 erros (log `build-vision-yolo.log`; único aviso é de licença do SixLabors.ImageSharp). `dotnet test` dos unitários: log `test-vision-yolo.log` sem resumo de resultado. Limite de 2 tentativas atingido; sem commit. Próximo passo: rodar o teste de novo com `--logger trx` e verificar o resultado. |
+| | 3 | concluída | `dotnet test` dos unitários do `AgroLens.Vision.Domain.UnitTests`: 30 total, 30 aprovados, 0 falhas (TRX `vision-unit.trx`). |

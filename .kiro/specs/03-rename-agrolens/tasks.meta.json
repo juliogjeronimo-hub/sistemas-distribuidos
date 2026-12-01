@@ -1,0 +1,147 @@
+{
+  "pbtResults": {},
+  "executionHistory": {
+    "**0. Linha de base** _(Requisitos: 5, 7)_": [
+      {
+        "executionId": "8cf60c24-0158-4b7d-8a6a-f81989ff8551",
+        "chatSessionId": "sess_9d4d6308-ef0d-4d52-9898-270e4e97fe1c",
+        "timestamp": 1795670727892
+      },
+      {
+        "executionId": "8cf60c24-0158-4b7d-8a6a-f81989ff8551",
+        "chatSessionId": "sess_9d4d6308-ef0d-4d52-9898-270e4e97fe1c",
+        "timestamp": 1795670750679
+      },
+      {
+        "executionId": "8cf60c24-0158-4b7d-8a6a-f81989ff8551",
+        "chatSessionId": "sess_9d4d6308-ef0d-4d52-9898-270e4e97fe1c",
+        "timestamp": 1795697706507
+      }
+    ],
+    "**1. Mover pastas e arquivos** _(Requisitos: 1)_": [
+      {
+        "executionId": "8cf60c24-0158-4b7d-8a6a-f81989ff8551",
+        "chatSessionId": "sess_9d4d6308-ef0d-4d52-9898-270e4e97fe1c",
+        "timestamp": 1795670729760
+      },
+      {
+        "executionId": "8cf60c24-0158-4b7d-8a6a-f81989ff8551",
+        "chatSessionId": "sess_9d4d6308-ef0d-4d52-9898-270e4e97fe1c",
+        "timestamp": 1795697825939
+      }
+    ],
+    "**2. Namespaces e referências C#** _(Requisitos: 1, 6)_": [
+      {
+        "executionId": "8cf60c24-0158-4b7d-8a6a-f81989ff8551",
+        "chatSessionId": "sess_9d4d6308-ef0d-4d52-9898-270e4e97fe1c",
+        "timestamp": 1795670730067
+      },
+      {
+        "executionId": "8cf60c24-0158-4b7d-8a6a-f81989ff8551",
+        "chatSessionId": "sess_9d4d6308-ef0d-4d52-9898-270e4e97fe1c",
+        "timestamp": 1795697929711
+      }
+    ],
+    "**3. Identidade no Keycloak** _(Requisitos: 2, 3)_": [
+      {
+        "executionId": "8cf60c24-0158-4b7d-8a6a-f81989ff8551",
+        "chatSessionId": "sess_9d4d6308-ef0d-4d52-9898-270e4e97fe1c",
+        "timestamp": 1795670730292
+      },
+      {
+        "executionId": "8cf60c24-0158-4b7d-8a6a-f81989ff8551",
+        "chatSessionId": "sess_9d4d6308-ef0d-4d52-9898-270e4e97fe1c",
+        "timestamp": 1795698415145
+      }
+    ],
+    "**4. Compose, bancos e observabilidade** _(Requisitos: 1, 4)_": [
+      {
+        "executionId": "8cf60c24-0158-4b7d-8a6a-f81989ff8551",
+        "chatSessionId": "sess_9d4d6308-ef0d-4d52-9898-270e4e97fe1c",
+        "timestamp": 1795670730594
+      },
+      {
+        "executionId": "8cf60c24-0158-4b7d-8a6a-f81989ff8551",
+        "chatSessionId": "sess_9d4d6308-ef0d-4d52-9898-270e4e97fe1c",
+        "timestamp": 1795698592700
+      }
+    ],
+    "**5. CI e Postman** _(Requisitos: 1)_": [
+      {
+        "executionId": "8cf60c24-0158-4b7d-8a6a-f81989ff8551",
+        "chatSessionId": "sess_9d4d6308-ef0d-4d52-9898-270e4e97fe1c",
+        "timestamp": 1795670730836
+      },
+      {
+        "executionId": "8cf60c24-0158-4b7d-8a6a-f81989ff8551",
+        "chatSessionId": "sess_9d4d6308-ef0d-4d52-9898-270e4e97fe1c",
+        "timestamp": 1795699206327
+      }
+    ],
+    "**6. Steering e docs vivas** _(Requisitos: 7)_": [
+      {
+        "executionId": "8cf60c24-0158-4b7d-8a6a-f81989ff8551",
+        "chatSessionId": "sess_9d4d6308-ef0d-4d52-9898-270e4e97fe1c",
+        "timestamp": 1795670731067
+      },
+      {
+        "executionId": "8cf60c24-0158-4b7d-8a6a-f81989ff8551",
+        "chatSessionId": "sess_9d4d6308-ef0d-4d52-9898-270e4e97fe1c",
+        "timestamp": 1795699415976
+      }
+    ],
+    "**7. Subir e validar** _(Requisitos: 2, 4, 5)_": [
+      {
+        "executionId": "8cf60c24-0158-4b7d-8a6a-f81989ff8551",
+        "chatSessionId": "sess_9d4d6308-ef0d-4d52-9898-270e4e97fe1c",
+        "timestamp": 1795670731555
+      },
+      {
+        "executionId": "8cf60c24-0158-4b7d-8a6a-f81989ff8551",
+        "chatSessionId": "sess_9d4d6308-ef0d-4d52-9898-270e4e97fe1c",
+        "timestamp": 1795699611887
+      },
+      {
+        "executionId": "96266c96-f98b-4c04-9bd7-7fdc3b3e39ad",
+        "chatSessionId": "sess_d6991bbc-edf8-4c76-b528-ed9f73a07cb9",
+        "timestamp": 1795700416674
+      }
+    ],
+    "**8. Regressão** _(Requisitos: 5)_": [
+      {
+        "executionId": "8cf60c24-0158-4b7d-8a6a-f81989ff8551",
+        "chatSessionId": "sess_9d4d6308-ef0d-4d52-9898-270e4e97fe1c",
+        "timestamp": 1795670731795
+      },
+      {
+        "executionId": "13c6ff16-72c7-4ad1-810a-5ac2b3ca1b0b",
+        "chatSessionId": "sess_caa3d17a-7a01-4b57-a811-5fbdc86073aa",
+        "timestamp": 1795702757652
+      }
+    ],
+    "**9. Experimento e relatório** _(Requisitos: 3)_": [
+      {
+        "executionId": "8cf60c24-0158-4b7d-8a6a-f81989ff8551",
+        "chatSessionId": "sess_9d4d6308-ef0d-4d52-9898-270e4e97fe1c",
+        "timestamp": 1795670732093
+      },
+      {
+        "executionId": "966b0337-945f-47a4-a4fa-48bf1ae903dd",
+        "chatSessionId": "sess_caa3d17a-7a01-4b57-a811-5fbdc86073aa",
+        "timestamp": 1795702962647
+      }
+    ],
+    "**10. Fechamento**": [
+      {
+        "executionId": "8cf60c24-0158-4b7d-8a6a-f81989ff8551",
+        "chatSessionId": "sess_9d4d6308-ef0d-4d52-9898-270e4e97fe1c",
+        "timestamp": 1795670732514
+      },
+      {
+        "executionId": "7d69da09-6c0d-40c0-8e55-62c8510caae5",
+        "chatSessionId": "sess_caa3d17a-7a01-4b57-a811-5fbdc86073aa",
+        "timestamp": 1795703162507
+      }
+    ]
+  }
+}

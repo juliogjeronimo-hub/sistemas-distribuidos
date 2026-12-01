@@ -1,0 +1,1020 @@
+{
+  "info": {
+    "name": "AgroLens - images",
+    "description": "Serviço Images via Gateway: matriz de autorização, upload, validação, consulta e acesso direto (5001).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Autorização",
+      "item": [
+        {
+          "name": "POST anônimo → 401",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 401', function () { pm.response.to.have.status(401); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{gateway_base_url}}/images/v1/images"
+          }
+        },
+        {
+          "name": "POST cli → 403",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 403', function () { pm.response.to.have.status(403); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{cli_token}}"
+              }
+            ],
+            "url": "{{gateway_base_url}}/images/v1/images"
+          }
+        },
+        {
+          "name": "POST alice (viewer) → 403",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 403', function () { pm.response.to.have.status(403); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{alice_token}}"
+              }
+            ],
+            "url": "{{gateway_base_url}}/images/v1/images"
+          }
+        },
+        {
+          "name": "GET lista anônimo → 401",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 401', function () { pm.response.to.have.status(401); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{gateway_base_url}}/images/v1/images?from={{from}}&to={{to}}"
+          }
+        },
+        {
+          "name": "GET lista cli → 403",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 403', function () { pm.response.to.have.status(403); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{cli_token}}"
+              }
+            ],
+            "url": "{{gateway_base_url}}/images/v1/images?from={{from}}&to={{to}}"
+          }
+        },
+        {
+          "name": "GET detalhe anônimo → 401",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 401', function () { pm.response.to.have.status(401); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{gateway_base_url}}/images/v1/images/00000000-0000-0000-0000-000000000001"
+          }
+        },
+        {
+          "name": "GET detalhe cli → 403",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 403', function () { pm.response.to.have.status(403); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{cli_token}}"
+              }
+            ],
+            "url": "{{gateway_base_url}}/images/v1/images/00000000-0000-0000-0000-000000000001"
+          }
+        },
+        {
+          "name": "GET content anônimo → 401",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 401', function () { pm.response.to.have.status(401); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{gateway_base_url}}/images/v1/images/00000000-0000-0000-0000-000000000001/content"
+          }
+        },
+        {
+          "name": "GET content cli → 403",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 403', function () { pm.response.to.have.status(403); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{cli_token}}"
+              }
+            ],
+            "url": "{{gateway_base_url}}/images/v1/images/00000000-0000-0000-0000-000000000001/content"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Upload (bob)",
+      "item": [
+        {
+          "name": "POST JPEG com capturedAt → 202",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const capturedAt = new Date(Date.now() - 5 * 60 * 1000);",
+                  "const iso = capturedAt.toISOString().replace('Z', '+00:00');",
+                  "pm.environment.set('captured_at', iso);",
+                  "pm.environment.set('from', new Date(capturedAt.getTime() - 3600 * 1000).toISOString());",
+                  "pm.environment.set('to', new Date(capturedAt.getTime() + 3600 * 1000).toISOString());"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 202', function () { pm.response.to.have.status(202); });",
+                  "const body = pm.response.json();",
+                  "pm.test('Corpo {id, status: Pending}', function () {",
+                  "    pm.expect(body.id).to.be.a('string').and.not.empty;",
+                  "    pm.expect(body.status).to.eql('Pending');",
+                  "});",
+                  "pm.test('Location termina em /v1/images/{id}', function () {",
+                  "    pm.expect(pm.response.headers.get('Location')).to.match(new RegExp('/v1/images/' + body.id + '$'));",
+                  "});",
+                  "pm.environment.set('image_id', body.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{bob_token}}"
+              }
+            ],
+            "url": "{{gateway_base_url}}/images/v1/images",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": "files/sample-no-exif.jpg"
+                },
+                {
+                  "key": "capturedAt",
+                  "value": "{{captured_at}}",
+                  "type": "text"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "POST JPEG com EXIF sem capturedAt → 202",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 202', function () { pm.response.to.have.status(202); });",
+                  "pm.test('Status Pending', function () { pm.expect(pm.response.json().status).to.eql('Pending'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{bob_token}}"
+              }
+            ],
+            "url": "{{gateway_base_url}}/images/v1/images",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": "files/sample-exif.jpg"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "POST sem arquivo → 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 400', function () { pm.response.to.have.status(400); });",
+                  "pm.test('ProblemDetails em JSON', function () {",
+                  "    pm.expect(pm.response.headers.get('Content-Type')).to.include('application/problem+json');",
+                  "    pm.expect(pm.response.json().title).to.eql('Invalid request');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{bob_token}}"
+              }
+            ],
+            "url": "{{gateway_base_url}}/images/v1/images",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "capturedAt",
+                  "value": "{{captured_at}}",
+                  "type": "text"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "POST capturedAt sem offset → 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 400', function () { pm.response.to.have.status(400); });",
+                  "pm.test('ProblemDetails em JSON', function () {",
+                  "    pm.expect(pm.response.headers.get('Content-Type')).to.include('application/problem+json');",
+                  "    pm.expect(pm.response.json().title).to.eql('Invalid request');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{bob_token}}"
+              }
+            ],
+            "url": "{{gateway_base_url}}/images/v1/images",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": "files/sample-no-exif.jpg"
+                },
+                {
+                  "key": "capturedAt",
+                  "value": "2024-05-01T10:00:00",
+                  "type": "text"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "POST arquivo que não é imagem → 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 400', function () { pm.response.to.have.status(400); });",
+                  "pm.test('ProblemDetails em JSON', function () {",
+                  "    pm.expect(pm.response.headers.get('Content-Type')).to.include('application/problem+json');",
+                  "    pm.expect(pm.response.json().title).to.eql('Invalid request');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{bob_token}}"
+              }
+            ],
+            "url": "{{gateway_base_url}}/images/v1/images",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": "files/not-an-image.jpg"
+                },
+                {
+                  "key": "capturedAt",
+                  "value": "{{captured_at}}",
+                  "type": "text"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "POST sem capturedAt e sem EXIF → 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 400', function () { pm.response.to.have.status(400); });",
+                  "pm.test('ProblemDetails em JSON', function () {",
+                  "    pm.expect(pm.response.headers.get('Content-Type')).to.include('application/problem+json');",
+                  "    pm.expect(pm.response.json().title).to.eql('Invalid request');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{bob_token}}"
+              }
+            ],
+            "url": "{{gateway_base_url}}/images/v1/images",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": "files/sample-no-exif.jpg"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "POST arquivo acima de 10 MB → 413",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 413', function () { pm.response.to.have.status(413); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{bob_token}}"
+              }
+            ],
+            "url": "{{gateway_base_url}}/images/v1/images",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": "files/large-11mb.jpg"
+                },
+                {
+                  "key": "capturedAt",
+                  "value": "{{captured_at}}",
+                  "type": "text"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Consulta (alice)",
+      "item": [
+        {
+          "name": "GET detalhe → 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', function () { pm.response.to.have.status(200); });",
+                  "const body = pm.response.json();",
+                  "pm.test('Campos de ImageResponse', function () {",
+                  "    pm.expect(body).to.include.keys(['id', 'capturedAt', 'capturedAtSource', 'uploadedAt', 'contentType', 'sizeBytes', 'status']);",
+                  "    pm.expect(body.id).to.eql(pm.environment.get('image_id'));",
+                  "});",
+                  "pm.test('status válido', function () {",
+                  "    pm.expect(['Pending', 'Processing', 'Completed', 'Failed']).to.include(body.status);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{alice_token}}"
+              }
+            ],
+            "url": "{{gateway_base_url}}/images/v1/images/{{image_id}}"
+          }
+        },
+        {
+          "name": "GET detalhe inexistente → 404",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 404', function () { pm.response.to.have.status(404); });",
+                  "pm.test('ProblemDetails em JSON', function () {",
+                  "    pm.expect(pm.response.headers.get('Content-Type')).to.include('application/problem+json');",
+                  "    pm.expect(pm.response.json().title).to.eql('Not found');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{alice_token}}"
+              }
+            ],
+            "url": "{{gateway_base_url}}/images/v1/images/00000000-0000-0000-0000-0000000000ff"
+          }
+        },
+        {
+          "name": "GET lista por intervalo contém image_id",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const t = new Date(pm.environment.get('captured_at')).getTime();",
+                  "pm.variables.set('exact_from', new Date(t - 1000).toISOString());",
+                  "pm.variables.set('exact_to', new Date(t + 1000).toISOString());"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', function () { pm.response.to.have.status(200); });",
+                  "const body = pm.response.json();",
+                  "pm.test('Lista contém image_id', function () {",
+                  "    const ids = body.items.map(function (i) { return i.id; });",
+                  "    pm.expect(ids).to.include(pm.environment.get('image_id'));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{alice_token}}"
+              }
+            ],
+            "url": "{{gateway_base_url}}/images/v1/images?from={{exact_from}}&to={{exact_to}}&pageSize=100",
+            "description": "Janela de ±1 s em torno de captured_at: o intervalo ±1 h acumula imagens de execuções anteriores e a imagem nova pode não estar na primeira página."
+          }
+        },
+        {
+          "name": "GET lista pageSize=1",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', function () { pm.response.to.have.status(200); });",
+                  "const body = pm.response.json();",
+                  "pm.test('Corpo paginado', function () {",
+                  "    pm.expect(body).to.have.keys(['items', 'page', 'pageSize', 'totalCount']);",
+                  "});",
+                  "pm.test('page = 1', function () { pm.expect(body.page).to.eql(1); });",
+                  "pm.test('pageSize = 1', function () { pm.expect(body.pageSize).to.eql(1); });",
+                  "pm.test('No máximo 1 item', function () { pm.expect(body.items.length).to.be.at.most(1); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{alice_token}}"
+              }
+            ],
+            "url": "{{gateway_base_url}}/images/v1/images?from={{from}}&to={{to}}&pageSize=1"
+          }
+        },
+        {
+          "name": "GET lista pageSize=500 → limitado a 100",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', function () { pm.response.to.have.status(200); });",
+                  "const body = pm.response.json();",
+                  "pm.test('Corpo paginado', function () {",
+                  "    pm.expect(body).to.have.keys(['items', 'page', 'pageSize', 'totalCount']);",
+                  "});",
+                  "pm.test('page = 1', function () { pm.expect(body.page).to.eql(1); });",
+                  "pm.test('pageSize = 100', function () { pm.expect(body.pageSize).to.eql(100); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{alice_token}}"
+              }
+            ],
+            "url": "{{gateway_base_url}}/images/v1/images?from={{from}}&to={{to}}&pageSize=500"
+          }
+        },
+        {
+          "name": "GET lista pageSize=0 → limitado a 1",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', function () { pm.response.to.have.status(200); });",
+                  "const body = pm.response.json();",
+                  "pm.test('Corpo paginado', function () {",
+                  "    pm.expect(body).to.have.keys(['items', 'page', 'pageSize', 'totalCount']);",
+                  "});",
+                  "pm.test('page = 1', function () { pm.expect(body.page).to.eql(1); });",
+                  "pm.test('pageSize = 1', function () { pm.expect(body.pageSize).to.eql(1); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{alice_token}}"
+              }
+            ],
+            "url": "{{gateway_base_url}}/images/v1/images?from={{from}}&to={{to}}&pageSize=0"
+          }
+        },
+        {
+          "name": "GET lista page=0 → page 1",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', function () { pm.response.to.have.status(200); });",
+                  "const body = pm.response.json();",
+                  "pm.test('Corpo paginado', function () {",
+                  "    pm.expect(body).to.have.keys(['items', 'page', 'pageSize', 'totalCount']);",
+                  "});",
+                  "pm.test('page = 1', function () { pm.expect(body.page).to.eql(1); });",
+                  "pm.test('pageSize = 20', function () { pm.expect(body.pageSize).to.eql(20); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{alice_token}}"
+              }
+            ],
+            "url": "{{gateway_base_url}}/images/v1/images?from={{from}}&to={{to}}&page=0"
+          }
+        },
+        {
+          "name": "GET content → 200 inline nosniff",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Content-Disposition inline', function () {",
+                  "    pm.expect(pm.response.headers.get('Content-Disposition')).to.include('inline');",
+                  "});",
+                  "pm.test('X-Content-Type-Options nosniff', function () {",
+                  "    pm.expect(pm.response.headers.get('X-Content-Type-Options')).to.eql('nosniff');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{alice_token}}"
+              }
+            ],
+            "url": "{{gateway_base_url}}/images/v1/images/{{image_id}}/content"
+          }
+        },
+        {
+          "name": "GET content inexistente → 404",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 404', function () { pm.response.to.have.status(404); });",
+                  "pm.test('ProblemDetails em JSON', function () {",
+                  "    pm.expect(pm.response.headers.get('Content-Type')).to.include('application/problem+json');",
+                  "    pm.expect(pm.response.json().title).to.eql('Not found');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{alice_token}}"
+              }
+            ],
+            "url": "{{gateway_base_url}}/images/v1/images/00000000-0000-0000-0000-0000000000ff/content"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Consulta (bob, A1)",
+      "item": [
+        {
+          "name": "GET lista bob → 403 (A1)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 403', function () { pm.response.to.have.status(403); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{bob_token}}"
+              }
+            ],
+            "url": "{{gateway_base_url}}/images/v1/images?from={{from}}&to={{to}}"
+          }
+        },
+        {
+          "name": "GET detalhe bob → 403 (A1)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 403', function () { pm.response.to.have.status(403); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{bob_token}}"
+              }
+            ],
+            "url": "{{gateway_base_url}}/images/v1/images/{{image_id}}"
+          }
+        },
+        {
+          "name": "GET content bob → 403 (A1)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 403', function () { pm.response.to.have.status(403); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{bob_token}}"
+              }
+            ],
+            "url": "{{gateway_base_url}}/images/v1/images/{{image_id}}/content"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Direto no serviço (5001)",
+      "item": [
+        {
+          "name": "GET /v1/images sem token → 401",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 401', function () { pm.response.to.have.status(401); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{images_base_url}}/v1/images?from={{from}}&to={{to}}"
+          }
+        },
+        {
+          "name": "GET /v1/images alice → 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Corpo paginado', function () { pm.expect(pm.response.json()).to.have.property('items'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{alice_token}}"
+              }
+            ],
+            "url": "{{images_base_url}}/v1/images?from={{from}}&to={{to}}"
+          }
+        },
+        {
+          "name": "GET /health/live → 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{images_base_url}}/health/live"
+          }
+        },
+        {
+          "name": "GET /health/ready → 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{images_base_url}}/health/ready"
+          }
+        },
+        {
+          "name": "GET /metrics → 200 text/plain",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('text/plain com # HELP', function () {",
+                  "    pm.expect(pm.response.headers.get('Content-Type')).to.include('text/plain');",
+                  "    pm.expect(pm.response.text()).to.include('# HELP');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{images_base_url}}/metrics"
+          }
+        },
+        {
+          "name": "GET /health/live ecoa X-Correlation-Id",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.variables.set('corr', pm.request.headers.get('X-Correlation-Id'));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Eco do X-Correlation-Id', function () {",
+                  "    pm.expect(pm.response.headers.get('X-Correlation-Id')).to.eql(pm.request.headers.get('X-Correlation-Id'));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Correlation-Id",
+                "value": "pm-{{$guid}}"
+              }
+            ],
+            "url": "{{images_base_url}}/health/live"
+          }
+        }
+      ]
+    }
+  ]
+}

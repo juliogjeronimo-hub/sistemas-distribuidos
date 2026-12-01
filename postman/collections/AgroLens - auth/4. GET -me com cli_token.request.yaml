@@ -1,0 +1,20 @@
+$kind: http-request
+name: 4. GET /me com cli_token
+url: "{{gateway_base_url}}/me"
+method: GET
+headers:
+  Authorization: Bearer {{cli_token}}
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status 200', function () { pm.response.to.have.status(200); });
+      const body = pm.response.json();
+      pm.test('scopes contém images.read e images.write', function () {
+          pm.expect(body.scopes.split(' ')).to.include.members(['images.read', 'images.write']);
+      });
+      pm.test('roles sem perfis de usuário', function () {
+          pm.expect(body.roles).to.not.include('viewer');
+          pm.expect(body.roles).to.not.include('uploader');
+      });
+    language: text/javascript
+order: 5000

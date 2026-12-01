@@ -6,7 +6,7 @@ fileMatchPattern: ["**/Messaging/**", "**/*Consumer*.cs", "**/*Publisher*.cs", "
 
 ## Nomenclatura
 
-- Exchange de eventos: `orderhub.events` (tipo `topic`, durável).
+- Exchange de eventos: `agrolens.events` (tipo `topic`, durável).
 - Routing key: `<service>.<event-kebab>.v<N>` → `orders.order-placed.v1`.
 - Fila do consumidor: `<consumer>.<event-kebab>.v<N>` → `inventory.order-placed.v1`.
 - Dead-letter: `<fila>.dlq`.
@@ -27,5 +27,5 @@ fileMatchPattern: ["**/Messaging/**", "**/*Consumer*.cs", "**/*Publisher*.cs", "
 ## Evolução de contratos
 
 - Em `V1`: só adicionar campos **opcionais**. Mudança incompatível cria `V2` e ambas convivem até migrar os consumidores.
-- Contratos ficam em `OrderHub.BuildingBlocks.Contracts` (records imutáveis, sem lógica).
+- Contratos ficam em `AgroLens.BuildingBlocks.Contracts` (records imutáveis, sem lógica).
 - Consumers ignoram campos desconhecidos.

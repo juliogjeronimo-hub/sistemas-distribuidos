@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <PackageReference Include="RabbitMQ.Client" Version="7.1.2" />
+    <PackageReference Include="Microsoft.Extensions.Hosting.Abstractions" Version="10.0.0" />
+    <PackageReference Include="Microsoft.Extensions.Options.ConfigurationExtensions" Version="10.0.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\AgroLens.BuildingBlocks.Contracts\AgroLens.BuildingBlocks.Contracts.csproj" />
+    <ProjectReference Include="..\AgroLens.BuildingBlocks.Messaging\AgroLens.BuildingBlocks.Messaging.csproj" />
+  </ItemGroup>
+
+</Project>

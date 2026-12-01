@@ -1,0 +1,27 @@
+$kind: http-request
+description: "Janela de ±1 s em torno de captured_at: o intervalo ±1 h acumula imagens de execuções anteriores e a imagem nova pode não estar na primeira página."
+url: "{{gateway_base_url}}/images/v1/images?from={{exact_from}}&to={{exact_to}}&pageSize=100"
+method: GET
+headers:
+  Authorization: Bearer {{alice_token}}
+queryParams:
+  from: "{{exact_from}}"
+  to: "{{exact_to}}"
+  pageSize: "100"
+scripts:
+  - type: beforeRequest
+    code: |-
+      const t = new Date(pm.environment.get('captured_at')).getTime();
+      pm.variables.set('exact_from', new Date(t - 1000).toISOString());
+      pm.variables.set('exact_to', new Date(t + 1000).toISOString());
+    language: text/javascript
+  - type: afterResponse
+    code: |-
+      pm.test('Status 200', function () { pm.response.to.have.status(200); });
+      const body = pm.response.json();
+      pm.test('Lista contém image_id', function () {
+          const ids = body.items.map(function (i) { return i.id; });
+          pm.expect(ids).to.include(pm.environment.get('image_id'));
+      });
+    language: text/javascript
+order: 3000

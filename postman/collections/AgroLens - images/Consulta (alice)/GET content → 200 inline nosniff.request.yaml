@@ -1,0 +1,17 @@
+$kind: http-request
+url: "{{gateway_base_url}}/images/v1/images/{{image_id}}/content"
+method: GET
+headers:
+  Authorization: Bearer {{alice_token}}
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status 200', function () { pm.response.to.have.status(200); });
+      pm.test('Content-Disposition inline', function () {
+          pm.expect(pm.response.headers.get('Content-Disposition')).to.include('inline');
+      });
+      pm.test('X-Content-Type-Options nosniff', function () {
+          pm.expect(pm.response.headers.get('X-Content-Type-Options')).to.eql('nosniff');
+      });
+    language: text/javascript
+order: 8000
