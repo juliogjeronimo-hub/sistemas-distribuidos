@@ -22,6 +22,8 @@ internal sealed class ImageConfiguration : IEntityTypeConfiguration<Image>
         builder.Property(x => x.UploadedBy).HasColumnName("uploaded_by").IsRequired();
         builder.Property(x => x.Status).HasColumnName("status").HasConversion<string>().IsRequired();
         builder.Property(x => x.ProcessingError).HasColumnName("processing_error");
+        builder.Property(x => x.ProcessingStartedAt).HasColumnName("processing_started_at");
+        builder.Property(x => x.ProcessedAt).HasColumnName("processed_at");
 
         builder.Property<uint>("xmin").IsRowVersion();
 

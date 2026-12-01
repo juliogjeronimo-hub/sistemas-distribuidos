@@ -41,6 +41,10 @@ public sealed partial class Image
     public string UploadedBy { get; }
     public ImageStatus Status { get; private set; }
     public string? ProcessingError { get; private set; }
+    public DateTimeOffset? ProcessingStartedAt { get; private set; }
+    public DateTimeOffset? ProcessedAt { get; private set; }
+    public IReadOnlyList<Detection> Detections { get; private set; } = [];
+    public OcrResult? Ocr { get; private set; }
 
     public static Result<Image> Register(
         Guid id,
@@ -110,6 +114,81 @@ public sealed partial class Image
 
     public Result MarkProcessing() =>
         Transition(ImageStatus.Processing, [ImageStatus.Pending]);
+
+    public Result MarkProcessingStarted(DateTimeOffset startedAt)
+    {
+        if (startedAt == default)
+        {
+            return Error.Validation(nameof(startedAt), "ProcessingStartedAt is required.");
+        }
+
+        if (Status != ImageStatus.Pending)
+        {
+            return new Error(
+                "Image.InvalidTransition",
+                $"Cannot mark processing started from {Status}.");
+        }
+
+        ProcessingStartedAt = startedAt;
+        Status = ImageStatus.Processing;
+        return Result.Success();
+    }
+
+    public Result CompleteAnalysis(IReadOnlyList<Detection> detections, OcrResult ocr, DateTimeOffset completedAt)
+    {
+        if (detections == null)
+        {
+            return Error.Validation(nameof(detections), "Detections are required.");
+        }
+
+        if (ocr == null)
+        {
+            return Error.Validation(nameof(ocr), "OCR result is required.");
+        }
+
+        if (completedAt == default)
+        {
+            return Error.Validation(nameof(completedAt), "CompletedAt is required.");
+        }
+
+        if (Status is not (ImageStatus.Pending or ImageStatus.Processing))
+        {
+            return new Error(
+                "Image.InvalidTransition",
+                $"Cannot complete analysis from {Status}.");
+        }
+
+        Detections = detections;
+        Ocr = ocr;
+        ProcessedAt = completedAt;
+        Status = ImageStatus.Completed;
+        return Result.Success();
+    }
+
+    public Result FailAnalysis(string reason, DateTimeOffset failedAt)
+    {
+        if (string.IsNullOrWhiteSpace(reason))
+        {
+            return Error.Validation(nameof(reason), "Failure reason is required.");
+        }
+
+        if (failedAt == default)
+        {
+            return Error.Validation(nameof(failedAt), "FailedAt is required.");
+        }
+
+        if (Status is not (ImageStatus.Pending or ImageStatus.Processing))
+        {
+            return new Error(
+                "Image.InvalidTransition",
+                $"Cannot fail analysis from {Status}.");
+        }
+
+        ProcessingError = reason;
+        ProcessedAt = failedAt;
+        Status = ImageStatus.Failed;
+        return Result.Success();
+    }
 
     public Result Complete() =>
         Transition(ImageStatus.Completed, [ImageStatus.Processing]);

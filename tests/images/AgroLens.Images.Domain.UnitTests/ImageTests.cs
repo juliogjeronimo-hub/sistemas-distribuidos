@@ -194,4 +194,225 @@ public sealed class ImageTests
         Assert.True(failed.MarkProcessing().IsFailure);
         Assert.True(failed.Complete().IsFailure);
     }
+
+    [Fact]
+    public void MarkProcessingStarted_FromPending_Succeeds()
+    {
+        var image = NewImage();
+        var startedAt = Now;
+
+        var result = image.MarkProcessingStarted(startedAt);
+
+        Assert.True(result.IsSuccess);
+        Assert.Equal(ImageStatus.Processing, image.Status);
+        Assert.Equal(startedAt, image.ProcessingStartedAt);
+    }
+
+    [Fact]
+    public void MarkProcessingStarted_FromProcessing_Fails()
+    {
+        var image = NewImage();
+        image.MarkProcessing();
+
+        var result = image.MarkProcessingStarted(Now);
+
+        Assert.True(result.IsFailure);
+        Assert.Equal("Image.InvalidTransition", result.Error.Code);
+        Assert.Null(image.ProcessingStartedAt);
+    }
+
+    [Fact]
+    public void MarkProcessingStarted_WithDefaultTimestamp_Fails()
+    {
+        var image = NewImage();
+
+        var result = image.MarkProcessingStarted(default);
+
+        Assert.True(result.IsFailure);
+        Assert.Equal("Validation.startedAt", result.Error.Code);
+    }
+
+    [Fact]
+    public void CompleteAnalysis_FromPending_Succeeds()
+    {
+        var image = NewImage();
+        var detections = new List<Detection>
+        {
+            new("cup", 0.95, 10, 20, 100, 150)
+        };
+        var ocr = new OcrResult("Hello", "eng", Now);
+
+        var result = image.CompleteAnalysis(detections, ocr, Now);
+
+        Assert.True(result.IsSuccess);
+        Assert.Equal(ImageStatus.Completed, image.Status);
+        Assert.Single(image.Detections);
+        Assert.Equal("cup", image.Detections[0].ClassName);
+        Assert.Equal("Hello", image.Ocr?.Text);
+        Assert.Equal(Now, image.ProcessedAt);
+    }
+
+    [Fact]
+    public void CompleteAnalysis_FromProcessing_Succeeds()
+    {
+        var image = NewImage();
+        image.MarkProcessing();
+        var detections = new List<Detection>();
+        var ocr = new OcrResult("", "eng", Now);
+
+        var result = image.CompleteAnalysis(detections, ocr, Now);
+
+        Assert.True(result.IsSuccess);
+        Assert.Equal(ImageStatus.Completed, image.Status);
+    }
+
+    [Fact]
+    public void CompleteAnalysis_FromCompleted_Fails()
+    {
+        var image = NewImage();
+        image.MarkProcessing();
+        var detections = new List<Detection>();
+        var ocr = new OcrResult("", "eng", Now);
+        image.CompleteAnalysis(detections, ocr, Now);
+
+        var result = image.CompleteAnalysis(detections, ocr, Now.AddSeconds(1));
+
+        Assert.True(result.IsFailure);
+        Assert.Equal("Image.InvalidTransition", result.Error.Code);
+    }
+
+    [Fact]
+    public void CompleteAnalysis_WithNullDetections_Fails()
+    {
+        var image = NewImage();
+        var ocr = new OcrResult("", "eng", Now);
+
+        var result = image.CompleteAnalysis(null!, ocr, Now);
+
+        Assert.True(result.IsFailure);
+        Assert.Equal("Validation.detections", result.Error.Code);
+    }
+
+    [Fact]
+    public void CompleteAnalysis_WithNullOcr_Fails()
+    {
+        var image = NewImage();
+        var detections = new List<Detection>();
+
+        var result = image.CompleteAnalysis(detections, null!, Now);
+
+        Assert.True(result.IsFailure);
+        Assert.Equal("Validation.ocr", result.Error.Code);
+    }
+
+    [Fact]
+    public void CompleteAnalysis_WithDefaultTimestamp_Fails()
+    {
+        var image = NewImage();
+        var detections = new List<Detection>();
+        var ocr = new OcrResult("", "eng", Now);
+
+        var result = image.CompleteAnalysis(detections, ocr, default);
+
+        Assert.True(result.IsFailure);
+        Assert.Equal("Validation.completedAt", result.Error.Code);
+    }
+
+    [Fact]
+    public void FailAnalysis_FromPending_Succeeds()
+    {
+        var image = NewImage();
+
+        var result = image.FailAnalysis("Decode: file not found", Now);
+
+        Assert.True(result.IsSuccess);
+        Assert.Equal(ImageStatus.Failed, image.Status);
+        Assert.Equal("Decode: file not found", image.ProcessingError);
+        Assert.Equal(Now, image.ProcessedAt);
+    }
+
+    [Fact]
+    public void FailAnalysis_FromProcessing_Succeeds()
+    {
+        var image = NewImage();
+        image.MarkProcessing();
+
+        var result = image.FailAnalysis("Detect: timeout", Now);
+
+        Assert.True(result.IsSuccess);
+        Assert.Equal(ImageStatus.Failed, image.Status);
+    }
+
+    [Fact]
+    public void FailAnalysis_FromCompleted_Fails()
+    {
+        var image = NewImage();
+        image.MarkProcessing();
+        image.Complete();
+
+        var result = image.FailAnalysis("boom", Now);
+
+        Assert.True(result.IsFailure);
+        Assert.Equal("Image.InvalidTransition", result.Error.Code);
+    }
+
+    [Fact]
+    public void FailAnalysis_WithBlankReason_Fails()
+    {
+        var image = NewImage();
+
+        var result = image.FailAnalysis(" ", Now);
+
+        Assert.True(result.IsFailure);
+        Assert.Equal("Validation.reason", result.Error.Code);
+    }
+
+    [Fact]
+    public void FailAnalysis_WithDefaultTimestamp_Fails()
+    {
+        var image = NewImage();
+
+        var result = image.FailAnalysis("boom", default);
+
+        Assert.True(result.IsFailure);
+        Assert.Equal("Validation.failedAt", result.Error.Code);
+    }
+
+    [Fact]
+    public void CompleteAnalysis_PreservesMultipleDetections()
+    {
+        var image = NewImage();
+        var detections = new List<Detection>
+        {
+            new("cup", 0.95, 10, 20, 100, 150),
+            new("potted plant", 0.87, 200, 100, 150, 300)
+        };
+        var ocr = new OcrResult("Label text", "eng", Now);
+
+        image.CompleteAnalysis(detections, ocr, Now);
+
+        Assert.Equal(2, image.Detections.Count);
+        Assert.Equal("cup", image.Detections[0].ClassName);
+        Assert.Equal("potted plant", image.Detections[1].ClassName);
+        Assert.Equal(0.95, image.Detections[0].Confidence);
+        Assert.Equal(0.87, image.Detections[1].Confidence);
+    }
+
+    [Fact]
+    public void Completed_AndFailed_AreTerminalStates()
+    {
+        var completed = NewImage();
+        completed.MarkProcessing();
+        completed.Complete();
+
+        Assert.True(completed.MarkProcessingStarted(Now).IsFailure);
+        Assert.True(completed.FailAnalysis("late", Now).IsFailure);
+        Assert.True(completed.CompleteAnalysis([], new OcrResult("", "eng", Now), Now).IsFailure);
+
+        var failed = NewImage();
+        failed.FailAnalysis("boom", Now);
+
+        Assert.True(failed.MarkProcessingStarted(Now).IsFailure);
+        Assert.True(failed.CompleteAnalysis([], new OcrResult("", "eng", Now), Now).IsFailure);
+    }
 }

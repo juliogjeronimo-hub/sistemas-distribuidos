@@ -10,7 +10,11 @@ public sealed record ImageDto(
     string ContentType,
     long SizeBytes,
     string Status,
-    string? ProcessingError)
+    string? ProcessingError,
+    DateTimeOffset? ProcessingStartedAt,
+    DateTimeOffset? ProcessedAt,
+    IReadOnlyList<DetectionDto> Detections,
+    OcrResultDto? Ocr)
 {
     public static ImageDto From(Image image) => new(
         image.Id,
@@ -20,5 +24,9 @@ public sealed record ImageDto(
         image.ContentType,
         image.SizeBytes,
         image.Status.ToString(),
-        image.ProcessingError);
+        image.ProcessingError,
+        image.ProcessingStartedAt,
+        image.ProcessedAt,
+        image.Detections.Select(DetectionDto.From).ToList(),
+        OcrResultDto.From(image.Ocr));
 }
