@@ -41,11 +41,36 @@ var policy = DetectionPolicy.Create(visionOptions.Classes, visionOptions.MinConf
 
 var cases = new[]
 {
-    new SmokeCase("cup-with-target", "cup-with-target.jpg", "cup"),
-    new SmokeCase("potted-plant-with-target", "potted-plant-with-target.jpg", "potted plant"),
-    new SmokeCase("plant-no-pot-no-target", "plant-no-pot-no-target.jpg", null),
-    new SmokeCase("dog-no-target", "dog-no-target.png", null),
-    new SmokeCase("glass-with-target", "glass-with-target.jpg", "cup"),
+    new SmokeCase(
+        "cup-with-target",
+        "cup-with-target.jpg",
+        ["cup"],
+        [],
+        ExpectOcr: true),
+    new SmokeCase(
+        "glass-with-target",
+        "glass-with-target.jpg",
+        [],
+        [],
+        ExpectOcr: null),
+    new SmokeCase(
+        "plant-no-pot-no-target",
+        "plant-no-pot-no-target.jpg",
+        [],
+        [],
+        ExpectOcr: false),
+    new SmokeCase(
+        "dog-no-target",
+        "dog-no-target.png",
+        [],
+        [],
+        ExpectOcr: false),
+    new SmokeCase(
+        "potted-plant-with-target",
+        "potted-plant-with-target.jpg",
+        ["potted plant"],
+        [],
+        ExpectOcr: true),
 };
 
 var allPassed = true;

@@ -30,7 +30,9 @@
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/AgroLens.Images.Architecture.Tests/AgroLens.Images.Architecture.Tests.csproj" />
+    <Project Path="tests/AgroLens.Vision.Architecture.Tests/AgroLens.Vision.Architecture.Tests.csproj" />
     <Project Path="tests/AgroLens.BuildingBlocks.Architecture.Tests/AgroLens.BuildingBlocks.Architecture.Tests.csproj" />
+    <Project Path="tests/AgroLens.BuildingBlocks.Messaging.RabbitMq.UnitTests/AgroLens.BuildingBlocks.Messaging.RabbitMq.UnitTests.csproj" />
     <Project Path="tests/AgroLens.Auth.IntegrationTests/AgroLens.Auth.IntegrationTests.csproj" />
     <Folder Name="/tests/images/">
       <Project Path="tests/images/AgroLens.Images.Api.IntegrationTests/AgroLens.Images.Api.IntegrationTests.csproj" />
@@ -43,6 +45,9 @@
     </Folder>
     <Folder Name="/tests/vision/">
       <Project Path="tests/vision/AgroLens.Vision.Domain.UnitTests/AgroLens.Vision.Domain.UnitTests.csproj" />
+      <Project Path="tests/vision/AgroLens.Vision.Application.UnitTests/AgroLens.Vision.Application.UnitTests.csproj" />
+      <Project Path="tests/vision/AgroLens.Vision.Infrastructure.UnitTests/AgroLens.Vision.Infrastructure.UnitTests.csproj" />
+      <Project Path="tests/vision/FakeTesseract/FakeTesseract.csproj" />
     </Folder>
   </Folder>
 </Solution>

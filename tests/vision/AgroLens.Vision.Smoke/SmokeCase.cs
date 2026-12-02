@@ -1,6 +1,8 @@
 namespace AgroLens.Vision.Smoke;
 
-internal sealed record SmokeCase(string Name, string FileName, string? ExpectedClass)
-{
-    public bool ExpectTarget => ExpectedClass is not null;
-}
+internal sealed record SmokeCase(
+    string Name,
+    string FileName,
+    IReadOnlyList<string> RequiredAcceptedClasses,
+    IReadOnlyList<string> ForbiddenRawClasses,
+    bool? ExpectOcr);
