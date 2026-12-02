@@ -1,5 +1,3 @@
-using AgroLens.BuildingBlocks.Messaging.Inbox;
-using AgroLens.BuildingBlocks.Messaging.Outbox;
 using AgroLens.Vision.Domain.Analyses;
 using Microsoft.EntityFrameworkCore;
 

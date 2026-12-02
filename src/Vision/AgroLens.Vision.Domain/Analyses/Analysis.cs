@@ -54,14 +54,13 @@ public sealed class Analysis
     public Result<Analysis> Complete(
         IEnumerable<Detection> detections,
         DetectionPolicy policy,
-        OcrResult ocr,
+        OcrResult? ocr,
         string modelName,
         string modelVersion,
         long detectDurationMs)
     {
         ArgumentNullException.ThrowIfNull(detections);
         ArgumentNullException.ThrowIfNull(policy);
-        ArgumentNullException.ThrowIfNull(ocr);
 
         if (Status != AnalysisStatus.Processing)
         {

@@ -1,26 +1,45 @@
-using AgroLens.Vision.Application.Ports;
-using AgroLens.Vision.Infrastructure.Data;
-using AgroLens.Vision.Infrastructure.Ocr;
-using Microsoft.EntityFrameworkCore;
+using AgroLens.BuildingBlocks.Messaging.RabbitMq;
+using AgroLens.Vision.Application.DependencyInjection;
+using AgroLens.Vision.Infrastructure.DependencyInjection;
+using AgroLens.Vision.Infrastructure.Observability;
+using AgroLens.Vision.Worker.Configuration;
+using Microsoft.AspNetCore.Diagnostics.HealthChecks;
+using OpenTelemetry.Metrics;
+using OpenTelemetry.Resources;
 
-var builder = Host.CreateApplicationBuilder(args);
-var configuration = builder.Configuration;
+var builder = WebApplication.CreateBuilder(args);
 
-builder.Services.AddSingleton(TimeProvider.System);
-
-var connectionString = configuration.GetConnectionString("Vision") 
-    ?? throw new InvalidOperationException("Connection string 'Vision' not found in configuration.");
-
-builder.Services.AddDbContext<VisionDbContext>(options =>
+builder.Logging.AddJsonConsole(options =>
 {
-    options.UseNpgsql(connectionString);
+    options.IncludeScopes = true;
+    options.UseUtcTimestamp = true;
 });
+builder.Logging.Configure(options =>
+    options.ActivityTrackingOptions = ActivityTrackingOptions.TraceId | ActivityTrackingOptions.SpanId);
 
-builder.Services.AddSingleton<ITextRecognizer>(services => new TesseractCliRecognizer(
-    new TesseractOptions(
-        configuration["Vision:Ocr:ExecutablePath"] ?? "tesseract",
-        configuration["Vision:Ocr:Languages"] ?? "por+eng",
-        TimeSpan.FromSeconds(configuration.GetValue("Vision:StageTimeoutSeconds", 60))),
-    services.GetRequiredService<TimeProvider>()));
+var visionOptions = VisionOptionsReader.Read(builder.Configuration);
 
-builder.Build().Run();
+builder.Services.AddVisionApplication(visionOptions);
+builder.Services.AddRabbitMqEventBus(builder.Configuration);
+builder.Services.AddVisionInfrastructure(builder.Configuration, visionOptions);
+builder.Services.AddHealthChecks().AddVisionHealthChecks();
+builder.Services.AddOpenTelemetry()
+    .ConfigureResource(resource => resource.AddService(
+        VisionTelemetry.ServiceName,
+        serviceVersion: VisionTelemetry.ServiceVersion))
+    .WithMetrics(metrics => metrics
+        .AddMeter(VisionTelemetry.MeterName)
+        .AddAspNetCoreInstrumentation()
+        .AddRuntimeInstrumentation()
+        .AddPrometheusExporter());
+
+var app = builder.Build();
+
+app.MapHealthChecks("/health/live", new HealthCheckOptions { Predicate = _ => false });
+app.MapHealthChecks("/health/ready", new HealthCheckOptions
+{
+    Predicate = check => check.Tags.Contains(InfrastructureServiceCollectionExtensions.ReadinessTag),
+});
+app.MapPrometheusScrapingEndpoint();
+
+app.Run();

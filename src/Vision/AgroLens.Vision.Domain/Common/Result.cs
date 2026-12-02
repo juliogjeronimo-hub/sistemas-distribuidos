@@ -1,6 +1,32 @@
 namespace AgroLens.Vision.Domain.Common;
 
-// Factories live on the non-generic Result to avoid CA1000 on the generic type.
+public sealed class Result
+{
+    private static readonly Result _success = new(true, Error.None);
+
+    private readonly bool _isSuccess;
+
+    private Result(bool isSuccess, Error error)
+    {
+        _isSuccess = isSuccess;
+        Error = error;
+    }
+
+    public bool IsSuccess => _isSuccess;
+
+    public bool IsFailure => !_isSuccess;
+
+    public Error Error { get; }
+
+    public static Result Success() => _success;
+
+    public static Result Failure(Error error) => new(false, error);
+
+    public static Result<T> Success<T>(T value) => new(value);
+
+    public static Result<T> Failure<T>(Error error) => new(error);
+}
+
 public sealed class Result<T>
 {
     private readonly T? _value;
@@ -37,11 +63,4 @@ public sealed class Result<T>
 
     public override string ToString() =>
         IsSuccess ? $"Success({_value})" : $"Failure({Error})";
-}
-
-public static class Result
-{
-    public static Result<T> Ok<T>(T value) => new(value);
-
-    public static Result<T> Fail<T>(Error error) => new(error);
 }

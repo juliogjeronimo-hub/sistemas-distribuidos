@@ -1,4 +1,3 @@
-using AgroLens.BuildingBlocks.Messaging.Inbox;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
@@ -12,7 +11,7 @@ internal sealed class InboxMessageConfiguration : IEntityTypeConfiguration<Inbox
         builder.HasKey(x => new { x.MessageId, x.Consumer });
 
         builder.Property(x => x.MessageId).HasColumnName("message_id").ValueGeneratedNever();
-        builder.Property(x => x.Consumer).HasColumnName("consumer").IsRequired();
+        builder.Property(x => x.Consumer).HasColumnName("consumer").HasMaxLength(200).IsRequired();
         builder.Property(x => x.ProcessedAt).HasColumnName("processed_at");
     }
 }

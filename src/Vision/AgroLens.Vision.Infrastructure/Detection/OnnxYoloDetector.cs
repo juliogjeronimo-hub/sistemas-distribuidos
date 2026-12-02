@@ -1,4 +1,6 @@
+using AgroLens.Vision.Application;
 using AgroLens.Vision.Application.Ports;
+using AgroLens.Vision.Domain.Common;
 using Microsoft.ML.OnnxRuntime;
 using Microsoft.ML.OnnxRuntime.Tensors;
 using SixLabors.ImageSharp;
@@ -43,6 +45,7 @@ public sealed class OnnxYoloDetector : IObjectDetector, IDisposable
 
             _classCount = outputDimensions[1] - 4;
             _anchorCount = outputDimensions[2];
+            Model = options.Model;
         }
         catch
         {
@@ -51,8 +54,24 @@ public sealed class OnnxYoloDetector : IObjectDetector, IDisposable
         }
     }
 
-    public Task<IReadOnlyList<RawDetection>> DetectAsync(Stream imageContent, CancellationToken cancellationToken) =>
-        Task.Run(() => Detect(imageContent, cancellationToken), cancellationToken);
+    public ModelInfo Model { get; }
+
+    public async Task<Result<IReadOnlyList<RawDetection>>> DetectAsync(
+        Stream imageContent,
+        CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(imageContent);
+
+        try
+        {
+            var detections = await Task.Run(() => Detect(imageContent, cancellationToken), cancellationToken);
+            return Result.Success(detections);
+        }
+        catch (Exception ex) when (ex is ImageProcessingException or OnnxRuntimeException)
+        {
+            return AnalysisErrors.DetectionFailed(ex.Message);
+        }
+    }
 
     public void Dispose() => _session.Dispose();
 

@@ -1,6 +1,7 @@
 using System.ComponentModel;
 using System.Diagnostics;
 using System.Text;
+using AgroLens.Vision.Application;
 using AgroLens.Vision.Application.Ports;
 using AgroLens.Vision.Domain.Common;
 
@@ -54,12 +55,12 @@ public sealed class TesseractCliRecognizer(TesseractOptions options, TimeProvide
         {
             if (!process.Start())
             {
-                return new Error("Ocr.ProcessNotStarted", $"Could not start '{options.ExecutablePath}'.");
+                return AnalysisErrors.OcrProcessNotStarted(options.ExecutablePath, "process did not start");
             }
         }
         catch (Win32Exception ex)
         {
-            return new Error("Ocr.ProcessNotStarted", $"Could not start '{options.ExecutablePath}': {ex.Message}");
+            return AnalysisErrors.OcrProcessNotStarted(options.ExecutablePath, ex.Message);
         }
 
         var stdoutTask = process.StandardOutput.ReadToEndAsync(CancellationToken.None);
@@ -81,7 +82,7 @@ public sealed class TesseractCliRecognizer(TesseractOptions options, TimeProvide
                 throw;
             }
 
-            return new Error("Ocr.Timeout", $"Tesseract did not finish within {options.Timeout.TotalSeconds} seconds.");
+            return AnalysisErrors.OcrTimeout(options.Timeout);
         }
 
         var stdout = await stdoutTask;
@@ -89,11 +90,11 @@ public sealed class TesseractCliRecognizer(TesseractOptions options, TimeProvide
 
         if (process.ExitCode != 0)
         {
-            return new Error("Ocr.Failed", $"Tesseract exited with code {process.ExitCode}: {stderr.Trim()}");
+            return AnalysisErrors.OcrFailed(process.ExitCode, stderr.Trim());
         }
 
         var durationMs = (long)timeProvider.GetElapsedTime(startedAt).TotalMilliseconds;
-        return Result.Ok(new TextRecognition(stdout.Trim(), options.Languages, durationMs));
+        return Result.Success(new TextRecognition(stdout.Trim(), options.Languages, durationMs));
     }
 
     private static void KillProcessTree(Process process)
