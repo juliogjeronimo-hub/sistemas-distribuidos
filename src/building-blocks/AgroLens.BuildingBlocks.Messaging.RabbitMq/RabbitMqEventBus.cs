@@ -23,22 +23,7 @@ public sealed class RabbitMqEventBus(RabbitMqConnection connection) : IEventBus,
         var body = JsonSerializer.SerializeToUtf8Bytes(integrationEvent, SerializerOptions);
         var routingKey = RabbitMqTopology.BuildRoutingKey(envelope.Producer, envelope.Type, envelope.Version);
 
-        var properties = new BasicProperties
-        {
-            MessageId = envelope.MessageId.ToString(),
-            CorrelationId = envelope.CorrelationId,
-            Type = envelope.Type,
-            AppId = envelope.Producer,
-            Timestamp = new AmqpTimestamp(envelope.OccurredAt.ToUnixTimeSeconds()),
-            ContentType = "application/json",
-            DeliveryMode = DeliveryModes.Persistent,
-            Headers = new Dictionary<string, object?>
-            {
-                ["OccurredAt"] = envelope.OccurredAt.UtcDateTime.ToString("O"),
-                ["CausationId"] = envelope.CausationId,
-                ["Version"] = envelope.Version,
-            },
-        };
+        var properties = RabbitMqEnvelope.ToBasicProperties(envelope);
 
         await gate.WaitAsync(cancellationToken);
         try
