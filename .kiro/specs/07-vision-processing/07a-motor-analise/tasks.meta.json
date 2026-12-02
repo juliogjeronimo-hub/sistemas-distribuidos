@@ -1,0 +1,93 @@
+{
+  "pbtResults": {},
+  "executionHistory": {
+    "**1. Congelar contratos internos**": [
+      {
+        "executionId": "04398e33-67fd-4ac4-af44-a4a27019dcab",
+        "chatSessionId": "sess_4b6b4139-cf52-455c-9d90-00d34dfa7e90",
+        "timestamp": 1796165255577
+      }
+    ],
+    "**1. Contratos, opções e falhas**": [
+      {
+        "executionId": "05de536a-f9c5-4013-acff-03c3f3c850f9",
+        "chatSessionId": "sess_65fcfb26-7ba3-40ad-bad5-03d05d369751",
+        "timestamp": 1796166289210
+      },
+      {
+        "executionId": "e5a23317-52c1-4318-b15a-e549a9ddaa6d",
+        "chatSessionId": "sess_65fcfb26-7ba3-40ad-bad5-03d05d369751",
+        "timestamp": 1796179824689
+      }
+    ],
+    "**2. Motor de imagem: StageRunner, Load e Decode**": [
+      {
+        "executionId": "9de7a96d-d280-46d5-9d79-682fc4f62eba",
+        "chatSessionId": "sess_8b3e39c9-db8f-4bfd-95af-086a4c154875",
+        "timestamp": 1796179870446
+      },
+      {
+        "executionId": "5dc44e5e-97ee-4fee-86bc-6ede4b6cb4db",
+        "chatSessionId": "sess_8b3e39c9-db8f-4bfd-95af-086a4c154875",
+        "timestamp": 1796187737249
+      }
+    ],
+    "**3. Detector YOLO e política de classes**": [
+      {
+        "executionId": "5dc44e5e-97ee-4fee-86bc-6ede4b6cb4db",
+        "chatSessionId": "sess_8b3e39c9-db8f-4bfd-95af-086a4c154875",
+        "timestamp": 1796187740399
+      },
+      {
+        "executionId": "ec195c1d-d369-4666-a0a3-2fce5132b990",
+        "chatSessionId": "sess_8b3e39c9-db8f-4bfd-95af-086a4c154875",
+        "timestamp": 1796188697044
+      }
+    ],
+    "**4. Adapter Tesseract**": [
+      {
+        "executionId": "84b936cb-2cb7-4a39-93d3-c545332b7a91",
+        "chatSessionId": "sess_8b3e39c9-db8f-4bfd-95af-086a4c154875",
+        "timestamp": 1796188745832
+      },
+      {
+        "executionId": "b146b36d-54c5-48cf-87de-7d0a294b46e4",
+        "chatSessionId": "sess_8b3e39c9-db8f-4bfd-95af-086a4c154875",
+        "timestamp": 1796189768878
+      }
+    ],
+    "**5. Pipeline, handler e DI do Worker**": [
+      {
+        "executionId": "c709fd1b-ccde-4196-949b-3101100ca3ba",
+        "chatSessionId": "sess_8b3e39c9-db8f-4bfd-95af-086a4c154875",
+        "timestamp": 1796190032507
+      },
+      {
+        "executionId": "dbe9c190-39b4-4ea6-b0e3-51ce59704f0a",
+        "chatSessionId": "sess_8b3e39c9-db8f-4bfd-95af-086a4c154875",
+        "timestamp": 1796191551180
+      }
+    ],
+    "**6. Smoke test no ambiente Docker do motor**": [
+      {
+        "executionId": "59bbe748-8ace-4fb5-b672-1aed406f11e1",
+        "chatSessionId": "sess_02ed4026-dd68-4b66-8d8c-b11e8f12a6bd",
+        "timestamp": 1796191718796
+      }
+    ],
+    "6. Smoke test no ambiente Docker do motor": [
+      {
+        "executionId": "4e2a3148-d2d0-4654-96de-b74ef9b4f255",
+        "chatSessionId": "sess_02ed4026-dd68-4b66-8d8c-b11e8f12a6bd",
+        "timestamp": 1796224857461
+      }
+    ],
+    "7. Fechar a 07a": [
+      {
+        "executionId": "e91f7297-a3b9-413c-b298-a17fac2ffff7",
+        "chatSessionId": "sess_02ed4026-dd68-4b66-8d8c-b11e8f12a6bd",
+        "timestamp": 1796224897049
+      }
+    ]
+  }
+}

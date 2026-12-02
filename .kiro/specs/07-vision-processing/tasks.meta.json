@@ -86,6 +86,16 @@
         "executionId": "45e80025-eee1-43cb-a0cc-2859f470e8c2",
         "chatSessionId": "sess_b4c68987-23ad-486e-9fcf-29cbc119681d",
         "timestamp": 1796158207589
+      },
+      {
+        "executionId": "f245cda6-1dff-4b19-8762-d6faa106cddd",
+        "chatSessionId": "sess_b4c68987-23ad-486e-9fcf-29cbc119681d",
+        "timestamp": 1796162519096
+      },
+      {
+        "executionId": "f245cda6-1dff-4b19-8762-d6faa106cddd",
+        "chatSessionId": "sess_b4c68987-23ad-486e-9fcf-29cbc119681d",
+        "timestamp": 1796162534780
       }
     ],
     "**6. Dockerfile e compose** _(Requisitos: 9, 10)_": [
@@ -147,6 +157,16 @@
         "executionId": "45e80025-eee1-43cb-a0cc-2859f470e8c2",
         "chatSessionId": "sess_b4c68987-23ad-486e-9fcf-29cbc119681d",
         "timestamp": 1796158824612
+      },
+      {
+        "executionId": "45e80025-eee1-43cb-a0cc-2859f470e8c2",
+        "chatSessionId": "sess_b4c68987-23ad-486e-9fcf-29cbc119681d",
+        "timestamp": 1796159282471
+      },
+      {
+        "executionId": "f245cda6-1dff-4b19-8762-d6faa106cddd",
+        "chatSessionId": "sess_b4c68987-23ad-486e-9fcf-29cbc119681d",
+        "timestamp": 1796162522310
       }
     ],
     "**9. Integração e arquitetura** _(Requisitos: 4, 7)_": [
@@ -159,6 +179,21 @@
         "executionId": "90927b5a-0dc3-4a74-bfa4-179c0460f405",
         "chatSessionId": "sess_b4c68987-23ad-486e-9fcf-29cbc119681d",
         "timestamp": 1796156903909
+      },
+      {
+        "executionId": "45e80025-eee1-43cb-a0cc-2859f470e8c2",
+        "chatSessionId": "sess_b4c68987-23ad-486e-9fcf-29cbc119681d",
+        "timestamp": 1796159284974
+      },
+      {
+        "executionId": "45e80025-eee1-43cb-a0cc-2859f470e8c2",
+        "chatSessionId": "sess_b4c68987-23ad-486e-9fcf-29cbc119681d",
+        "timestamp": 1796159563165
+      },
+      {
+        "executionId": "f245cda6-1dff-4b19-8762-d6faa106cddd",
+        "chatSessionId": "sess_b4c68987-23ad-486e-9fcf-29cbc119681d",
+        "timestamp": 1796162525432
       }
     ],
     "**10. ADR 0011** _(Requisitos: 2, 3)_": [
@@ -171,6 +206,16 @@
         "executionId": "90927b5a-0dc3-4a74-bfa4-179c0460f405",
         "chatSessionId": "sess_b4c68987-23ad-486e-9fcf-29cbc119681d",
         "timestamp": 1796156904341
+      },
+      {
+        "executionId": "45e80025-eee1-43cb-a0cc-2859f470e8c2",
+        "chatSessionId": "sess_b4c68987-23ad-486e-9fcf-29cbc119681d",
+        "timestamp": 1796159565372
+      },
+      {
+        "executionId": "45e80025-eee1-43cb-a0cc-2859f470e8c2",
+        "chatSessionId": "sess_b4c68987-23ad-486e-9fcf-29cbc119681d",
+        "timestamp": 1796160040661
       }
     ],
     "**11. Experimento e relatório** _(Requisitos: 4, 9)_": [
@@ -183,6 +228,21 @@
         "executionId": "90927b5a-0dc3-4a74-bfa4-179c0460f405",
         "chatSessionId": "sess_b4c68987-23ad-486e-9fcf-29cbc119681d",
         "timestamp": 1796156904829
+      },
+      {
+        "executionId": "45e80025-eee1-43cb-a0cc-2859f470e8c2",
+        "chatSessionId": "sess_b4c68987-23ad-486e-9fcf-29cbc119681d",
+        "timestamp": 1796160043174
+      },
+      {
+        "executionId": "45e80025-eee1-43cb-a0cc-2859f470e8c2",
+        "chatSessionId": "sess_b4c68987-23ad-486e-9fcf-29cbc119681d",
+        "timestamp": 1796160106694
+      },
+      {
+        "executionId": "f245cda6-1dff-4b19-8762-d6faa106cddd",
+        "chatSessionId": "sess_b4c68987-23ad-486e-9fcf-29cbc119681d",
+        "timestamp": 1796162529121
       }
     ],
     "**12. Fechamento**": [
@@ -195,6 +255,21 @@
         "executionId": "90927b5a-0dc3-4a74-bfa4-179c0460f405",
         "chatSessionId": "sess_b4c68987-23ad-486e-9fcf-29cbc119681d",
         "timestamp": 1796156905270
+      },
+      {
+        "executionId": "45e80025-eee1-43cb-a0cc-2859f470e8c2",
+        "chatSessionId": "sess_b4c68987-23ad-486e-9fcf-29cbc119681d",
+        "timestamp": 1796160108927
+      },
+      {
+        "executionId": "45e80025-eee1-43cb-a0cc-2859f470e8c2",
+        "chatSessionId": "sess_b4c68987-23ad-486e-9fcf-29cbc119681d",
+        "timestamp": 1796160280932
+      },
+      {
+        "executionId": "f245cda6-1dff-4b19-8762-d6faa106cddd",
+        "chatSessionId": "sess_b4c68987-23ad-486e-9fcf-29cbc119681d",
+        "timestamp": 1796162534328
       }
     ]
   }

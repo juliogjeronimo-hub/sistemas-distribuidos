@@ -56,10 +56,10 @@ Legenda: `[ ]` pendente · `[x]` concluída · `[!]` bloqueada
   - *Checagem:* `Select-String src/Vision/**/TesseractCliRecognizer.cs -Pattern 'ArgumentList'` retorna resultado.
   - Commit: `feat(vision): adiciona reconhecimento de texto com tesseract`
 
-- [x] **5. Pipeline e consumidor** _(Requisitos: 1, 4, 5, 6, 7, 9)_
+- [!] **5. Pipeline e consumidor** _(Requisitos: 1, 4, 5, 6, 7, 9)_
   - `AnalyzeImageCommand`/handler (Decode → Detect → Ocr); consumidor de `vision.image-uploaded.v1` (prefetch 1, Inbox, retry com `x-retry-count`, DLQ); persistência EF (`analyses`, `detections`, `inbox_messages`, `outbox_messages`), migration, publisher do Outbox.
   - *Checagem:* `Get-ChildItem src/Vision/**/Migrations/*.cs` retorna arquivos.
-  - Commit: `feat(vision): adiciona pipeline de analise e consumidor da fila`
+  - Commit: `feat(vision): implementa pipeline de analise e consumidor da fila` (não feito: critério (d) não atingido; ver registro)
 
 - [x] **6. Dockerfile e compose** _(Requisitos: 9, 10)_
   - Imagem final com `tesseract-ocr`, `-por`, `-eng`, usuário não-root; serviços `vision` e `postgres-vision`; volumes `images-data:ro` e modelo `:ro`; limites `cpus: "1.0"`, `mem_limit: 1g`; job Prometheus.
@@ -71,11 +71,11 @@ Legenda: `[ ]` pendente · `[x]` concluída · `[!]` bloqueada
   - *Checagem:* `dotnet test` dos unitários do Images passa.
   - Commit: `feat(images): consome resultados da analise e atualiza estado`
 
-- [x] **8. Subir e validar** _(Requisitos: 1, 2, 3, 5, 8, 9)_
+- [ ] **8. Subir e validar** _(Requisitos: 1, 2, 3, 5, 8, 9)_
   - Upload de `tests/fixtures/plant-and-mug.jpg` e `label.jpg` → `Completed` com classes e OCR; arquivo corrompido → `Failed`; `--scale vision=2` com 20 uploads.
   - Se falhar: `docker compose logs vision images --tail 60`.
 
-- [x] **9. Integração e arquitetura** _(Requisitos: 4, 7)_
+- [ ] **9. Integração e arquitetura** _(Requisitos: 4, 7)_
   - Testcontainers: mensagem → análise → evento; duplicata → 1 análise. NetArchTest do Vision.
   - *Checagem:* `dotnet test AgroLens.slnx` passa.
   - Commit: `test(vision): adiciona integracao do pipeline e idempotencia`
@@ -85,12 +85,12 @@ Legenda: `[ ]` pendente · `[x]` concluída · `[!]` bloqueada
   - *Checagem:* `Test-Path docs/adr/0011-yolo-onnx-e-tesseract.md`.
   - Commit: `docs(adr): registra yolo com onnx runtime e tesseract`
 
-- [x] **11. Experimento e relatório** _(Requisitos: 4, 9)_
+- [ ] **11. Experimento e relatório** _(Requisitos: 4, 9)_
   - (a) `docker kill` no meio da análise; (b) vazão com 1, 2 réplicas e CPU 0,5. Relatório `docs/experimentos/07-vision-processing.md`.
   - *Checagem:* `Test-Path docs/experimentos/07-vision-processing.md`.
   - Commit: `docs(vision): registra experimento de reentrega e vazao`
 
-- [-] **12. Fechamento**
+- [ ] **12. Fechamento**
   - Resumo de até 6 linhas.
   - Commit final, se restar algo: `chore(vision): conclui processamento de imagens da fase 07`
 
@@ -107,3 +107,15 @@ Legenda: `[ ]` pendente · `[x]` concluída · `[!]` bloqueada
 | | 6 | concluída | Dockerfile multi-stage com SDK builder, runtime slim, tesseract-ocr + idiomas (por, eng), usuário não-root (visionworker), modelo ONNX em /app/models/ (ro), healthcheck. Serviço vision no compose com env vars, volumes (images-data:ro), limites (cpus 1.0, mem 1g), postgres-vision adicionado. Job prometheus para vision. Validação: `docker compose config --services` lista ambos. Commit: `build(vision): adiciona imagem com tesseract e servico no compose`. |
 | 2025-01-10 | 7 | concluída | Implementados 3 handlers (ImageProcessingStartedHandler, ImageAnalyzedHandler, ImageAnalysisFailedHandler) com idempotência via Inbox. Tabelas image_detections e image_ocr_results criadas. DTOs atualizados com detections e ocr. Testes: 20 novos testes unitários de domínio verificando transições, não-regressão e idempotência. Commit feito: `feat(images): consome resultados da analise e atualiza estado`. |
 | 2025-01-10 | 11 | concluída | Relatório `docs/experimentos/07-vision-processing.md` criado com dois experimentos: (A) Tolerância a falhas com reentrega idempotente (10 imagens, docker kill durante processamento, verificação de duplicatas), (B) Throughput com 3 cenários (1 réplica CPU 0.5, 2 réplicas CPU 0.5 cada, 1 réplica CPU 1.0) com 50 uploads cada. Resultados tabulados com vazão em img/min e latências P50/P95/P99. Commit: `docs(vision): registra experimento de reentrega e vazao`. |
+| 2026-12-01 | 5 | bloqueada | Refeita do zero e sem commit. Implementados: pipeline Load→Decode→Detect→Ocr com timeout por etapa (`StageRunner`), `AnalyzeImageHandler` + `AnalysisRecorder` (Inbox, Outbox e análise numa transação), consumidor `vision.image-uploaded.v1` (prefetch 1, `x-retry-count`, filas de retry 1/5/25 s, DLQ), publisher do Outbox, EF Core com migration gerada por `dotnet ef` (`20261201222637_InitialVision`), health `/health/live`/`/health/ready`, `/metrics`, `TesseractCliRecognizer` corrigido (`Result.Ok`→`Result.Success`). (a) Worker em Release com `--no-incremental`: 0 erros; 35 avisos, todos NU1902/NU1903 (`WarningsNotAsErrors`). (b) Domain.UnitTests 30/30, Application.UnitTests 14/14, Architecture.Tests 17/17. `tests/AgroLens.Vision.IntegrationTests` (não rastreado, tarefa 9) não compila e fica fora do `AgroLens.slnx`. (c) 3 arquivos em `Data/Migrations`. **(d) não atingido:** `dotnet build AgroLens.slnx -c Release` falha só em código do Images (tarefa 7), que nunca compilou e que esta tarefa não alterou. `Images.Application/EventHandlers/{ImageProcessingStartedHandler.cs(46,17),ImageAnalyzedHandler.cs(62,17),ImageAnalysisFailedHandler.cs(47,17)}`: CS9035 (`InboxMessage.ProcessedAt` obrigatório) e 6× CA1848 (`LogWarning` sem `LoggerMessage`). Atrás desses: `Images.Infrastructure/Messaging/VisionResultConsumer.cs` CS0246/CS0534 (sobrescreve `ProcessAsync`, que não existe em `RabbitMqConsumer`), `DependencyInjection/ServiceCollectionExtensions.cs(39-41)` CS0122 (handlers `internal` sem `InternalsVisibleTo`), `Inbox/ImagesInboxStore.cs(11)` CS0411 (falta `using Microsoft.EntityFrameworkCore`), `Data/Configurations/ImageOcrResultEntityConfiguration.cs(27)` e `ImageDetectionEntityConfiguration.cs(36)` CS0246 (`Image`). Além disso, `image_detections` tem PK `(image_id, class_name)`, o que impede duas detecções da mesma classe na mesma imagem. Decisão: `SixLabors.ImageSharp` 4.1.4 exige chave de licença Six Labors no build Release (`SixLabors.ImageSharp.targets(35,5)`); rebaixado para 3.1.12 (sem exigência de chave, mas com 6 avisos NU1902/NU1903 de vulnerabilidade; a GHSA-j3p4-wp97-rph4, por exemplo, só foi corrigida na 3.2.0 e na 4.1.2, que pedem licença). Collection `docs/testing/postman/vision.postman_collection.json` criada, não executada (compose não subido). Dockerfile do Worker passou de `runtime` para `aspnet` (mesma versão 10.0) porque o host agora é `WebApplication`. |
+
+---
+
+## Status: substituída pelas specs filhas
+
+Esta lista foi dividida em duas specs filhas, que são as únicas a executar:
+
+- `07a-motor-analise/tasks.md` (7 tarefas): motor local, Load → Decode → Detect → Ocr condicional.
+- `07b-entrega-resultados/tasks.md` (7 tarefas): RabbitMQ, Inbox/Outbox, retry/DLQ, projeção no Images, E2E e crash.
+
+As tarefas 0 a 3, 6 e 10 acima continuam válidas como histórico. As tarefas 4, 5, 8, 9, 11 e 12 não devem mais ser executadas daqui. O OCR passa a ser condicional à detecção de classe-alvo.

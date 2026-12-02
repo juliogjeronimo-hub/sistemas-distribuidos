@@ -1,0 +1,109 @@
+{
+  "pbtResults": {},
+  "executionHistory": {
+    "**1. Contratos, envelope e adapter RabbitMQ**": [
+      {
+        "executionId": "3d7b773b-a5f6-456f-a4a2-d02e9834fcf3",
+        "chatSessionId": "sess_57fccecb-8041-413d-a998-46e5c3e80288",
+        "timestamp": 1796227145897
+      },
+      {
+        "executionId": "3d7b773b-a5f6-456f-a4a2-d02e9834fcf3",
+        "chatSessionId": "sess_57fccecb-8041-413d-a998-46e5c3e80288",
+        "timestamp": 1796227154090
+      },
+      {
+        "executionId": "f9ecdaac-ca05-41c0-90a3-6f9ce135f361",
+        "chatSessionId": "sess_57fccecb-8041-413d-a998-46e5c3e80288",
+        "timestamp": 1796230306392
+      }
+    ],
+    "**2. Vision: persistência, Inbox e Outbox**": [
+      {
+        "executionId": "3d7b773b-a5f6-456f-a4a2-d02e9834fcf3",
+        "chatSessionId": "sess_57fccecb-8041-413d-a998-46e5c3e80288",
+        "timestamp": 1796227146351
+      },
+      {
+        "executionId": "f9ecdaac-ca05-41c0-90a3-6f9ce135f361",
+        "chatSessionId": "sess_57fccecb-8041-413d-a998-46e5c3e80288",
+        "timestamp": 1796230313500
+      },
+      {
+        "executionId": "38cb46fc-27ab-4441-995b-2f214d8b94c2",
+        "chatSessionId": "sess_57fccecb-8041-413d-a998-46e5c3e80288",
+        "timestamp": 1796233076875
+      }
+    ],
+    "**3. Disposição do consumidor, retry e DLQ**": [
+      {
+        "executionId": "3d7b773b-a5f6-456f-a4a2-d02e9834fcf3",
+        "chatSessionId": "sess_57fccecb-8041-413d-a998-46e5c3e80288",
+        "timestamp": 1796227146710
+      },
+      {
+        "executionId": "38cb46fc-27ab-4441-995b-2f214d8b94c2",
+        "chatSessionId": "sess_57fccecb-8041-413d-a998-46e5c3e80288",
+        "timestamp": 1796233082122
+      },
+      {
+        "executionId": "dadc70bd-6479-4cd9-ac2f-650136326f8c",
+        "chatSessionId": "sess_57fccecb-8041-413d-a998-46e5c3e80288",
+        "timestamp": 1796234180766
+      }
+    ],
+    "**4. Images: projeção dos resultados**": [
+      {
+        "executionId": "3d7b773b-a5f6-456f-a4a2-d02e9834fcf3",
+        "chatSessionId": "sess_57fccecb-8041-413d-a998-46e5c3e80288",
+        "timestamp": 1796227147044
+      },
+      {
+        "executionId": "dadc70bd-6479-4cd9-ac2f-650136326f8c",
+        "chatSessionId": "sess_57fccecb-8041-413d-a998-46e5c3e80288",
+        "timestamp": 1796234185089
+      },
+      {
+        "executionId": "21ac9c0f-9994-4450-be37-fb45671c7002",
+        "chatSessionId": "sess_57fccecb-8041-413d-a998-46e5c3e80288",
+        "timestamp": 1796235873514
+      }
+    ],
+    "**5. Testes de transação e redelivery (Testcontainers)**": [
+      {
+        "executionId": "3d7b773b-a5f6-456f-a4a2-d02e9834fcf3",
+        "chatSessionId": "sess_57fccecb-8041-413d-a998-46e5c3e80288",
+        "timestamp": 1796227147341
+      },
+      {
+        "executionId": "21ac9c0f-9994-4450-be37-fb45671c7002",
+        "chatSessionId": "sess_57fccecb-8041-413d-a998-46e5c3e80288",
+        "timestamp": 1796235878181
+      },
+      {
+        "executionId": "21ac9c0f-9994-4450-be37-fb45671c7002",
+        "chatSessionId": "sess_57fccecb-8041-413d-a998-46e5c3e80288",
+        "timestamp": 1796237564709
+      }
+    ],
+    "**6. E2E com uma réplica e evidência de crash**": [
+      {
+        "executionId": "3d7b773b-a5f6-456f-a4a2-d02e9834fcf3",
+        "chatSessionId": "sess_57fccecb-8041-413d-a998-46e5c3e80288",
+        "timestamp": 1796227147630
+      },
+      {
+        "executionId": "21ac9c0f-9994-4450-be37-fb45671c7002",
+        "chatSessionId": "sess_57fccecb-8041-413d-a998-46e5c3e80288",
+        "timestamp": 1796237567551
+      }
+    ],
+    "**7. Fechar a 07b**": [
+      {
+        "executionId": "3d7b773b-a5f6-456f-a4a2-d02e9834fcf3",
+        "chatSessionId": "sess_57fccecb-8041-413d-a998-46e5c3e80288",
+        "timestamp": 1796227147942
+      }
+    ]
+  }
+}
