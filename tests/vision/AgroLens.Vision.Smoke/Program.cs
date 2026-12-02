@@ -43,7 +43,7 @@ var cases = new[]
 {
     new SmokeCase("cup-with-target", "cup-with-target.jpg", "cup"),
     new SmokeCase("potted-plant-with-target", "potted-plant-with-target.jpg", "potted plant"),
-    new SmokeCase("plantago-no-target", "plantago-no-target.jpg", null),
+    new SmokeCase("plant-no-pot-no-target", "plant-no-pot-no-target.jpg", null),
     new SmokeCase("dog-no-target", "dog-no-target.png", null),
     new SmokeCase("glass-with-target", "glass-with-target.jpg", "cup"),
 };
