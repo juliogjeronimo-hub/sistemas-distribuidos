@@ -207,6 +207,7 @@ services:
       Vision__StageTimeoutSeconds: "60"
       Vision__Classes__0: "potted plant"
       Vision__Classes__1: "cup"
+      Vision__Classes__2: "vase"
       Vision__MinConfidence: "0.25"
       Vision__Ocr__ExecutablePath: "/usr/bin/tesseract"
       Vision__Ocr__Languages: "por+eng"
