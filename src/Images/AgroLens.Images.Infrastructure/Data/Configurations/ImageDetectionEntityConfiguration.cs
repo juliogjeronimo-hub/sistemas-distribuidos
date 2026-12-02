@@ -1,3 +1,4 @@
+using AgroLens.Images.Domain.Images;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
@@ -9,11 +10,18 @@ internal sealed class ImageDetectionEntityConfiguration : IEntityTypeConfigurati
     {
         builder.ToTable("image_detections");
 
-        builder.HasKey(d => new { d.ImageId, d.ClassName });
+        builder.HasKey(d => d.Id);
+
+        builder.Property(d => d.Id)
+            .HasColumnName("id")
+            .UseIdentityByDefaultColumn();
 
         builder.Property(d => d.ImageId)
             .HasColumnName("image_id")
             .ValueGeneratedNever();
+
+        builder.HasIndex(d => d.ImageId)
+            .HasDatabaseName("IX_image_detections_image_id");
 
         builder.Property(d => d.ClassName)
             .HasColumnName("class_name");

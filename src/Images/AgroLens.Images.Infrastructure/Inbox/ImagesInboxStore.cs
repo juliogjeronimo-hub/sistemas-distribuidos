@@ -1,5 +1,6 @@
 using AgroLens.BuildingBlocks.Messaging.Inbox;
 using AgroLens.Images.Infrastructure.Data;
+using Microsoft.EntityFrameworkCore;
 
 namespace AgroLens.Images.Infrastructure.Inbox;
 
@@ -11,16 +12,15 @@ internal sealed class ImagesInboxStore(ImagesDbContext context) : IInboxStore
             .AnyAsync(m => m.MessageId == messageId && m.Consumer == consumer, cancellationToken);
     }
 
-    public async Task MarkProcessedAsync(InboxMessage message, CancellationToken cancellationToken)
+    public Task MarkProcessedAsync(InboxMessage message, CancellationToken cancellationToken)
     {
-        var entity = new InboxMessageEntity
+        context.InboxMessages.Add(new InboxMessageEntity
         {
             MessageId = message.MessageId,
             Consumer = message.Consumer,
-            ProcessedAt = DateTimeOffset.UtcNow
-        };
+            ProcessedAt = message.ProcessedAt
+        });
 
-        context.InboxMessages.Add(entity);
-        await context.SaveChangesAsync(cancellationToken);
+        return Task.CompletedTask;
     }
 }

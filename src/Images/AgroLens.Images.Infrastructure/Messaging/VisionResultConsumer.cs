@@ -4,66 +4,78 @@ using AgroLens.BuildingBlocks.Messaging.RabbitMq;
 using AgroLens.Images.Application.EventHandlers;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
+using RabbitMQ.Client;
 
 namespace AgroLens.Images.Infrastructure.Messaging;
 
-internal sealed class VisionResultConsumer(
+internal sealed partial class VisionResultConsumer(
     RabbitMqConnection connection,
     IServiceScopeFactory scopeFactory,
     ILogger<VisionResultConsumer> logger) : RabbitMqConsumer(connection)
 {
+    private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
+
     protected override string QueueName => "images.vision-results";
 
-    protected override string RoutingKey => "vision.image-*.v1";
+    protected override string RoutingKey => "vision.#";
 
-    protected override async Task ProcessAsync(BasicDeliverEventArgs args, CancellationToken cancellationToken)
+    protected override async Task HandleAsync(
+        ReadOnlyMemory<byte> body,
+        IReadOnlyBasicProperties properties,
+        CancellationToken cancellationToken)
     {
+        if (!RabbitMqEnvelope.TryRead(properties, out var envelope))
+        {
+            LogInvalidEnvelope(logger, properties.MessageId);
+            throw new InvalidDataException("Vision result rejected: the envelope has no valid MessageId or metadata.");
+        }
+
         try
         {
-            var properties = args.BasicProperties;
-            var messageId = properties?.Headers?["MessageId"] is byte[] msgIdBytes
-                ? new Guid(msgIdBytes)
-                : Guid.NewGuid();
-
-            var body = args.Body.ToArray();
-            var json = System.Text.Encoding.UTF8.GetString(body);
-
-            var options = new JsonSerializerOptions { PropertyNamingPolicy = JsonNamingPolicy.CamelCase };
-            var envelope = JsonSerializer.Deserialize<EventEnvelope>(json, options)
-                ?? throw new InvalidOperationException("Failed to deserialize event envelope");
-
             await using var scope = scopeFactory.CreateAsyncScope();
 
-            if (envelope.Type == nameof(ImageProcessingStartedV1))
+            switch (envelope.Type)
             {
-                var @event = JsonSerializer.Deserialize<ImageProcessingStartedV1>(envelope.Payload, options)
-                    ?? throw new InvalidOperationException("Failed to deserialize ImageProcessingStartedV1");
-                var handler = scope.ServiceProvider.GetRequiredService<ImageProcessingStartedHandler>();
-                await handler.HandleAsync(envelope with { MessageId = messageId }, @event, cancellationToken);
-            }
-            else if (envelope.Type == nameof(ImageAnalyzedV1))
-            {
-                var @event = JsonSerializer.Deserialize<ImageAnalyzedV1>(envelope.Payload, options)
-                    ?? throw new InvalidOperationException("Failed to deserialize ImageAnalyzedV1");
-                var handler = scope.ServiceProvider.GetRequiredService<ImageAnalyzedHandler>();
-                await handler.HandleAsync(envelope with { MessageId = messageId }, @event, cancellationToken);
-            }
-            else if (envelope.Type == nameof(ImageAnalysisFailedV1))
-            {
-                var @event = JsonSerializer.Deserialize<ImageAnalysisFailedV1>(envelope.Payload, options)
-                    ?? throw new InvalidOperationException("Failed to deserialize ImageAnalysisFailedV1");
-                var handler = scope.ServiceProvider.GetRequiredService<ImageAnalysisFailedHandler>();
-                await handler.HandleAsync(envelope with { MessageId = messageId }, @event, cancellationToken);
-            }
-            else
-            {
-                logger.LogWarning("Received unknown event type: {EventType}", envelope.Type);
+                case nameof(ImageProcessingStartedV1):
+                    var startedEvent = Deserialize<ImageProcessingStartedV1>(body);
+                    await scope.ServiceProvider.GetRequiredService<ImageProcessingStartedHandler>()
+                        .HandleAsync(envelope, startedEvent, cancellationToken);
+                    break;
+
+                case nameof(ImageAnalyzedV1):
+                    var analyzedEvent = Deserialize<ImageAnalyzedV1>(body);
+                    await scope.ServiceProvider.GetRequiredService<ImageAnalyzedHandler>()
+                        .HandleAsync(envelope, analyzedEvent, cancellationToken);
+                    break;
+
+                case nameof(ImageAnalysisFailedV1):
+                    var failedEvent = Deserialize<ImageAnalysisFailedV1>(body);
+                    await scope.ServiceProvider.GetRequiredService<ImageAnalysisFailedHandler>()
+                        .HandleAsync(envelope, failedEvent, cancellationToken);
+                    break;
+
+                default:
+                    LogUnknownType(logger, envelope.Type);
+                    break;
             }
         }
-        catch (Exception ex)
+        catch (Exception ex) when (ex is not OperationCanceledException)
         {
-            logger.LogError(ex, "Error processing vision result event");
+            LogProcessingFailed(logger, ex, envelope.MessageId, envelope.Type);
             throw;
         }
     }
+
+    private static TEvent Deserialize<TEvent>(ReadOnlyMemory<byte> body) where TEvent : class =>
+        JsonSerializer.Deserialize<TEvent>(body.Span, JsonOptions)
+        ?? throw new InvalidDataException($"Body of {typeof(TEvent).Name} is empty.");
+
+    [LoggerMessage(Level = LogLevel.Error, Message = "Vision result without a valid envelope (MessageId {MessageId}); dead-lettering")]
+    private static partial void LogInvalidEnvelope(ILogger logger, string? messageId);
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "Ignoring vision result of unknown type {EventType}")]
+    private static partial void LogUnknownType(ILogger logger, string eventType);
+
+    [LoggerMessage(Level = LogLevel.Error, Message = "Failed to process vision result {MessageId} of type {EventType}")]
+    private static partial void LogProcessingFailed(ILogger logger, Exception exception, Guid messageId, string eventType);
 }

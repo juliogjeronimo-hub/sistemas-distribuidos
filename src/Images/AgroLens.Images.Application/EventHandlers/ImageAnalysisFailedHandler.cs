@@ -5,10 +5,11 @@ using Microsoft.Extensions.Logging;
 
 namespace AgroLens.Images.Application.EventHandlers;
 
-internal sealed class ImageAnalysisFailedHandler(
+public sealed partial class ImageAnalysisFailedHandler(
     IImageRepository images,
     IInboxStore inbox,
     IUnitOfWork uow,
+    TimeProvider timeProvider,
     ILogger<ImageAnalysisFailedHandler> logger)
 {
     private const string ConsumerName = "images.image-analysis-failed-v1";
@@ -23,12 +24,10 @@ internal sealed class ImageAnalysisFailedHandler(
             return;
         }
 
-        var image = await images.GetByIdAsync(@event.ImageId, ct);
+        var image = await images.GetForUpdateAsync(@event.ImageId, ct);
         if (image == null)
         {
-            logger.LogWarning(
-                "Received ImageAnalysisFailedV1 for non-existent image {ImageId}",
-                @event.ImageId);
+            LogImageNotFound(logger, @event.ImageId);
             return;
         }
 
@@ -36,17 +35,25 @@ internal sealed class ImageAnalysisFailedHandler(
         var result = image.FailAnalysis(reason, @event.FailedAt);
         if (result.IsFailure)
         {
-            logger.LogWarning(
-                "Failed to mark image {ImageId} as failed: {Error}",
-                @event.ImageId,
-                result.Error.Message);
+            LogTransitionRejected(logger, @event.ImageId, result.Error.Message);
             return;
         }
 
         await inbox.MarkProcessedAsync(
-            new InboxMessage { MessageId = envelope.MessageId, Consumer = ConsumerName },
+            new InboxMessage
+            {
+                MessageId = envelope.MessageId,
+                Consumer = ConsumerName,
+                ProcessedAt = timeProvider.GetUtcNow(),
+            },
             ct);
 
         await uow.CommitAsync(ct);
     }
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "Received ImageAnalysisFailedV1 for non-existent image {ImageId}")]
+    private static partial void LogImageNotFound(ILogger logger, Guid imageId);
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "Failed to mark image {ImageId} as failed: {Error}")]
+    private static partial void LogTransitionRejected(ILogger logger, Guid imageId, string error);
 }

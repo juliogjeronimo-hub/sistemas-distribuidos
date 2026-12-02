@@ -1,13 +1,19 @@
 using System;
+using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Migrations;
+using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 
 #nullable disable
 
 namespace AgroLens.Images.Infrastructure.Data.Migrations
 {
+    [DbContext(typeof(ImagesDbContext))]
+    [Migration("20261230000001_AddVisionAnalysisResults")]
     /// <inheritdoc />
     public partial class AddVisionAnalysisResults : Migration
     {
+        private static readonly string[] InboxMessageConsumerColumns = ["message_id", "consumer"];
+
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
         {
@@ -27,6 +33,8 @@ namespace AgroLens.Images.Infrastructure.Data.Migrations
                 name: "image_detections",
                 columns: table => new
                 {
+                    id = table.Column<long>(type: "bigint", nullable: false)
+                        .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
                     image_id = table.Column<Guid>(type: "uuid", nullable: false),
                     class_name = table.Column<string>(type: "text", nullable: false),
                     confidence = table.Column<double>(type: "double precision", nullable: false),
@@ -37,7 +45,7 @@ namespace AgroLens.Images.Infrastructure.Data.Migrations
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_image_detections", x => new { x.image_id, x.class_name });
+                    table.PrimaryKey("PK_image_detections", x => x.id);
                     table.ForeignKey(
                         name: "FK_image_detections_images_image_id",
                         column: x => x.image_id,
@@ -45,6 +53,11 @@ namespace AgroLens.Images.Infrastructure.Data.Migrations
                         principalColumn: "id",
                         onDelete: ReferentialAction.Cascade);
                 });
+
+            migrationBuilder.CreateIndex(
+                name: "IX_image_detections_image_id",
+                table: "image_detections",
+                column: "image_id");
 
             migrationBuilder.CreateTable(
                 name: "image_ocr_results",
@@ -82,7 +95,7 @@ namespace AgroLens.Images.Infrastructure.Data.Migrations
             migrationBuilder.CreateIndex(
                 name: "IX_inbox_messages_message_consumer",
                 table: "inbox_messages",
-                columns: new[] { "message_id", "consumer" },
+                columns: InboxMessageConsumerColumns,
                 unique: true);
         }
 

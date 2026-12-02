@@ -1,3 +1,4 @@
+using AgroLens.Images.Domain.Images;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 

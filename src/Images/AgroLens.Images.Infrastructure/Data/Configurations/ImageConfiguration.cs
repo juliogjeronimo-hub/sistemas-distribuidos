@@ -25,6 +25,9 @@ internal sealed class ImageConfiguration : IEntityTypeConfiguration<Image>
         builder.Property(x => x.ProcessingStartedAt).HasColumnName("processing_started_at");
         builder.Property(x => x.ProcessedAt).HasColumnName("processed_at");
 
+        builder.Ignore(x => x.Detections);
+        builder.Ignore(x => x.Ocr);
+
         builder.Property<uint>("xmin").IsRowVersion();
 
         builder.HasIndex(x => x.StorageKey).IsUnique();

@@ -5,10 +5,11 @@ using Microsoft.Extensions.Logging;
 
 namespace AgroLens.Images.Application.EventHandlers;
 
-internal sealed class ImageProcessingStartedHandler(
+public sealed partial class ImageProcessingStartedHandler(
     IImageRepository images,
     IInboxStore inbox,
     IUnitOfWork uow,
+    TimeProvider timeProvider,
     ILogger<ImageProcessingStartedHandler> logger)
 {
     private const string ConsumerName = "images.image-processing-started-v1";
@@ -23,29 +24,35 @@ internal sealed class ImageProcessingStartedHandler(
             return;
         }
 
-        var image = await images.GetByIdAsync(@event.ImageId, ct);
+        var image = await images.GetForUpdateAsync(@event.ImageId, ct);
         if (image == null)
         {
-            logger.LogWarning(
-                "Received ImageProcessingStartedV1 for non-existent image {ImageId}",
-                @event.ImageId);
+            LogImageNotFound(logger, @event.ImageId);
             return;
         }
 
         var result = image.MarkProcessingStarted(@event.StartedAt);
         if (result.IsFailure)
         {
-            logger.LogWarning(
-                "Failed to mark image {ImageId} as processing started: {Error}",
-                @event.ImageId,
-                result.Error.Message);
+            LogTransitionRejected(logger, @event.ImageId, result.Error.Message);
             return;
         }
 
         await inbox.MarkProcessedAsync(
-            new InboxMessage { MessageId = envelope.MessageId, Consumer = ConsumerName },
+            new InboxMessage
+            {
+                MessageId = envelope.MessageId,
+                Consumer = ConsumerName,
+                ProcessedAt = timeProvider.GetUtcNow(),
+            },
             ct);
 
         await uow.CommitAsync(ct);
     }
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "Received ImageProcessingStartedV1 for non-existent image {ImageId}")]
+    private static partial void LogImageNotFound(ILogger logger, Guid imageId);
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "Failed to mark image {ImageId} as processing started: {Error}")]
+    private static partial void LogTransitionRejected(ILogger logger, Guid imageId, string error);
 }

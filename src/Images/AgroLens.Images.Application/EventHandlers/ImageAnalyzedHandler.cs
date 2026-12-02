@@ -6,10 +6,11 @@ using Microsoft.Extensions.Logging;
 
 namespace AgroLens.Images.Application.EventHandlers;
 
-internal sealed class ImageAnalyzedHandler(
+public sealed partial class ImageAnalyzedHandler(
     IImageRepository images,
     IInboxStore inbox,
     IUnitOfWork uow,
+    TimeProvider timeProvider,
     ILogger<ImageAnalyzedHandler> logger)
 {
     private const string ConsumerName = "images.image-analyzed-v1";
@@ -24,12 +25,10 @@ internal sealed class ImageAnalyzedHandler(
             return;
         }
 
-        var image = await images.GetByIdAsync(@event.ImageId, ct);
+        var image = await images.GetForUpdateAsync(@event.ImageId, ct);
         if (image == null)
         {
-            logger.LogWarning(
-                "Received ImageAnalyzedV1 for non-existent image {ImageId}",
-                @event.ImageId);
+            LogImageNotFound(logger, @event.ImageId);
             return;
         }
 
@@ -46,22 +45,32 @@ internal sealed class ImageAnalyzedHandler(
         var ocrResult = new OcrResult(
             @event.OcrText,
             @event.OcrLanguages,
-            DateTimeOffset.UtcNow);
+            timeProvider.GetUtcNow());
 
         var result = image.CompleteAnalysis(detections, ocrResult, @event.CompletedAt);
         if (result.IsFailure)
         {
-            logger.LogWarning(
-                "Failed to complete analysis for image {ImageId}: {Error}",
-                @event.ImageId,
-                result.Error.Message);
+            LogCompletionRejected(logger, @event.ImageId, result.Error.Message);
             return;
         }
 
+        images.AddAnalysisResults(image);
+
         await inbox.MarkProcessedAsync(
-            new InboxMessage { MessageId = envelope.MessageId, Consumer = ConsumerName },
+            new InboxMessage
+            {
+                MessageId = envelope.MessageId,
+                Consumer = ConsumerName,
+                ProcessedAt = timeProvider.GetUtcNow(),
+            },
             ct);
 
         await uow.CommitAsync(ct);
     }
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "Received ImageAnalyzedV1 for non-existent image {ImageId}")]
+    private static partial void LogImageNotFound(ILogger logger, Guid imageId);
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "Failed to complete analysis for image {ImageId}: {Error}")]
+    private static partial void LogCompletionRejected(ILogger logger, Guid imageId, string error);
 }

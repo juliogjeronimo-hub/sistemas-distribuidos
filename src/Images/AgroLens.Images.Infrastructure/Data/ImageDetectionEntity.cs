@@ -2,6 +2,7 @@ namespace AgroLens.Images.Infrastructure.Data;
 
 internal sealed class ImageDetectionEntity
 {
+    public long Id { get; init; }
     public Guid ImageId { get; init; }
     public string ClassName { get; init; } = null!;
     public double Confidence { get; init; }

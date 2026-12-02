@@ -10,6 +10,10 @@ public interface IImageRepository
 
     Task<Image?> GetByIdAsync(Guid id, CancellationToken ct);
 
+    Task<Image?> GetForUpdateAsync(Guid id, CancellationToken ct);
+
+    void AddAnalysisResults(Image image);
+
     Task<ImagePage> ListByCapturedAtAsync(
         DateTimeOffset capturedFrom,
         DateTimeOffset capturedTo,
