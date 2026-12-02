@@ -25,11 +25,16 @@ COPY ["src/building-blocks/AgroLens.BuildingBlocks.Messaging.RabbitMq/AgroLens.B
 COPY ["src/building-blocks/AgroLens.BuildingBlocks.Auth/AgroLens.BuildingBlocks.Auth.csproj", \
       "src/building-blocks/AgroLens.BuildingBlocks.Auth/"]
 
-RUN dotnet restore "src/Vision/AgroLens.Vision.Worker/AgroLens.Vision.Worker.csproj"
+COPY ["tests/vision/AgroLens.Vision.Smoke/AgroLens.Vision.Smoke.csproj", \
+      "tests/vision/AgroLens.Vision.Smoke/"]
+
+RUN dotnet restore "src/Vision/AgroLens.Vision.Worker/AgroLens.Vision.Worker.csproj" \
+ && dotnet restore "tests/vision/AgroLens.Vision.Smoke/AgroLens.Vision.Smoke.csproj"
 
 # Copy all source
 COPY ["src/Vision/", "src/Vision/"]
 COPY ["src/building-blocks/", "src/building-blocks/"]
+COPY ["tests/vision/AgroLens.Vision.Smoke/", "tests/vision/AgroLens.Vision.Smoke/"]
 
 # Publish
 RUN dotnet publish "src/Vision/AgroLens.Vision.Worker/AgroLens.Vision.Worker.csproj" \
@@ -37,14 +42,20 @@ RUN dotnet publish "src/Vision/AgroLens.Vision.Worker/AgroLens.Vision.Worker.csp
     -o /app/publish \
     --no-restore
 
-# ─── Runtime stage ────────────────────────────────────────────────────────────
-FROM mcr.microsoft.com/dotnet/runtime:10-slim
+RUN dotnet publish "tests/vision/AgroLens.Vision.Smoke/AgroLens.Vision.Smoke.csproj" \
+    -c Release \
+    -o /app/smoke \
+    --no-restore
 
-# Install Tesseract OCR with language packs
+# ─── Runtime base: shared by the smoke and worker images ─────────────────────
+FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS runtime
+
+# Install Tesseract OCR with language packs; wget serves the compose healthcheck
 RUN apt-get update && apt-get install -y --no-install-recommends \
     tesseract-ocr \
     tesseract-ocr-por \
     tesseract-ocr-eng \
+    wget \
     && rm -rf /var/lib/apt/lists/*
 
 # Create non-root user
@@ -52,18 +63,40 @@ RUN useradd -m -u 1001 visionworker
 
 WORKDIR /app
 
-# Copy published application from builder
-COPY --from=builder /app/publish .
+# --chmod on COPY also applies to directories it creates, so the models directory is created first with execute permission
+RUN install -d -m 0755 -o visionworker -g visionworker /app/models
 
 # Copy YOLO model (read-only)
 COPY --chown=visionworker:visionworker --chmod=444 deploy/vision/models/yolov8n.onnx /app/models/yolov8n.onnx
 
+# ─── Smoke stage: runs the analysis engine without RabbitMQ ──────────────────
+# Build with --target smoke. Fixtures are copied into the image, not mounted.
+FROM runtime AS smoke
+
+WORKDIR /smoke
+
+COPY --from=builder /app/smoke .
+COPY tests/fixtures/ fixtures/
+
+USER visionworker
+
+ENTRYPOINT ["dotnet", "AgroLens.Vision.Smoke.dll"]
+
+# ─── Worker stage (default target) ────────────────────────────────────────────
+FROM runtime AS worker
+
+WORKDIR /app
+
+# Copy published application from builder
+COPY --from=builder /app/publish .
+
 # Switch to non-root user
 USER visionworker
 
-# Expose health check endpoint (not strictly necessary for a background service,
-# but useful for monitoring and compose healthcheck verification)
-HEALTHCHECK --interval=30s --timeout=5s --retries=3 --start-period=10s \
-    CMD ["dotnet", "/app/AgroLens.Vision.Worker.dll", "--health-check"] || exit 1
+ENV ASPNETCORE_HTTP_PORTS=8080
+EXPOSE 8080
+
+HEALTHCHECK --interval=30s --timeout=5s --retries=3 --start-period=20s \
+    CMD wget --quiet --tries=1 --spider http://localhost:8080/health/ready || exit 1
 
 ENTRYPOINT ["dotnet", "AgroLens.Vision.Worker.dll"]
