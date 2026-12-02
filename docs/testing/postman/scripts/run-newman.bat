@@ -27,5 +27,8 @@ call npx --yes newman run "%PM%\images.postman_collection.json" -e "%RUNENV%" --
 echo # newman climate>>"%LOG%"
 call npx --yes newman run "%PM%\climate.postman_collection.json" -e "%RUNENV%" --working-dir "%PM%" --folder "Autorização" --folder "Consulta (alice)" --folder "Direto no serviço (5002)" --reporters cli >>"%LOG%" 2>&1
 
+echo # newman vision>>"%LOG%"
+call npx --yes newman run "%PM%\vision.postman_collection.json" -e "%RUNENV%" --working-dir "%PM%" --folder "Direto no serviço (5004)" --reporters cli >>"%LOG%" 2>&1
+
 del "%RUNENV%" 2>nul
 endlocal

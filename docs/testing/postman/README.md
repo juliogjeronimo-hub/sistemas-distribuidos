@@ -9,6 +9,7 @@ Collections que exercitam segurança distribuída (JWT validado no Gateway e no 
 | `gateway.postman_collection.json` | Health, `/app/index.html`, rota inexistente, `X-Correlation-Id` |
 | `images.postman_collection.json` | Matriz de autorização, upload, validação, consulta e acesso direto (`5001`) |
 | `climate.postman_collection.json` | Temperaturas do InfluxDB (spec 06): matriz de autorização, validação do intervalo, formato da resposta, acesso direto (`5002`) e falha da fonte (pasta manual) |
+| `vision.postman_collection.json` | Worker Vision (spec 07): `/health/live`, `/health/ready` e `/metrics` direto no serviço (`5004`) e falha injetada do banco (pasta manual) |
 | `files/` | Arquivos de amostra para upload (`large-11mb.jpg` é gerado por script) |
 | `scripts/` | `make-large-file.bat` e `run-newman.bat` |
 
@@ -20,7 +21,7 @@ Collections que exercitam segurança distribuída (JWT validado no Gateway e no 
 
 ## Importação
 
-1. Importe o environment e as quatro collections.
+1. Importe o environment e as cinco collections.
 2. Selecione o environment "AgroLens".
 3. Em Settings → **Working directory**, aponte para `docs/testing/postman` do repositório. Sem isso, os uploads com `files/<nome>` falham.
 4. Gere o arquivo grande (ver "Arquivo grande").
@@ -31,6 +32,7 @@ Collections que exercitam segurança distribuída (JWT validado no Gateway e no 
 2. `gateway`: usa `cli_token` no request 7.
 3. `images`: usa os três tokens; o upload grava `image_id`, `captured_at`, `from` e `to`, usados pelas consultas seguintes.
 4. `climate`: usa os três tokens. Não depende da `images`.
+5. `vision`: não usa token e não depende das demais.
 
 Execute cada collection inteira e na ordem dos requests, pois há encadeamento por variáveis. Os tokens têm vida curta: se aparecer `401` inesperado, repita a obtenção.
 
@@ -147,6 +149,22 @@ Falha da fonte (pasta `Falha da fonte (manual)`, fora do Newman):
 
 Repetir o `GET` várias vezes seguidas com o InfluxDB pausado abre o circuito (mínimo de 10 chamadas em 30 s); a partir daí o 503 chega em milissegundos. A medição formal está no experimento da spec 06 (k6 + `docker pause`).
 
+## Vision (spec 07)
+
+O Vision é um `Worker` sem rota de negócio e sem rota no Gateway: consome `ImageUploadedV1` do RabbitMQ e publica o resultado via Outbox. O host expõe só endpoints operacionais, acessados direto na porta de dev `5004` (`{{vision_base_url}}`, mapeada em `deploy/docker-compose.override.yml`). Como não há token nem policy, a collection não tem pasta de autorização.
+
+| Rota | Anônimo |
+|---|---|
+| `GET /health/live` | 200 `Healthy` (não depende de banco, broker ou modelo) |
+| `GET /health/ready` | 200 `Healthy` com banco, broker e modelo YOLO carregado; 503 `Unhealthy` se algum falhar |
+| `GET /metrics` | 200, `text/plain` contendo `# HELP` |
+
+Falha injetada (pasta `Falha injetada (manual)`, fora do Newman):
+
+1. `docker pause agrolens-postgres-vision`.
+2. Execute a pasta: `GET /health/ready` → 503 `Unhealthy`; `GET /health/live` → 200.
+3. `docker unpause agrolens-postgres-vision`.
+
 ## Newman
 
 Newman roda via `npx`, sem alterar dependências do repositório. Defina os tokens e execute a partir da raiz:
@@ -157,7 +175,7 @@ set BOB_TOKEN=<token de bob>
 docs\testing\postman\scripts\run-newman.bat
 ```
 
-O script executa `auth` (sem a pasta `Tokens (usuários)`), `gateway`, `images` e `climate` (sem a pasta `Falha da fonte (manual)`), repassando o environment exportado da `auth` (com `cli_token`) às demais. A collection `images` roda com `--timeout-request 30000` por causa do achado A4. O script grava a saída em `docs/testing/postman/newman.log` (ignorado pelo git). O terminal pode devolver saída vazia; leia o log com um editor.
+O script executa `auth` (sem a pasta `Tokens (usuários)`), `gateway`, `images`, `climate` (sem a pasta `Falha da fonte (manual)`) e `vision` (sem a pasta `Falha injetada (manual)`), repassando o environment exportado da `auth` (com `cli_token`) às demais. A collection `images` roda com `--timeout-request 30000` por causa do achado A4. O script grava a saída em `docs/testing/postman/newman.log` (ignorado pelo git). O terminal pode devolver saída vazia; leia o log com um editor.
 
 ## Arquivo grande
 
@@ -222,3 +240,7 @@ Observações de ambiente:
 | Tokens | `alice` e `bob` por Authorization Code + PKCE `S256` scriptado; `cli` por `client_credentials` |
 | Pastas | `Autorização`, `Consulta (alice)` e `Direto no serviço (5002)`. A pasta `Falha da fonte (manual)` não foi executada |
 | Resultado | 17 requests, 34 asserções, 1 falha: `from=not-a-date` respondeu `500` (A5). Com a asserção ajustada para o `500` atual, a reexecução teve 17 requests, 34 asserções e 0 falhas |
+
+### `vision`
+
+Não executada: o compose não foi subido nesta tarefa (implementação do pipeline e do consumidor). Os endpoints foram verificados apenas pela compilação e pelos testes automatizados; rode a collection após `docker compose up --build vision` e registre aqui a data e o resultado.

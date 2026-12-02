@@ -1,0 +1,62 @@
+{
+  "info": {
+    "name": "AgroLens - vision",
+    "description": "Worker Vision (spec 07): processamento assíncrono de imagens. Não há rotas de negócio nem rota no Gateway; a collection cobre apenas os endpoints operacionais do host (porta de dev 5004): /health/live, /health/ready e /metrics. Requer o compose no ar com o profile padrão e o modelo YOLO em deploy/vision/models.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Direto no serviço (5004)",
+      "item": [
+        {
+          "name": "GET /health/live → 200",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('Status 200', function () { pm.response.to.have.status(200); });",
+            "pm.test('Healthy', function () { pm.expect(pm.response.text()).to.eql('Healthy'); });"
+          ] } }],
+          "request": { "method": "GET", "header": [], "url": "{{vision_base_url}}/health/live" }
+        },
+        {
+          "name": "GET /health/ready → 200 Healthy",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('Status 200', function () { pm.response.to.have.status(200); });",
+            "pm.test('Healthy com banco, broker e modelo', function () { pm.expect(pm.response.text()).to.eql('Healthy'); });"
+          ] } }],
+          "request": { "method": "GET", "header": [], "url": "{{vision_base_url}}/health/ready" }
+        },
+        {
+          "name": "GET /metrics → 200 text/plain",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('Status 200', function () { pm.response.to.have.status(200); });",
+            "pm.test('text/plain com # HELP', function () {",
+            "    pm.expect(pm.response.headers.get('Content-Type')).to.include('text/plain');",
+            "    pm.expect(pm.response.text()).to.include('# HELP');",
+            "});"
+          ] } }],
+          "request": { "method": "GET", "header": [], "url": "{{vision_base_url}}/metrics" }
+        }
+      ]
+    },
+    {
+      "name": "Falha injetada (manual)",
+      "description": "Antes de executar: docker pause agrolens-postgres-vision. Depois: docker unpause agrolens-postgres-vision. Fora do run-newman.bat, porque depende de derrubar o banco do Vision.",
+      "item": [
+        {
+          "name": "GET /health/ready com postgres-vision pausado → 503",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('Status 503', function () { pm.response.to.have.status(503); });",
+            "pm.test('Unhealthy', function () { pm.expect(pm.response.text()).to.eql('Unhealthy'); });"
+          ] } }],
+          "request": { "method": "GET", "header": [], "url": "{{vision_base_url}}/health/ready" }
+        },
+        {
+          "name": "GET /health/live com postgres-vision pausado → 200",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('Status 200 (liveness não depende do banco)', function () { pm.response.to.have.status(200); });"
+          ] } }],
+          "request": { "method": "GET", "header": [], "url": "{{vision_base_url}}/health/live" }
+        }
+      ]
+    }
+  ]
+}
