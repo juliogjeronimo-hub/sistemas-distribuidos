@@ -1,0 +1,3 @@
+$kind: collection
+description: "Depende de a Vision estar no ar: o Images só grava o arquivo e publica ImageUploadedV1; a análise (YOLO e Tesseract) acontece na Vision. Cada espera tem limite de 120 s e usa o token de alice (viewer) pelo environment."
+order: 6000

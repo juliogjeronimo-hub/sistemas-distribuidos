@@ -1,0 +1,44 @@
+$kind: http-request
+name: "Aguardar Completed: foto sem alvo"
+description: |-
+  Polling a cada 2 s, até 120 s, até Completed ou Failed.
+
+  Verificação manual complementar (o Newman não acessa o banco). Substitua <id> pelo valor de e2e_notarget_id:
+
+  docker exec agrolens-postgres-images psql -U agrolens -d agrolens_images -c "SELECT (SELECT count(*) FROM image_ocr_results WHERE image_id = '<id>') AS ocr, (SELECT count(*) FROM image_detections WHERE image_id = '<id>') AS detections;"
+
+  Esperado para a foto sem alvo: ocr = 0 (nenhuma linha de OCR).
+url: "{{gateway_base_url}}/images/v1/images/{{e2e_notarget_id}}"
+method: GET
+headers:
+  Authorization: Bearer {{alice_token}}
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status 200', function () { pm.response.to.have.status(200); });
+      function buscarImagem(url, token) {
+          return new Promise(function (resolve, reject) {
+              pm.sendRequest({ url: url, method: 'GET', header: { Authorization: 'Bearer ' + token } }, function (err, res) {
+                  if (err) { return reject(err); }
+                  try { resolve(res.json()); } catch (e) { reject(e); }
+              });
+          });
+      }
+      async function aguardarStatusFinal(url, token, limiteMs) {
+          const fim = Date.now() + limiteMs;
+          let body = await buscarImagem(url, token);
+          while (body.status !== 'Completed' && body.status !== 'Failed' && Date.now() < fim) {
+              await new Promise(function (resolve) { setTimeout(resolve, 2000); });
+              body = await buscarImagem(url, token);
+          }
+          return body;
+      }
+      pm.test('status final Completed em até 120 s', async function () {
+          const token = pm.environment.get('alice_token');
+          if (!token) { throw new Error('alice_token ausente no environment: execute a collection auth antes'); }
+          const url = pm.environment.get('gateway_base_url') + '/images/v1/images/' + pm.collectionVariables.get('e2e_notarget_id');
+          const body = await aguardarStatusFinal(url, token, 120000);
+          pm.expect(body.status).to.eql('Completed');
+      });
+    language: text/javascript
+order: 5000

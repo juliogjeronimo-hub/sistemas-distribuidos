@@ -39,7 +39,7 @@ Integrar o motor ao RabbitMQ e ao PostgreSQL próprio do Vision e entregar os ev
 - Uma imagem com duas ocorrências da mesma classe mantém as duas detecções.
 - Compose com uma réplica conclui uma fixture real; somente depois o teste com duas réplicas é executado.
 - 20 uploads com duas réplicas terminam sem análises duplicadas.
-- O relatório de experimento contém logs e métricas reproduzíveis, não números estimados.
+- O relatório de experimento contém logs e métricas reproduzíveis, não números estimados. A limpeza dos valores antigos e o crash real estão pendentes na spec `09-correcoes` (tarefas 5 e 6).
 
 ## Fora de escopo
 

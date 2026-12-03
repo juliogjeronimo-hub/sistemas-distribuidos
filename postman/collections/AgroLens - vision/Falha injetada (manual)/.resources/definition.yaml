@@ -1,0 +1,3 @@
+$kind: collection
+description: "Antes de executar: docker pause agrolens-postgres-vision. Depois: docker unpause agrolens-postgres-vision. Fora do run-newman.bat, porque depende de derrubar o banco do Vision."
+order: 2000

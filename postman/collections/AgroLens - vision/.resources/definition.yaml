@@ -1,0 +1,2 @@
+$kind: collection
+description: "Worker Vision (spec 07): processamento assíncrono de imagens. Não há rotas de negócio nem rota no Gateway; a collection cobre apenas os endpoints operacionais do host (porta de dev 5004): /health/live, /health/ready e /metrics. Requer o compose no ar com o profile padrão e o modelo YOLO em deploy/vision/models."

@@ -1,0 +1,11 @@
+$kind: http-request
+name: GET /health/live → 200
+url: "{{vision_base_url}}/health/live"
+method: GET
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status 200', function () { pm.response.to.have.status(200); });
+      pm.test('Healthy', function () { pm.expect(pm.response.text()).to.eql('Healthy'); });
+    language: text/javascript
+order: 1000

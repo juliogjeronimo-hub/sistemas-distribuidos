@@ -1,0 +1,11 @@
+$kind: http-request
+name: GET /health/ready com postgres-vision pausado → 503
+url: "{{vision_base_url}}/health/ready"
+method: GET
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status 503', function () { pm.response.to.have.status(503); });
+      pm.test('Unhealthy', function () { pm.expect(pm.response.text()).to.eql('Unhealthy'); });
+    language: text/javascript
+order: 1000

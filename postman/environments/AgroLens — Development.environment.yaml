@@ -4,6 +4,10 @@ values:
     value: 'http://localhost:5000'
   - key: images_base_url
     value: 'http://localhost:5001'
+  - key: climate_base_url
+    value: 'http://localhost:5002'
+  - key: vision_base_url
+    value: 'http://localhost:5004'
   - key: keycloak_base_url
     value: 'http://localhost:8180'
   - key: keycloak_realm
@@ -29,4 +33,8 @@ values:
   - key: to
     value: ''
   - key: captured_at
+    value: ''
+  - key: climate_from
+    value: ''
+  - key: climate_to
     value: ''
