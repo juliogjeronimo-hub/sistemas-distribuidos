@@ -1,8 +1,0 @@
-﻿agrolens-gateway | agrolens-gateway | Up 53 minutes (healthy)
-agrolens-vision | agrolens-vision | Up 3 hours (healthy)
-agrolens-images | agrolens-images | Up 3 hours (healthy)
-agrolens-rabbitmq | rabbitmq:4.0-management | Up 3 hours (healthy)
-agrolens-keycloak | quay.io/keycloak/keycloak:26.0 | Up 3 hours (healthy)
-agrolens-postgres-vision | postgres:17-alpine | Up 3 hours (healthy)
-agrolens-postgres-images | postgres:17-alpine | Up 3 hours (healthy)
-buildx_buildkit_desktop-linux | moby/buildkit:buildx-stable-1 | Exited (1) 4 hours ago

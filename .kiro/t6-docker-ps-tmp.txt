@@ -1,4 +1,0 @@
-CONTAINER ID   IMAGE              COMMAND                  CREATED       STATUS                   PORTS                                         NAMES
-1e464af5c69b   agrolens-gateway   "dotnet AgroLens.Gat…"   3 hours ago   Up 3 hours (healthy)     0.0.0.0:5000->8080/tcp, [::]:5000->8080/tcp   agrolens-gateway
-9cf649a0a168   agrolens-vision    "dotnet AgroLens.Vis…"   5 hours ago   Up 5 hours (unhealthy)   0.0.0.0:5004->8080/tcp, [::]:5004->8080/tcp   agrolens-vision
-6b20ef125480   agrolens-images    "dotnet AgroLens.Ima…"   5 hours ago   Up 5 hours (unhealthy)   0.0.0.0:5001->8080/tcp, [::]:5001->8080/tcp   agrolens-images
