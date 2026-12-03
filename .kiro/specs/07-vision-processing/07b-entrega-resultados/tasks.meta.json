@@ -103,6 +103,23 @@
         "executionId": "3d7b773b-a5f6-456f-a4a2-d02e9834fcf3",
         "chatSessionId": "sess_57fccecb-8041-413d-a998-46e5c3e80288",
         "timestamp": 1796227147942
+      },
+      {
+        "executionId": "ff4637f9-4370-4fdf-9bb4-288536312b6d",
+        "chatSessionId": "sess_57fccecb-8041-413d-a998-46e5c3e80288",
+        "timestamp": 1796264681208
+      },
+      {
+        "executionId": "2ed09c68-fada-4139-8e60-9ca290a9b8c0",
+        "chatSessionId": "sess_57fccecb-8041-413d-a998-46e5c3e80288",
+        "timestamp": 1796264949714
+      }
+    ],
+    "**6. E2E mínimo: caminhos felizes com uma réplica**": [
+      {
+        "executionId": "c0130e28-8961-4df2-a527-bb1f8dcf3b9d",
+        "chatSessionId": "sess_57fccecb-8041-413d-a998-46e5c3e80288",
+        "timestamp": 1796264413159
       }
     ]
   }

@@ -56,6 +56,31 @@ Uma tarefa por vez. Nenhuma tarefa é marcada como concluída só por existir c�
   - Ação: permitir ao `FaultSwitch` pular N commits antes de falhar, e voltar a cobrir a queda no commit do resultado final, com o número de chamadas ao motor esperado para essa queda.
   - Condição de aceite: teste de integração que simula a queda no commit do resultado e verifica que a análise e a Inbox não são gravadas parcialmente e que a próxima execução completa uma única vez; suíte da Vision verde.
 
+- [ ] 9. Vision e Images: isolar falhas no OutboxPublisher
+  - Motivo: o `OutboxPublisher` da Vision e o do Images param no primeiro erro, e a mensagem travada bloqueia as seguintes.
+  - Ação: tratar cada mensagem isoladamente, gravar `last_error` e seguir para a próxima; recriar o canal quando ele for fechado.
+  - Aceite: uma mensagem com falha permanente não impede a publicação das demais, com teste de integração que comprova.
+
+- [ ] 10. Vision: garantir topologia do RabbitMQ na inicialização
+  - Motivo: após recriar o compose, a fila `vision.image-uploaded.v1` e o binding de `images.image-uploaded.v1` não existiam no broker.
+  - Ação: garantir a declaração da topologia na inicialização do consumer e documentar o comportamento quando a fila não existe.
+  - Aceite: após reiniciar a Vision, a fila e o binding existem no broker e uma publicação do Images é consumida.
+
+- [ ] 11. Vision: corrigir espera em BrokerDeliveryTests
+  - Motivo: `Pipeline_DuplicatePublishedMessage_ProducesOneAnalysisAndOneEffectiveEventPerImage` falha porque a condição de espera conta todas as linhas pendentes de Outbox, incluindo `ImageProcessingStartedV1`.
+  - Ação: a condição deve contar apenas o evento final, ou aguardar a publicação dos dois tipos.
+  - Aceite: suíte da Vision inteira verde.
+
+- [ ] 12. Images: estabilizar CorrelationIdMiddlewareTests
+  - Motivo: os 3 testes de `CorrelationIdMiddlewareTests` falharam com `TimeoutException` de named pipe do Docker na última rodada.
+  - Ação: reexecutar com o Docker estável; se persistir, isolar a dependência de Docker nesses testes ou aumentar a estabilidade da factory.
+  - Aceite: suíte do Images inteira verde (23 de 23).
+
+- [ ] 13. Images: reidratar detecções e OCR na listagem
+  - Motivo: `GET /v1/images` não carrega detecções nem OCR, porque `ListByCapturedAtAsync` não reidrata os resultados como o GET de detalhe.
+  - Ação: reidratar detecções e OCR na listagem.
+  - Aceite: teste de integração que lista uma imagem com detecção e confere a detecção na resposta.
+
 ## Notes
 
 - Os testes do item 1.2 são obrigatórios, porque são a evidência da correção. Nenhuma subtarefa deste spec é opcional.
@@ -70,7 +95,8 @@ Uma tarefa por vez. Nenhuma tarefa é marcada como concluída só por existir c�
     { "id": 1, "tasks": ["1.2"] },
     { "id": 2, "tasks": ["2"] },
     { "id": 3, "tasks": ["3", "4", "5", "6"] },
-    { "id": 4, "tasks": ["7"] }
+    { "id": 4, "tasks": ["7"] },
+    { "id": 5, "tasks": ["9", "10", "11", "12", "13"] }
   ]
 }
 ```

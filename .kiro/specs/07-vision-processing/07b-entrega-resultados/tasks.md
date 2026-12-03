@@ -34,7 +34,7 @@ Pré-requisito: a 07a concluída. Uma tarefa por vez. Nenhuma tarefa é marcada 
   - Cobrir: sucesso, redelivery com o mesmo `MessageId`, crash antes do commit, crash após commit e antes do ack, e dois `MessageId` para o mesmo `ImageId`.
   - *Checagem:* Testcontainers PostgreSQL + RabbitMQ passa; resultado: uma análise e um evento efetivo por imagem.
 
-- [-] **6. E2E mínimo: caminhos felizes com uma réplica**
+- [x] **6. E2E mínimo: caminhos felizes com uma réplica**
   - Subir o compose com uma réplica da Vision e confirmar `/health/ready` do Images (porta 5001) e da Vision (porta 5004) com `200`.
   - Foto com alvo (`files/e2e/cup-with-target.jpg`): upload responde `202`; o GET chega a `Completed` com ao menos uma detecção e `processingStartedAt` preenchido.
   - Foto sem alvo (`files/e2e/dog-no-target.png`): upload responde `202`; o GET chega a `Completed` sem detecções.
@@ -42,7 +42,8 @@ Pré-requisito: a 07a concluída. Uma tarefa por vez. Nenhuma tarefa é marcada 
   - *Checagem:* tempo de cada espera, status final, número de detecções e `processingStartedAt`, medidos e registrados em `docs/experimentos/07-vision-processing.md`. Valor não medido fica marcado como "não medido".
   - Fora deste item, registrados como TODO na spec `09-correcoes` (tarefas 3 a 5): OCR positivo, arquivo corrompido ponta a ponta e crash do Vision.
 
-- [~] **7. Fechar a 07b**
+- [x] **7. Fechar a 07b**
   - Rodar `dotnet test` dos projetos do Vision e do Images, build Release, e atualizar o relatório com resultados reais.
   - Escala para duas réplicas e vazão com 1 e 2 réplicas ficam como evidência opcional, só se o item 6 estiver estável.
   - Commit sugerido: `feat(vision): entrega resultados com idempotencia e retry`, com corpo indicando que o E2E cobre somente caminhos felizes e que OCR, arquivo corrompido e crash estão pendentes na spec `09-correcoes`.
+  - Fechada com falhas conhecidas registradas na 09-correcoes (tarefas 9 a 13): BrokerDeliveryTests, CorrelationIdMiddlewareTests, listagem sem detecções e topologia/outbox.
