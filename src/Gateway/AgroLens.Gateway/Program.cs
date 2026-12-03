@@ -12,6 +12,7 @@ builder.Services.AddAgroLensJwtAuth(builder.Configuration);
 
 var app = builder.Build();
 
+app.UseDefaultFiles();
 app.UseStaticFiles();
 app.UseAuthentication();
 app.UseAuthorization();
