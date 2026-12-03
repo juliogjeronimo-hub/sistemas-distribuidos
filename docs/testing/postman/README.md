@@ -6,7 +6,7 @@ Collections que exercitam segurança distribuída (JWT validado no Gateway e no 
 |---|---|
 | `AgroLens.postman_environment.json` | Environment "AgroLens" com URLs, clients e variáveis de token |
 | `auth.postman_collection.json` | Discovery OIDC, `client_credentials`, `GET /me` por perfil, pasta `Tokens (usuários)` (PKCE) |
-| `gateway.postman_collection.json` | Health, `/app/index.html`, rota inexistente, `X-Correlation-Id` |
+| `gateway.postman_collection.json` | Health, `/app/` e `/app/index.html`, rota inexistente, `X-Correlation-Id` |
 | `images.postman_collection.json` | Matriz de autorização, upload, validação, consulta, acesso direto (`5001`) e pipeline E2E `Pipeline de análise E2E (task 06)` (automatizada). Pastas manuais: `Arquivo corrompido (manual)` e `Crash do Vision (manual)` |
 | `climate.postman_collection.json` | Temperaturas do InfluxDB (spec 06): matriz de autorização, validação do intervalo, formato da resposta, acesso direto (`5002`) e falha da fonte (pasta manual) |
 | `vision.postman_collection.json` | Worker Vision (spec 07): `/health/live`, `/health/ready` e `/metrics` direto no serviço (`5004`) e falha injetada do banco (pasta manual) |
@@ -102,6 +102,7 @@ Gateway e identidade:
 |---|---|
 | `GET /health/live`, `GET /health/ready` anônimos | 200 |
 | `GET /app/index.html` anônimo | 200, `text/html` |
+| `GET /app/` anônimo | 200, `text/html` |
 | `GET /rota-inexistente` | 404 |
 | `GET /images/health/live` sem token | 401 |
 | `GET /health/live` com `X-Correlation-Id` | 200, sem `X-Correlation-Id` na resposta (A3) |
@@ -196,7 +197,7 @@ Os achados são documentados e afirmados como comportamento atual; não são cor
 - **A3: Gateway sem `X-Correlation-Id`.** `GatewayCorrelationIdMiddleware` e `CorrelationIdMiddleware` existem em `Middleware/`, mas `Program.cs` não os registra. O Gateway não gera nem ecoa o header; o Images ecoa e gera um valor quando ele chega ausente.
 - **A4: Gateway pode não responder a upload acima do limite.** Na rota `images`, o YARP aplica `MaxRequestBodySize` (10551296 bytes) enquanto copia o corpo para o Images. Quando o cliente envia o corpo sem `Expect: 100-continue` (caso do Newman), duas coisas podem acontecer. Se o Images recusa primeiro, o `413` dele é repassado (em ~10 ms). Se o limite do Gateway estoura primeiro, o Gateway registra `RequestBodyClient ... Request body too large` (`Yarp.ReverseProxy.Forwarder.HttpForwarder[48]`) e o cliente fica sem resposta. Reproduzido com `curl -H "Expect:"` e `large-11mb.jpg`: via Gateway, `code=000` após 60 s com 10 484 365 bytes enviados; direto no Images (`5001`), `413` em 9 ms. Com `Expect: 100-continue` (padrão do `curl`), o Gateway responde `413` em 40 ms sem receber o corpo. O comportamento é intermitente: em uma execução do Newman o request travou, em duas outras recebeu `413`. Por isso o `run-newman.bat` usa `--timeout-request 30000` na collection `images`. A asserção continua exigindo `413`. **Não corrigido nesta spec** (exige mudança em `src/Gateway`).
 - **A5: data inválida em `from`/`to` responde `500`.** No compose de dev (`ASPNETCORE_ENVIRONMENT=Development`), o Minimal API lança `BadHttpRequestException` (`Failed to bind parameter Nullable<DateTimeOffset> from from not-a-date`) e o `UseExceptionHandler` a transforma em `500`. Fora de Development, `RouteHandlerOptions.ThrowOnBadRequest` é `false` e a resposta tende a ser `400`, o que não foi verificado. O requisito 2 da spec 06 não cita texto que não é data, mas o esperado é `400` em `ProblemDetails`. **Não corrigido nesta tarefa** (exige mudança em `src/Climate`: receber o parâmetro como `string` e validar no `GetTemperaturesValidator`, ou tratar `BadHttpRequestException` no exception handler).
-- **Observação: `/app/` sem página padrão.** O Gateway usa `UseStaticFiles` sem `UseDefaultFiles`. `GET /app/` e `GET /app` respondem `404`, confirmado na execução de 28/11/2026. Por isso a collection testa `/app/index.html`.
+- **Observação: `/app/` sem página padrão (corrigido na spec 08).** O Gateway passou a chamar `UseDefaultFiles` antes de `UseStaticFiles`, e `GET /app/` agora serve o `index.html`.
 
 ## Última execução
 

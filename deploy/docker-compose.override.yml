@@ -60,6 +60,12 @@ services:
     environment:
       ASPNETCORE_ENVIRONMENT: Development
 
+  monitoring:
+    ports:
+      - "5003:8080"
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+
   vision:
     ports:
       - "5004:8080"
