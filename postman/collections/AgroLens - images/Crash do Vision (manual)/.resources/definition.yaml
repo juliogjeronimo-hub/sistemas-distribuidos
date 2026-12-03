@@ -1,0 +1,3 @@
+$kind: collection
+description: "Antes: garanta que o compose está no ar. Passos: (1) rodar o request 'Upload para crash'; (2) executar 'docker kill agrolens-vision' logo após o upload; (3) executar 'docker start agrolens-vision'; (4) rodar 'Aguardar Completed: crash' até Completed. Fora do run-newman.bat, porque depende de derrubar o container do Vision."
+order: 7000

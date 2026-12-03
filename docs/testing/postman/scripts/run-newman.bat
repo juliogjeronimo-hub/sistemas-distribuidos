@@ -22,7 +22,7 @@ echo # newman gateway>>"%LOG%"
 call npx --yes newman run "%PM%\gateway.postman_collection.json" -e "%RUNENV%" --working-dir "%PM%" --reporters cli >>"%LOG%" 2>&1
 
 echo # newman images>>"%LOG%"
-call npx --yes newman run "%PM%\images.postman_collection.json" -e "%RUNENV%" --working-dir "%PM%" --timeout-request 30000 --reporters cli >>"%LOG%" 2>&1
+call npx --yes newman run "%PM%\images.postman_collection.json" -e "%RUNENV%" --working-dir "%PM%" --folder "Autorização" --folder "Upload (bob)" --folder "Consulta (alice)" --folder "Consulta (bob, A1)" --folder "Direto no serviço (5001)" --folder "Pipeline de análise E2E (task 06)" --timeout-request 30000 --timeout-script 150000 --reporters cli >>"%LOG%" 2>&1
 
 echo # newman climate>>"%LOG%"
 call npx --yes newman run "%PM%\climate.postman_collection.json" -e "%RUNENV%" --working-dir "%PM%" --folder "Autorização" --folder "Consulta (alice)" --folder "Direto no serviço (5002)" --reporters cli >>"%LOG%" 2>&1

@@ -1,0 +1,226 @@
+{
+  "pbtResults": {},
+  "executionHistory": {
+    "1.1 Atualizar o default de `Classes` em `src/Vision/AgroLens.Vision.Application/VisionOptions.cs`": [
+      {
+        "executionId": "a362b142-d48a-425c-b7a4-39a919d877ec",
+        "chatSessionId": "sess_2bfe1d9a-bdf7-479c-a5db-4a89fdab0c0c",
+        "timestamp": 1796216244497
+      },
+      {
+        "executionId": "a362b142-d48a-425c-b7a4-39a919d877ec",
+        "chatSessionId": "sess_2bfe1d9a-bdf7-479c-a5db-4a89fdab0c0c",
+        "timestamp": 1796216255548
+      },
+      {
+        "executionId": "bd5ee79c-58d3-49dd-a710-ff4aea85a5ed",
+        "chatSessionId": "sess_9ab666a2-0ec9-4ffc-980c-c7748106e1a3",
+        "timestamp": 1796216829638
+      },
+      {
+        "executionId": "bd5ee79c-58d3-49dd-a710-ff4aea85a5ed",
+        "chatSessionId": "sess_9ab666a2-0ec9-4ffc-980c-c7748106e1a3",
+        "timestamp": 1796216830897
+      },
+      {
+        "executionId": "bd5ee79c-58d3-49dd-a710-ff4aea85a5ed",
+        "chatSessionId": "sess_9ab666a2-0ec9-4ffc-980c-c7748106e1a3",
+        "timestamp": 1796216839021
+      },
+      {
+        "executionId": "bd5ee79c-58d3-49dd-a710-ff4aea85a5ed",
+        "chatSessionId": "sess_9ab666a2-0ec9-4ffc-980c-c7748106e1a3",
+        "timestamp": 1796216926636
+      }
+    ],
+    "1.2 Atualizar `Vision:Classes` em `src/Vision/AgroLens.Vision.Worker/appsettings.json`": [
+      {
+        "executionId": "a362b142-d48a-425c-b7a4-39a919d877ec",
+        "chatSessionId": "sess_2bfe1d9a-bdf7-479c-a5db-4a89fdab0c0c",
+        "timestamp": 1796216245021
+      },
+      {
+        "executionId": "a362b142-d48a-425c-b7a4-39a919d877ec",
+        "chatSessionId": "sess_2bfe1d9a-bdf7-479c-a5db-4a89fdab0c0c",
+        "timestamp": 1796216256115
+      },
+      {
+        "executionId": "bd5ee79c-58d3-49dd-a710-ff4aea85a5ed",
+        "chatSessionId": "sess_9ab666a2-0ec9-4ffc-980c-c7748106e1a3",
+        "timestamp": 1796216829961
+      },
+      {
+        "executionId": "bd5ee79c-58d3-49dd-a710-ff4aea85a5ed",
+        "chatSessionId": "sess_9ab666a2-0ec9-4ffc-980c-c7748106e1a3",
+        "timestamp": 1796216831216
+      },
+      {
+        "executionId": "bd5ee79c-58d3-49dd-a710-ff4aea85a5ed",
+        "chatSessionId": "sess_9ab666a2-0ec9-4ffc-980c-c7748106e1a3",
+        "timestamp": 1796216839435
+      },
+      {
+        "executionId": "bd5ee79c-58d3-49dd-a710-ff4aea85a5ed",
+        "chatSessionId": "sess_9ab666a2-0ec9-4ffc-980c-c7748106e1a3",
+        "timestamp": 1796216927574
+      }
+    ],
+    "1.3 Adicionar `Vision__Classes__2: \"vase\"` ao serviço `vision-worker` em `deploy/docker-compose.services.yml`": [
+      {
+        "executionId": "a362b142-d48a-425c-b7a4-39a919d877ec",
+        "chatSessionId": "sess_2bfe1d9a-bdf7-479c-a5db-4a89fdab0c0c",
+        "timestamp": 1796216245380
+      },
+      {
+        "executionId": "a362b142-d48a-425c-b7a4-39a919d877ec",
+        "chatSessionId": "sess_2bfe1d9a-bdf7-479c-a5db-4a89fdab0c0c",
+        "timestamp": 1796216261970
+      },
+      {
+        "executionId": "bd5ee79c-58d3-49dd-a710-ff4aea85a5ed",
+        "chatSessionId": "sess_9ab666a2-0ec9-4ffc-980c-c7748106e1a3",
+        "timestamp": 1796216830498
+      },
+      {
+        "executionId": "bd5ee79c-58d3-49dd-a710-ff4aea85a5ed",
+        "chatSessionId": "sess_9ab666a2-0ec9-4ffc-980c-c7748106e1a3",
+        "timestamp": 1796216831455
+      },
+      {
+        "executionId": "bd5ee79c-58d3-49dd-a710-ff4aea85a5ed",
+        "chatSessionId": "sess_9ab666a2-0ec9-4ffc-980c-c7748106e1a3",
+        "timestamp": 1796216846395
+      },
+      {
+        "executionId": "bd5ee79c-58d3-49dd-a710-ff4aea85a5ed",
+        "chatSessionId": "sess_9ab666a2-0ec9-4ffc-980c-c7748106e1a3",
+        "timestamp": 1796216927889
+      }
+    ],
+    "2.1 Ajustar `Defaults_Pilot_MatchesSpecSettings` (`DefaultClasses`) em `VisionOptionsTests`": [
+      {
+        "executionId": "a362b142-d48a-425c-b7a4-39a919d877ec",
+        "chatSessionId": "sess_2bfe1d9a-bdf7-479c-a5db-4a89fdab0c0c",
+        "timestamp": 1796216245727
+      },
+      {
+        "executionId": "bd5ee79c-58d3-49dd-a710-ff4aea85a5ed",
+        "chatSessionId": "sess_9ab666a2-0ec9-4ffc-980c-c7748106e1a3",
+        "timestamp": 1796216935616
+      },
+      {
+        "executionId": "bd5ee79c-58d3-49dd-a710-ff4aea85a5ed",
+        "chatSessionId": "sess_9ab666a2-0ec9-4ffc-980c-c7748106e1a3",
+        "timestamp": 1796217375338
+      }
+    ],
+    "3.1 Adicionar a dependência `FsCheck.Xunit` aos projetos `AgroLens.Vision.Domain.UnitTests` e `AgroLens.Vision.Application.UnitTests`": [
+      {
+        "executionId": "a362b142-d48a-425c-b7a4-39a919d877ec",
+        "chatSessionId": "sess_2bfe1d9a-bdf7-479c-a5db-4a89fdab0c0c",
+        "timestamp": 1796216246052
+      },
+      {
+        "executionId": "bd5ee79c-58d3-49dd-a710-ff4aea85a5ed",
+        "chatSessionId": "sess_9ab666a2-0ec9-4ffc-980c-c7748106e1a3",
+        "timestamp": 1796216935976
+      },
+      {
+        "executionId": "bd5ee79c-58d3-49dd-a710-ff4aea85a5ed",
+        "chatSessionId": "sess_9ab666a2-0ec9-4ffc-980c-c7748106e1a3",
+        "timestamp": 1796217376138
+      }
+    ],
+    "4.1 Reescrever `SmokeCase.cs` com expectativas explícitas": [
+      {
+        "executionId": "a362b142-d48a-425c-b7a4-39a919d877ec",
+        "chatSessionId": "sess_2bfe1d9a-bdf7-479c-a5db-4a89fdab0c0c",
+        "timestamp": 1796216246380
+      },
+      {
+        "executionId": "bd5ee79c-58d3-49dd-a710-ff4aea85a5ed",
+        "chatSessionId": "sess_9ab666a2-0ec9-4ffc-980c-c7748106e1a3",
+        "timestamp": 1796216937444
+      },
+      {
+        "executionId": "bd5ee79c-58d3-49dd-a710-ff4aea85a5ed",
+        "chatSessionId": "sess_9ab666a2-0ec9-4ffc-980c-c7748106e1a3",
+        "timestamp": 1796217374987
+      }
+    ],
+    "4.2 Ajustar `SmokeRunner.cs` para as novas verificações": [
+      {
+        "executionId": "a362b142-d48a-425c-b7a4-39a919d877ec",
+        "chatSessionId": "sess_2bfe1d9a-bdf7-479c-a5db-4a89fdab0c0c",
+        "timestamp": 1796216246723
+      },
+      {
+        "executionId": "bd5ee79c-58d3-49dd-a710-ff4aea85a5ed",
+        "chatSessionId": "sess_9ab666a2-0ec9-4ffc-980c-c7748106e1a3",
+        "timestamp": 1796217385035
+      },
+      {
+        "executionId": "bd5ee79c-58d3-49dd-a710-ff4aea85a5ed",
+        "chatSessionId": "sess_9ab666a2-0ec9-4ffc-980c-c7748106e1a3",
+        "timestamp": 1796217454918
+      }
+    ],
+    "4.3 Atualizar `Program.cs`: caneca como `cup`, sem `vase`; transferida para a tarefa 6 da 07a": [
+      {
+        "executionId": "a362b142-d48a-425c-b7a4-39a919d877ec",
+        "chatSessionId": "sess_2bfe1d9a-bdf7-479c-a5db-4a89fdab0c0c",
+        "timestamp": 1796216247093
+      },
+      {
+        "executionId": "bd5ee79c-58d3-49dd-a710-ff4aea85a5ed",
+        "chatSessionId": "sess_9ab666a2-0ec9-4ffc-980c-c7748106e1a3",
+        "timestamp": 1796217455239
+      }
+    ],
+    "5. Atualizar a suposição da pergunta 4.1 em `docs/perguntas-professor.md` (linha 61)": [
+      {
+        "executionId": "a362b142-d48a-425c-b7a4-39a919d877ec",
+        "chatSessionId": "sess_2bfe1d9a-bdf7-479c-a5db-4a89fdab0c0c",
+        "timestamp": 1796216247382
+      },
+      {
+        "executionId": "bd5ee79c-58d3-49dd-a710-ff4aea85a5ed",
+        "chatSessionId": "sess_9ab666a2-0ec9-4ffc-980c-c7748106e1a3",
+        "timestamp": 1796216937909
+      },
+      {
+        "executionId": "bd5ee79c-58d3-49dd-a710-ff4aea85a5ed",
+        "chatSessionId": "sess_9ab666a2-0ec9-4ffc-980c-c7748106e1a3",
+        "timestamp": 1796217374555
+      }
+    ],
+    "6. Checkpoint - Ensure all tests pass": [
+      {
+        "executionId": "a362b142-d48a-425c-b7a4-39a919d877ec",
+        "chatSessionId": "sess_2bfe1d9a-bdf7-479c-a5db-4a89fdab0c0c",
+        "timestamp": 1796216247763
+      }
+    ],
+    "1. Sincronizar a lista de classes nas três fontes de configuração": [
+      {
+        "executionId": "bd5ee79c-58d3-49dd-a710-ff4aea85a5ed",
+        "chatSessionId": "sess_9ab666a2-0ec9-4ffc-980c-c7748106e1a3",
+        "timestamp": 1796216928249
+      }
+    ],
+    "2. Ajustar e acrescentar testes unitários de exemplo": [
+      {
+        "executionId": "bd5ee79c-58d3-49dd-a710-ff4aea85a5ed",
+        "chatSessionId": "sess_9ab666a2-0ec9-4ffc-980c-c7748106e1a3",
+        "timestamp": 1796217375661
+      }
+    ],
+    "3. Testes de propriedade (FsCheck.Xunit)": [
+      {
+        "executionId": "bd5ee79c-58d3-49dd-a710-ff4aea85a5ed",
+        "chatSessionId": "sess_9ab666a2-0ec9-4ffc-980c-c7748106e1a3",
+        "timestamp": 1796217376283
+      }
+    ]
+  }
+}

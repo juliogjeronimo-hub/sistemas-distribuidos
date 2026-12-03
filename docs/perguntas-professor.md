@@ -58,7 +58,7 @@ Na coluna **Resposta**, cada item começa com um status: **Respondida**, **Parci
 
 | # | Pri. | Pergunta | Por que importa | Suposição atual | Spec | Resposta |
 |---|---|---|---|---|---|---|
-| 4.1 | P1 | Quais são exatamente os três ou quatro objetos de interesse? | Lista de classes do filtro (`Vision__Classes`) | `potted plant` e `cup` (COCO) | 07 | |
+| 4.1 | P1 | Quais são exatamente os três ou quatro objetos de interesse? | Lista de classes do filtro (`Vision__Classes`) | `cup`, `potted plant` e `vase` (COCO). `vase` entrou pela medição do vaso de concreto (`image2.jpg`: `vase` 0,85, `potted plant` 0,38) | 07 | |
 | 4.2 | P1 | Quais objetos foram proibidos? (trecho do áudio inaudível) | Evitar usar uma classe vetada | nenhum, a confirmar | 07 | |
 | 4.3 | P2 | O "modelo disponível" citado em aula é um arquivo específico fornecido pelo senhor, ou podemos usar qualquer YOLO pré-treinado no COCO (80 classes)? | Escolha do modelo e da conversão para ONNX | YOLO COCO pré-treinado, versão *nano*, exportado para ONNX | 07 | |
 | 4.4 | P2 | Podemos implementar o processamento em C# (ONNX Runtime) em vez de Python? | O grupo decidiu por C# (D1); confirmar que não há exigência de linguagem | permitido (a especificação cita Python e C#) | 07 | |

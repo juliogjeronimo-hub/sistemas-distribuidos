@@ -1,2 +1,5 @@
 $kind: collection
 description: "Serviço Images via Gateway: matriz de autorização, upload, validação, consulta e acesso direto (5001)."
+variables:
+  e2e_target_id: ""
+  e2e_notarget_id: ""

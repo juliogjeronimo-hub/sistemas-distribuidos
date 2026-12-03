@@ -1,6 +1,9 @@
 using AgroLens.BuildingBlocks.Contracts;
 using AgroLens.Images.Application.Abstractions;
 using AgroLens.Images.Application.EventHandlers;
+using System.Net;
+using System.Net.Http.Headers;
+using System.Text.Json;
 using AgroLens.Images.Domain.Images;
 using Microsoft.Extensions.DependencyInjection;
 using Npgsql;
@@ -79,6 +82,37 @@ public sealed class ResultProjectionTests(UploadPipelineFactory factory) : IClas
         await HandleFailedAsync(Guid.CreateVersion7(), imageId, stage: "Detect", reason: "timeout");
 
         Assert.Equal(0, await CountAsync("SELECT count(*) FROM image_detections WHERE image_id = @id", imageId));
+    }
+
+    [Fact]
+    public async Task GetById_AfterAnalyzed_ReturnsDetectionsWithBoundingBoxAndOcr()
+    {
+        var imageId = await SeedPendingImageAsync();
+        await HandleAnalyzedAsync(Guid.CreateVersion7(), imageId, [Cup(0.95), Cup(0.81)], ocrText: "LABEL 500ml");
+
+        var client = factory.CreateClient();
+        client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue(
+            "Bearer",
+            UploadPipelineFactory.CreateToken("alice", "images.read", "viewer"));
+
+        using var response = await client.GetAsync($"/v1/images/{imageId}");
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        using var json = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
+        var root = json.RootElement;
+        Assert.Equal("Completed", root.GetProperty("status").GetString());
+
+        var detections = root.GetProperty("detections");
+        Assert.Equal(2, detections.GetArrayLength());
+        Assert.Equal("cup", detections[0].GetProperty("className").GetString());
+        Assert.Equal(0.95, detections[0].GetProperty("confidence").GetDouble());
+        Assert.Equal(10, detections[0].GetProperty("x").GetDouble());
+        Assert.Equal(20, detections[0].GetProperty("y").GetDouble());
+        Assert.Equal(100, detections[0].GetProperty("width").GetDouble());
+        Assert.Equal(150, detections[0].GetProperty("height").GetDouble());
+        Assert.Equal(0.81, detections[1].GetProperty("confidence").GetDouble());
+
+        Assert.Equal("LABEL 500ml", root.GetProperty("ocr").GetProperty("text").GetString());
     }
 
     private static ImageAnalyzedV1.Detection Cup(double confidence) =>

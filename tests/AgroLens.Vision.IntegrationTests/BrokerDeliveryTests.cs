@@ -39,7 +39,8 @@ public sealed class BrokerDeliveryTests(VisionContainersFixture containers)
         Assert.Equal(1, environment.Engine.DetectCalls);
         Assert.Equal(1, await environment.CountAnalysesAsync(imageId));
         Assert.Equal(1, await environment.CountInboxAsync(messageId));
-        Assert.Equal(1, await environment.CountOutboxAsync());
+        Assert.Equal(1, await CountStartedAsync(environment));
+        Assert.Equal(1, await CountFinalAsync(environment));
         await Eventually.UntilAsync(() => broker.CountAsync(Queue), count => count == 0, DefaultTimeout, "main queue drained");
     }
 
@@ -63,10 +64,13 @@ public sealed class BrokerDeliveryTests(VisionContainersFixture containers)
 
         Assert.True(second.Redelivered);
         Assert.Equal(MessageDispositionKind.Acked, second.Disposition.Kind);
-        Assert.Equal(2, environment.Engine.DetectCalls);
+        // The injected failure hits the Started commit, which runs before the engine, so the engine runs once in total.
+        Assert.Equal(1, environment.Engine.DetectCalls);
         Assert.Equal(1, await environment.CountAnalysesAsync(imageId));
         Assert.Equal(1, await environment.CountInboxAsync(messageId));
-        Assert.Equal(1, await environment.CountOutboxAsync());
+        Assert.Equal(1, await CountStartedAsync(environment));
+        Assert.Equal(1, await CountFinalAsync(environment));
+        await AssertStartedThenFinalAsync(environment, nameof(ImageAnalyzedV1));
     }
 
     [Fact]
@@ -119,7 +123,8 @@ public sealed class BrokerDeliveryTests(VisionContainersFixture containers)
         Assert.Equal(AnalysisStatus.Failed, analysis.Status);
         Assert.Equal(AnalysisFailureStage.Detect, analysis.FailureStage);
         Assert.Equal(1, await environment.CountOutboxAsync(nameof(ImageAnalysisFailedV1)));
-        Assert.Equal(1, await environment.CountOutboxAsync());
+        Assert.Equal(1, await CountFinalAsync(environment));
+        Assert.Equal(1, await CountStartedAsync(environment));
 
         var deadLettered = await broker.GetAsync(DeadLetterQueue);
         Assert.NotNull(deadLettered);
@@ -152,7 +157,8 @@ public sealed class BrokerDeliveryTests(VisionContainersFixture containers)
             await consumer.StopAsync(CancellationToken.None);
         }
 
-        Assert.Equal(4, environment.Engine.DetectCalls);
+        // Attempt 0 fails at the Started commit before the engine runs; attempts 1 to 3 run the engine.
+        Assert.Equal(3, environment.Engine.DetectCalls);
         Assert.Equal(0, await environment.CountAnalysesAsync(imageId));
         Assert.Equal(0, await environment.CountInboxAsync());
         Assert.Equal(0, await environment.CountOutboxAsync());
@@ -195,7 +201,8 @@ public sealed class BrokerDeliveryTests(VisionContainersFixture containers)
         Assert.Equal(2, environment.Engine.DetectCalls);
         Assert.Equal(1, await environment.CountAnalysesAsync(duplicatedImageId));
         Assert.Equal(2, await environment.CountInboxAsync());
-        Assert.Equal(2, await environment.CountOutboxAsync());
+        Assert.Equal(2, await CountStartedAsync(environment));
+        Assert.Equal(2, await CountFinalAsync(environment));
         Assert.Equal(2u, await broker.CountAsync(ProbeQueue));
 
         var imageIds = new List<Guid>();
@@ -210,5 +217,20 @@ public sealed class BrokerDeliveryTests(VisionContainersFixture containers)
 
         Assert.Contains(duplicatedImageId, imageIds);
         Assert.Contains(sentinelImageId, imageIds);
+    }
+
+    private static Task<int> CountStartedAsync(VisionTestEnvironment environment) =>
+        environment.CountOutboxAsync(nameof(ImageProcessingStartedV1));
+
+    private static Task<int> CountFinalAsync(VisionTestEnvironment environment) =>
+        environment.WithContextAsync(context =>
+            context.OutboxMessages.CountAsync(m => m.Type == nameof(ImageAnalyzedV1) || m.Type == nameof(ImageAnalysisFailedV1)));
+
+    private static async Task AssertStartedThenFinalAsync(VisionTestEnvironment environment, string finalType)
+    {
+        var types = await environment.WithContextAsync(context =>
+            context.OutboxMessages.OrderBy(m => m.OccurredAt).Select(m => m.Type).ToListAsync());
+
+        Assert.Equal([nameof(ImageProcessingStartedV1), finalType], types);
     }
 }

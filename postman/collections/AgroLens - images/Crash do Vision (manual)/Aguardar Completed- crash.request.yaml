@@ -1,0 +1,52 @@
+$kind: http-request
+name: "Aguardar Completed: crash"
+description: |-
+  Polling a cada 2 s, até 180 s, até Completed ou Failed. Após o docker kill e o docker start do Vision, a mensagem é reentregue e a análise deve terminar em Completed sem duplicar resultados.
+
+  Verificação manual complementar (o Newman não acessa o banco). Substitua <id> pelo valor de e2e_crash_id.
+
+  Banco da Vision: a análise não pode se repetir. A consulta deve retornar zero linhas (índice único ux_analyses_image_id):
+
+  docker exec agrolens-postgres-vision psql -U agrolens -d agrolens_vision -c "SELECT image_id, count(*) FROM analyses WHERE image_id = '<id>' GROUP BY image_id HAVING count(*) > 1;"
+
+  Banco do Images: uma linha de OCR por imagem (chave em image_id) e detections sem duplicação. Comparar com a Vision:
+
+  docker exec agrolens-postgres-images psql -U agrolens -d agrolens_images -c "SELECT (SELECT count(*) FROM image_ocr_results WHERE image_id = '<id>') AS ocr, (SELECT count(*) FROM image_detections WHERE image_id = '<id>') AS detections;"
+
+  docker exec agrolens-postgres-vision psql -U agrolens -d agrolens_vision -c "SELECT count(*) FROM detections d JOIN analyses a ON a.id = d.analysis_id WHERE a.image_id = '<id>';"
+
+  O valor de detections do Images deve ser igual ao da Vision, e ocr deve ser 1 para a foto com alvo.
+url: "{{gateway_base_url}}/images/v1/images/{{e2e_crash_id}}"
+method: GET
+headers:
+  Authorization: Bearer {{alice_token}}
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status 200', function () { pm.response.to.have.status(200); });
+      function buscarImagem(url, token) {
+          return new Promise(function (resolve, reject) {
+              pm.sendRequest({ url: url, method: 'GET', header: { Authorization: 'Bearer ' + token } }, function (err, res) {
+                  if (err) { return reject(err); }
+                  try { resolve(res.json()); } catch (e) { reject(e); }
+              });
+          });
+      }
+      async function aguardarStatusFinal(url, token, limiteMs) {
+          const fim = Date.now() + limiteMs;
+          let body = await buscarImagem(url, token);
+          while (body.status !== 'Completed' && body.status !== 'Failed' && Date.now() < fim) {
+              await new Promise(function (resolve) { setTimeout(resolve, 2000); });
+              body = await buscarImagem(url, token);
+          }
+          return body;
+      }
+      pm.test('status final Completed em até 180 s', async function () {
+          const token = pm.environment.get('alice_token');
+          if (!token) { throw new Error('alice_token ausente no environment: execute a collection auth antes'); }
+          const url = pm.environment.get('gateway_base_url') + '/images/v1/images/' + pm.collectionVariables.get('e2e_crash_id');
+          const body = await aguardarStatusFinal(url, token, 180000);
+          pm.expect(body.status).to.eql('Completed');
+      });
+    language: text/javascript
+order: 2000

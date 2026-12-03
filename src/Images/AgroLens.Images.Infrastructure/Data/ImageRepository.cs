@@ -42,7 +42,27 @@ internal sealed class ImageRepository(ImagesDbContext context) : IImageRepositor
 
     public async Task<Image?> GetByIdAsync(Guid id, CancellationToken ct)
     {
-        return await context.Images.AsNoTracking().FirstOrDefaultAsync(x => x.Id == id, ct);
+        var image = await context.Images.AsNoTracking().FirstOrDefaultAsync(x => x.Id == id, ct);
+        if (image is null)
+        {
+            return null;
+        }
+
+        var detections = await context.ImageDetections
+            .AsNoTracking()
+            .Where(d => d.ImageId == id)
+            .OrderBy(d => d.Id)
+            .Select(d => new Detection(d.ClassName, d.Confidence, d.X, d.Y, d.Width, d.Height))
+            .ToListAsync(ct);
+
+        var ocr = await context.ImageOcrResults
+            .AsNoTracking()
+            .Where(o => o.ImageId == id)
+            .Select(o => new OcrResult(o.Text, o.Languages, o.CreatedAt))
+            .FirstOrDefaultAsync(ct);
+
+        image.RestoreAnalysisResults(detections, ocr);
+        return image;
     }
 
     public async Task<Image?> GetForUpdateAsync(Guid id, CancellationToken ct)

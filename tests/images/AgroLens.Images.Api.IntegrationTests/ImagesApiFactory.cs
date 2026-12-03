@@ -1,9 +1,10 @@
+using System.Globalization;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using AgroLens.Images.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.DependencyInjection;
 using Testcontainers.PostgreSql;
+using Testcontainers.RabbitMq;
 using Xunit;
 
 namespace AgroLens.Images.Api.IntegrationTests;
@@ -22,6 +23,15 @@ public sealed class ImagesApiFactory : WebApplicationFactory<Program>, IAsyncLif
         .WithPassword("images_test_pw")
         .Build();
 
+    private const string RabbitUser = "agrolens";
+    private const string RabbitPassword = "agrolens_test_pw";
+
+    private readonly RabbitMqContainer _rabbit = new RabbitMqBuilder()
+        .WithImage("rabbitmq:3.13-management-alpine")
+        .WithUsername(RabbitUser)
+        .WithPassword(RabbitPassword)
+        .Build();
+
     /// <summary>
     /// Returns the connection string for the running container.
     /// Exposed so tests that stop the container can rebuild a client afterwards.
@@ -32,16 +42,27 @@ public sealed class ImagesApiFactory : WebApplicationFactory<Program>, IAsyncLif
 
     public async Task InitializeAsync()
     {
-        await _postgres.StartAsync();
-
-        using var scope = Services.CreateScope();
-        await scope.ServiceProvider.GetRequiredService<ImagesDbContext>().Database.MigrateAsync();
+        await Task.WhenAll(_postgres.StartAsync(), _rabbit.StartAsync());
+        await MigrateDatabaseAsync();
     }
 
     public new async Task DisposeAsync()
     {
         await _postgres.DisposeAsync();
         await base.DisposeAsync();
+        await _rabbit.DisposeAsync();
+    }
+
+    // Runs before the host starts: touching Services starts the hosted services, and
+    // OutboxPublisher queries outbox_messages as soon as it runs.
+    private async Task MigrateDatabaseAsync()
+    {
+        var options = new DbContextOptionsBuilder<ImagesDbContext>()
+            .UseNpgsql(_postgres.GetConnectionString())
+            .Options;
+
+        await using var context = new ImagesDbContext(options);
+        await context.Database.MigrateAsync();
     }
 
     // ── Helpers for failure-injection tests ───────────────────────────────────
@@ -65,6 +86,10 @@ public sealed class ImagesApiFactory : WebApplicationFactory<Program>, IAsyncLif
         // UseSetting is visible while Program reads configuration eagerly;
         // ConfigureAppConfiguration would only apply after AddInfrastructure ran.
         builder.UseSetting("ConnectionStrings:Images", _postgres.GetConnectionString());
+        builder.UseSetting("RabbitMq:Host", _rabbit.Hostname);
+        builder.UseSetting("RabbitMq:Port", _rabbit.GetMappedPublicPort(5672).ToString(CultureInfo.InvariantCulture));
+        builder.UseSetting("RabbitMq:Username", RabbitUser);
+        builder.UseSetting("RabbitMq:Password", RabbitPassword);
 
         // Use the Test environment so the app doesn't try to talk to any
         // real infrastructure that isn't present in CI.

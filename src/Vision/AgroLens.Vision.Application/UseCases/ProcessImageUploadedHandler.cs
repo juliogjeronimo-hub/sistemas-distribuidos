@@ -32,6 +32,16 @@ public sealed class ProcessImageUploadedHandler(
             return AnalysisOutcome.ImageAlreadyAnalyzed();
         }
 
+        // Only the first delivery announces the start; retries would send a second Started for the same image.
+        if (command.Attempt == 0)
+        {
+            var started = await recorder.RecordStartedAsync(command, ct);
+            if (started.IsFailure)
+            {
+                return started.Error;
+            }
+        }
+
         var analysis = await analyzer.HandleAsync(
             new AnalyzeImageCommand(command.MessageId, command.ImageId, command.StorageKey, command.CorrelationId, command.Attempt),
             ct);

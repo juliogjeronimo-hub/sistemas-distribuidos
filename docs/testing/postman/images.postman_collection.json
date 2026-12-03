@@ -1015,6 +1015,399 @@
           }
         }
       ]
+    },
+    {
+      "name": "Pipeline de análise E2E (task 06)",
+      "description": "Depende de a Vision estar no ar: o Images só grava o arquivo e publica ImageUploadedV1; a análise (YOLO e Tesseract) acontece na Vision. Cada espera tem limite de 120 s e usa o token de alice (viewer) pelo environment.",
+      "item": [
+        {
+          "name": "Upload foto com alvo",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 202', function () { pm.response.to.have.status(202); });",
+                  "const body = pm.response.json();",
+                  "pm.test('Corpo {id, status: Pending}', function () {",
+                  "    pm.expect(body.id).to.be.a('string').and.not.empty;",
+                  "    pm.expect(body.status).to.eql('Pending');",
+                  "});",
+                  "pm.collectionVariables.set('e2e_target_id', body.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{bob_token}}"
+              }
+            ],
+            "url": "{{gateway_base_url}}/images/v1/images",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": "files/e2e/cup-with-target.jpg"
+                },
+                {
+                  "key": "capturedAt",
+                  "value": "{{$isoTimestamp}}",
+                  "type": "text"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Upload foto sem alvo",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 202', function () { pm.response.to.have.status(202); });",
+                  "const body = pm.response.json();",
+                  "pm.test('Corpo {id, status: Pending}', function () {",
+                  "    pm.expect(body.id).to.be.a('string').and.not.empty;",
+                  "    pm.expect(body.status).to.eql('Pending');",
+                  "});",
+                  "pm.collectionVariables.set('e2e_notarget_id', body.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{bob_token}}"
+              }
+            ],
+            "url": "{{gateway_base_url}}/images/v1/images",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": "files/e2e/dog-no-target.png"
+                },
+                {
+                  "key": "capturedAt",
+                  "value": "{{$isoTimestamp}}",
+                  "type": "text"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Aguardar Completed: foto com alvo",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', function () { pm.response.to.have.status(200); });",
+                  "function buscarImagem(url, token) {",
+                  "    return new Promise(function (resolve, reject) {",
+                  "        pm.sendRequest({ url: url, method: 'GET', header: { Authorization: 'Bearer ' + token } }, function (err, res) {",
+                  "            if (err) { return reject(err); }",
+                  "            try { resolve(res.json()); } catch (e) { reject(e); }",
+                  "        });",
+                  "    });",
+                  "}",
+                  "async function aguardarStatusFinal(url, token, limiteMs) {",
+                  "    const fim = Date.now() + limiteMs;",
+                  "    let body = await buscarImagem(url, token);",
+                  "    while (body.status !== 'Completed' && body.status !== 'Failed' && Date.now() < fim) {",
+                  "        await new Promise(function (resolve) { setTimeout(resolve, 2000); });",
+                  "        body = await buscarImagem(url, token);",
+                  "    }",
+                  "    return body;",
+                  "}",
+                  "pm.test('status final Completed em até 120 s', async function () {",
+                  "    const token = pm.environment.get('alice_token');",
+                  "    if (!token) { throw new Error('alice_token ausente no environment: execute a collection auth antes'); }",
+                  "    const url = pm.environment.get('gateway_base_url') + '/images/v1/images/' + pm.collectionVariables.get('e2e_target_id');",
+                  "    const body = await aguardarStatusFinal(url, token, 120000);",
+                  "    pm.expect(body.status).to.eql('Completed');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{alice_token}}"
+              }
+            ],
+            "url": "{{gateway_base_url}}/images/v1/images/{{e2e_target_id}}",
+            "description": "Polling a cada 2 s, até 120 s, até Completed ou Failed.\n\nVerificação manual complementar (o Newman não acessa o banco). Substitua <id> pelo valor de e2e_target_id:\n\ndocker exec agrolens-postgres-images psql -U agrolens -d agrolens_images -c \"SELECT (SELECT count(*) FROM image_ocr_results WHERE image_id = '<id>') AS ocr, (SELECT count(*) FROM image_detections WHERE image_id = '<id>') AS detections;\"\n\nEsperado para a foto com alvo: ocr = 1 e detections >= 1 (tabela image_ocr_results tem chave em image_id)."
+          }
+        },
+        {
+          "name": "Aguardar Completed: foto sem alvo",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', function () { pm.response.to.have.status(200); });",
+                  "function buscarImagem(url, token) {",
+                  "    return new Promise(function (resolve, reject) {",
+                  "        pm.sendRequest({ url: url, method: 'GET', header: { Authorization: 'Bearer ' + token } }, function (err, res) {",
+                  "            if (err) { return reject(err); }",
+                  "            try { resolve(res.json()); } catch (e) { reject(e); }",
+                  "        });",
+                  "    });",
+                  "}",
+                  "async function aguardarStatusFinal(url, token, limiteMs) {",
+                  "    const fim = Date.now() + limiteMs;",
+                  "    let body = await buscarImagem(url, token);",
+                  "    while (body.status !== 'Completed' && body.status !== 'Failed' && Date.now() < fim) {",
+                  "        await new Promise(function (resolve) { setTimeout(resolve, 2000); });",
+                  "        body = await buscarImagem(url, token);",
+                  "    }",
+                  "    return body;",
+                  "}",
+                  "pm.test('status final Completed em até 120 s', async function () {",
+                  "    const token = pm.environment.get('alice_token');",
+                  "    if (!token) { throw new Error('alice_token ausente no environment: execute a collection auth antes'); }",
+                  "    const url = pm.environment.get('gateway_base_url') + '/images/v1/images/' + pm.collectionVariables.get('e2e_notarget_id');",
+                  "    const body = await aguardarStatusFinal(url, token, 120000);",
+                  "    pm.expect(body.status).to.eql('Completed');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{alice_token}}"
+              }
+            ],
+            "url": "{{gateway_base_url}}/images/v1/images/{{e2e_notarget_id}}",
+            "description": "Polling a cada 2 s, até 120 s, até Completed ou Failed.\n\nVerificação manual complementar (o Newman não acessa o banco). Substitua <id> pelo valor de e2e_notarget_id:\n\ndocker exec agrolens-postgres-images psql -U agrolens -d agrolens_images -c \"SELECT (SELECT count(*) FROM image_ocr_results WHERE image_id = '<id>') AS ocr, (SELECT count(*) FROM image_detections WHERE image_id = '<id>') AS detections;\"\n\nEsperado para a foto sem alvo: ocr = 0 (nenhuma linha de OCR)."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Arquivo corrompido (manual)",
+      "description": "Fora do run-newman.bat. Falha em Decode, coberta pelos testes automatizados. Execute manualmente depois do upload de files/e2e/corrupt-decode.jpg e verifique o status Failed.",
+      "item": [
+        {
+          "name": "Upload arquivo corrompido",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 202', function () { pm.response.to.have.status(202); });",
+                  "const body = pm.response.json();",
+                  "pm.test('Corpo {id, status: Pending}', function () {",
+                  "    pm.expect(body.id).to.be.a('string').and.not.empty;",
+                  "    pm.expect(body.status).to.eql('Pending');",
+                  "});",
+                  "pm.collectionVariables.set('e2e_corrupt_id', body.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{bob_token}}"
+              }
+            ],
+            "url": "{{gateway_base_url}}/images/v1/images",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": "files/e2e/corrupt-decode.jpg"
+                },
+                {
+                  "key": "capturedAt",
+                  "value": "{{$isoTimestamp}}",
+                  "type": "text"
+                }
+              ]
+            },
+            "description": "O upload deve ser aceito porque a validação do Images só checa o cabeçalho JPEG. A falha ocorre na Vision, na etapa Decode (enum AnalysisFailureStage). O estado final é verificado em 'Aguardar Failed: arquivo corrompido'."
+          }
+        },
+        {
+          "name": "Aguardar Failed: arquivo corrompido",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', function () { pm.response.to.have.status(200); });",
+                  "function buscarImagem(url, token) {",
+                  "    return new Promise(function (resolve, reject) {",
+                  "        pm.sendRequest({ url: url, method: 'GET', header: { Authorization: 'Bearer ' + token } }, function (err, res) {",
+                  "            if (err) { return reject(err); }",
+                  "            try { resolve(res.json()); } catch (e) { reject(e); }",
+                  "        });",
+                  "    });",
+                  "}",
+                  "async function aguardarStatusFinal(url, token, limiteMs) {",
+                  "    const fim = Date.now() + limiteMs;",
+                  "    let body = await buscarImagem(url, token);",
+                  "    while (body.status !== 'Completed' && body.status !== 'Failed' && Date.now() < fim) {",
+                  "        await new Promise(function (resolve) { setTimeout(resolve, 2000); });",
+                  "        body = await buscarImagem(url, token);",
+                  "    }",
+                  "    return body;",
+                  "}",
+                  "pm.test('status final Failed em até 120 s', async function () {",
+                  "    const token = pm.environment.get('alice_token');",
+                  "    if (!token) { throw new Error('alice_token ausente no environment: execute a collection auth antes'); }",
+                  "    const url = pm.environment.get('gateway_base_url') + '/images/v1/images/' + pm.collectionVariables.get('e2e_corrupt_id');",
+                  "    const body = await aguardarStatusFinal(url, token, 120000);",
+                  "    pm.expect(body.status).to.eql('Failed');",
+                  "    const erro = body.processingError;",
+                  "    if (erro !== undefined && erro !== null) { pm.expect(erro).to.be.a('string').and.not.empty; }",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{alice_token}}"
+              }
+            ],
+            "url": "{{gateway_base_url}}/images/v1/images/{{e2e_corrupt_id}}",
+            "description": "Polling a cada 2 s, até 120 s, até Completed ou Failed. Asserta status final Failed. O campo processingError só é verificado se a resposta trouxer valor (ImageDto).\n\nVerificação manual complementar (o Newman não acessa o banco). Substitua <id> pelo valor de e2e_corrupt_id:\n\ndocker exec agrolens-postgres-images psql -U agrolens -d agrolens_images -c \"SELECT status, processing_error, (SELECT count(*) FROM image_ocr_results WHERE image_id = '<id>') AS ocr, (SELECT count(*) FROM image_detections WHERE image_id = '<id>') AS detections FROM images WHERE id = '<id>';\"\n\nEsperado: status Failed, ocr = 0 e detections = 0.\n\nA causa é verificada na Vision (tabela analyses, colunas failure_stage e failure_reason):\n\ndocker exec agrolens-postgres-vision psql -U agrolens -d agrolens_vision -c \"SELECT status, failure_stage, failure_reason FROM analyses WHERE image_id = '<id>';\"\n\nEsperado: failure_stage = Decode."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Crash do Vision (manual)",
+      "description": "Antes: garanta que o compose está no ar. Passos: (1) rodar o request 'Upload para crash'; (2) executar 'docker kill agrolens-vision' logo após o upload; (3) executar 'docker start agrolens-vision'; (4) rodar 'Aguardar Completed: crash' até Completed. Fora do run-newman.bat, porque depende de derrubar o container do Vision.",
+      "item": [
+        {
+          "name": "Upload para crash",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 202', function () { pm.response.to.have.status(202); });",
+                  "const body = pm.response.json();",
+                  "pm.collectionVariables.set('e2e_crash_id', body.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{bob_token}}"
+              }
+            ],
+            "url": "{{gateway_base_url}}/images/v1/images",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": "files/e2e/cup-with-target.jpg"
+                },
+                {
+                  "key": "capturedAt",
+                  "value": "{{$isoTimestamp}}",
+                  "type": "text"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Aguardar Completed: crash",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', function () { pm.response.to.have.status(200); });",
+                  "function buscarImagem(url, token) {",
+                  "    return new Promise(function (resolve, reject) {",
+                  "        pm.sendRequest({ url: url, method: 'GET', header: { Authorization: 'Bearer ' + token } }, function (err, res) {",
+                  "            if (err) { return reject(err); }",
+                  "            try { resolve(res.json()); } catch (e) { reject(e); }",
+                  "        });",
+                  "    });",
+                  "}",
+                  "async function aguardarStatusFinal(url, token, limiteMs) {",
+                  "    const fim = Date.now() + limiteMs;",
+                  "    let body = await buscarImagem(url, token);",
+                  "    while (body.status !== 'Completed' && body.status !== 'Failed' && Date.now() < fim) {",
+                  "        await new Promise(function (resolve) { setTimeout(resolve, 2000); });",
+                  "        body = await buscarImagem(url, token);",
+                  "    }",
+                  "    return body;",
+                  "}",
+                  "pm.test('status final Completed em até 180 s', async function () {",
+                  "    const token = pm.environment.get('alice_token');",
+                  "    if (!token) { throw new Error('alice_token ausente no environment: execute a collection auth antes'); }",
+                  "    const url = pm.environment.get('gateway_base_url') + '/images/v1/images/' + pm.collectionVariables.get('e2e_crash_id');",
+                  "    const body = await aguardarStatusFinal(url, token, 180000);",
+                  "    pm.expect(body.status).to.eql('Completed');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{alice_token}}"
+              }
+            ],
+            "url": "{{gateway_base_url}}/images/v1/images/{{e2e_crash_id}}",
+            "description": "Polling a cada 2 s, até 180 s, até Completed ou Failed. Após o docker kill e o docker start do Vision, a mensagem é reentregue e a análise deve terminar em Completed sem duplicar resultados.\n\nVerificação manual complementar (o Newman não acessa o banco). Substitua <id> pelo valor de e2e_crash_id.\n\nBanco da Vision: a análise não pode se repetir. A consulta deve retornar zero linhas (índice único ux_analyses_image_id):\n\ndocker exec agrolens-postgres-vision psql -U agrolens -d agrolens_vision -c \"SELECT image_id, count(*) FROM analyses WHERE image_id = '<id>' GROUP BY image_id HAVING count(*) > 1;\"\n\nBanco do Images: uma linha de OCR por imagem (chave em image_id) e detections sem duplicação. Comparar com a Vision:\n\ndocker exec agrolens-postgres-images psql -U agrolens -d agrolens_images -c \"SELECT (SELECT count(*) FROM image_ocr_results WHERE image_id = '<id>') AS ocr, (SELECT count(*) FROM image_detections WHERE image_id = '<id>') AS detections;\"\n\ndocker exec agrolens-postgres-vision psql -U agrolens -d agrolens_vision -c \"SELECT count(*) FROM detections d JOIN analyses a ON a.id = d.analysis_id WHERE a.image_id = '<id>';\"\n\nO valor de detections do Images deve ser igual ao da Vision, e ocr deve ser 1 para a foto com alvo."
+          }
+        }
+      ]
     }
   ]
 }

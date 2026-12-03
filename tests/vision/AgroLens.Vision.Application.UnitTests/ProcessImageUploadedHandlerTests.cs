@@ -28,14 +28,13 @@ public sealed class ProcessImageUploadedHandlerTests
         Assert.Equal(AnalysisOutcomeKind.Completed, result.Value.Kind);
         var analysis = Assert.Single(fixture.Analyses.Analyses);
         Assert.Equal(analysis.Id, result.Value.AnalysisId);
-        Assert.Equal((1, 1, 1), Assert.Single(fixture.Unit.Commits));
+        Assert.Equal(new[] { (0, 0, 1), (1, 1, 2) }, fixture.Unit.Commits);
 
         var inboxMessage = Assert.Single(fixture.Inbox.Messages);
         Assert.Equal(command.MessageId, inboxMessage.MessageId);
         Assert.Equal(VisionConsumers.ImageUploaded, inboxMessage.Consumer);
 
-        var outbox = Assert.Single(fixture.Outbox.Messages);
-        Assert.Equal(nameof(ImageAnalyzedV1), outbox.Type);
+        var outbox = fixture.Outbox.Messages.Single(message => message.Type == nameof(ImageAnalyzedV1));
         Assert.Equal(command.MessageId.ToString(), outbox.CausationId);
         Assert.Equal(command.CorrelationId, outbox.CorrelationId);
         var payload = JsonSerializer.Deserialize<ImageAnalyzedV1>(outbox.Payload, JsonOptions);
@@ -44,6 +43,57 @@ public sealed class ProcessImageUploadedHandlerTests
         Assert.Equal(command.ImageId, payload.ImageId);
         Assert.Equal("LOTE 42", payload.OcrText);
         Assert.Equal("cup", Assert.Single(payload.Detections).ClassName);
+    }
+
+    [Fact]
+    public async Task HandleAsync_FirstDelivery_PublishesStartedBeforeEngineAndBeforeFinalResult()
+    {
+        var fixture = new ProcessingFixture();
+        fixture.Harness.Detector.Behavior = _ => Task.FromResult(Result.Success<IReadOnlyList<RawDetection>>(
+            [new RawDetection("cup", 0.91, 10, 20, 30, 40)]));
+        var detectorCallsAtStartedCommit = -1;
+        fixture.Unit.Behavior = commitNumber =>
+        {
+            if (commitNumber == 1)
+            {
+                detectorCallsAtStartedCommit = fixture.Harness.Detector.Calls;
+            }
+
+            return Result.Success();
+        };
+        var command = ProcessingFixture.Command();
+
+        await fixture.Handler.HandleAsync(command);
+
+        Assert.Equal(0, detectorCallsAtStartedCommit);
+        Assert.Equal(2, fixture.Outbox.Messages.Count);
+        var started = fixture.Outbox.Messages[0];
+        var final = fixture.Outbox.Messages[1];
+        Assert.Equal(nameof(ImageProcessingStartedV1), started.Type);
+        Assert.Equal(nameof(ImageAnalyzedV1), final.Type);
+        Assert.NotEqual(started.MessageId, final.MessageId);
+        Assert.Equal(command.MessageId.ToString(), started.CausationId);
+        Assert.Equal(command.CorrelationId, started.CorrelationId);
+        Assert.Equal("vision", started.Producer);
+        var payload = JsonSerializer.Deserialize<ImageProcessingStartedV1>(started.Payload, JsonOptions);
+        Assert.NotNull(payload);
+        Assert.Equal(command.ImageId, payload.ImageId);
+        Assert.Equal(fixture.Harness.Time.GetUtcNow(), payload.StartedAt);
+    }
+
+    [Fact]
+    public async Task HandleAsync_RetryAttempt_DoesNotPublishStarted()
+    {
+        var fixture = new ProcessingFixture();
+        fixture.Harness.Detector.Behavior = _ => Task.FromResult(Result.Success<IReadOnlyList<RawDetection>>(
+            [new RawDetection("cup", 0.91, 10, 20, 30, 40)]));
+
+        var result = await fixture.Handler.HandleAsync(ProcessingFixture.Command(attempt: 1));
+
+        Assert.Equal(AnalysisOutcomeKind.Completed, result.Value.Kind);
+        Assert.Equal(new[] { (1, 1, 1) }, fixture.Unit.Commits);
+        var outbox = Assert.Single(fixture.Outbox.Messages);
+        Assert.Equal(nameof(ImageAnalyzedV1), outbox.Type);
     }
 
     [Fact]
@@ -85,7 +135,9 @@ public sealed class ProcessImageUploadedHandlerTests
         Assert.Equal(AnalysisOutcomeKind.ImageAlreadyAnalyzed, secondResult.Value.Kind);
         Assert.Equal(1, fixture.Harness.Detector.Calls);
         Assert.Single(fixture.Analyses.Analyses);
-        Assert.Single(fixture.Outbox.Messages);
+        Assert.Equal(
+            [nameof(ImageProcessingStartedV1), nameof(ImageAnalyzedV1)],
+            fixture.Outbox.Messages.Select(message => message.Type).ToList());
         Assert.Equal(
             [first.MessageId, second.MessageId],
             fixture.Inbox.Messages.Select(message => message.MessageId).ToList());
@@ -95,7 +147,9 @@ public sealed class ProcessImageUploadedHandlerTests
     public async Task HandleAsync_UniqueIndexRejectsConcurrentAnalysis_ReturnsImageAlreadyAnalyzed()
     {
         var fixture = new ProcessingFixture();
-        fixture.Unit.Behavior = () => Result.Failure(AnalysisErrors.ImageAlreadyAnalyzed());
+        fixture.Unit.Behavior = commitNumber => commitNumber == 1
+            ? Result.Success()
+            : Result.Failure(AnalysisErrors.ImageAlreadyAnalyzed());
 
         var result = await fixture.Handler.HandleAsync(ProcessingFixture.Command());
 
@@ -105,7 +159,7 @@ public sealed class ProcessImageUploadedHandlerTests
     }
 
     [Fact]
-    public async Task HandleAsync_TransientFailure_RecordsNothingSoRedeliveryRunsAgain()
+    public async Task HandleAsync_TransientFailure_RecordsOnlyStartedSoRedeliveryRunsAgain()
     {
         var fixture = new ProcessingFixture();
         fixture.Harness.Detector.Behavior = _ => Task.FromResult(
@@ -116,8 +170,8 @@ public sealed class ProcessImageUploadedHandlerTests
         Assert.Equal(AnalysisOutcomeKind.RetryRequested, result.Value.Kind);
         Assert.Empty(fixture.Analyses.Analyses);
         Assert.Empty(fixture.Inbox.Messages);
-        Assert.Empty(fixture.Outbox.Messages);
-        Assert.Empty(fixture.Unit.Commits);
+        Assert.Equal(nameof(ImageProcessingStartedV1), Assert.Single(fixture.Outbox.Messages).Type);
+        Assert.Equal(new[] { (0, 0, 1) }, fixture.Unit.Commits);
     }
 
     [Fact]
@@ -130,10 +184,9 @@ public sealed class ProcessImageUploadedHandlerTests
         var result = await fixture.Handler.HandleAsync(command);
 
         Assert.Equal(AnalysisOutcomeKind.Failed, result.Value.Kind);
-        Assert.Equal((1, 1, 1), Assert.Single(fixture.Unit.Commits));
+        Assert.Equal(new[] { (0, 0, 1), (1, 1, 2) }, fixture.Unit.Commits);
         Assert.Equal(command.MessageId, Assert.Single(fixture.Inbox.Messages).MessageId);
-        var outbox = Assert.Single(fixture.Outbox.Messages);
-        Assert.Equal(nameof(ImageAnalysisFailedV1), outbox.Type);
+        var outbox = fixture.Outbox.Messages.Single(message => message.Type == nameof(ImageAnalysisFailedV1));
         var payload = JsonSerializer.Deserialize<ImageAnalysisFailedV1>(outbox.Payload, JsonOptions);
         Assert.NotNull(payload);
         Assert.Equal(nameof(AnalysisFailureStage.Load), payload.Stage);

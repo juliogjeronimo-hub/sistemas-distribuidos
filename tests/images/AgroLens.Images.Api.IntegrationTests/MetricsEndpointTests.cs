@@ -12,6 +12,9 @@ namespace AgroLens.Images.Api.IntegrationTests;
 public sealed class MetricsEndpointTests(ImagesApiFactory factory)
     : IClassFixture<ImagesApiFactory>
 {
+    private static readonly TimeSpan MetricsTimeout = TimeSpan.FromSeconds(10);
+    private static readonly TimeSpan MetricsPollInterval = TimeSpan.FromMilliseconds(200);
+
     private readonly HttpClient _client = factory.CreateClient();
 
     [Fact]
@@ -49,13 +52,37 @@ public sealed class MetricsEndpointTests(ImagesApiFactory factory)
         // have a sample to report. /health/live has no external dependency.
         await _client.GetAsync("/health/live");
 
-        // Act
-        var response = await _client.GetAsync("/metrics");
-        var body = await response.Content.ReadAsStringAsync();
+        // Act — the histogram is recorded after the response is written, so the first scrape may precede it.
+        var body = await ScrapeUntilContainsAsync("http_server_request_duration");
 
         // Assert — the ASP.NET Core instrumentation must emit the standard
         // http.server.request.duration metric (OTEL semantic conventions).
-        Assert.Contains("http_server_request_duration", body, StringComparison.OrdinalIgnoreCase);
+        var httpServerLines = body
+            .Split('\n')
+            .Select(line => line.Trim())
+            .Where(line => line.StartsWith("http_server_", StringComparison.Ordinal))
+            .ToList();
+        Assert.True(
+            body.Contains("http_server_request_duration", StringComparison.OrdinalIgnoreCase),
+            $"Metric 'http_server_request_duration' not found after {MetricsTimeout.TotalSeconds:0}s. " +
+            $"http_server_ lines found ({httpServerLines.Count}): [{string.Join(" | ", httpServerLines)}]");
+    }
+
+    private async Task<string> ScrapeUntilContainsAsync(string metricName)
+    {
+        var deadline = TimeProvider.System.GetUtcNow() + MetricsTimeout;
+        while (true)
+        {
+            var response = await _client.GetAsync("/metrics");
+            var body = await response.Content.ReadAsStringAsync();
+            if (body.Contains(metricName, StringComparison.OrdinalIgnoreCase)
+                || TimeProvider.System.GetUtcNow() >= deadline)
+            {
+                return body;
+            }
+
+            await Task.Delay(MetricsPollInterval);
+        }
     }
 
     [Fact]

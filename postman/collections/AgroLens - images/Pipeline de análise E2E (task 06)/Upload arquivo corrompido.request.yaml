@@ -1,0 +1,28 @@
+$kind: http-request
+description: "O upload deve ser aceito porque a validação do Images só checa o cabeçalho JPEG. A falha ocorre na Vision, na etapa Decode (enum AnalysisFailureStage). O estado final é verificado em 'Aguardar Failed: arquivo corrompido'."
+url: "{{gateway_base_url}}/images/v1/images"
+method: POST
+headers:
+  Authorization: Bearer {{bob_token}}
+body:
+  type: formdata
+  content:
+    - type: file
+      key: file
+      src:
+        - files/e2e/corrupt-decode.jpg
+    - type: text
+      key: capturedAt
+      value: "{{$isoTimestamp}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status 202', function () { pm.response.to.have.status(202); });
+      const body = pm.response.json();
+      pm.test('Corpo {id, status: Pending}', function () {
+          pm.expect(body.id).to.be.a('string').and.not.empty;
+          pm.expect(body.status).to.eql('Pending');
+      });
+      pm.collectionVariables.set('e2e_corrupt_id', body.id);
+    language: text/javascript
+order: 3000

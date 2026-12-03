@@ -1,0 +1,12 @@
+  Determinando os projetos a serem restaurados...
+  Todos os projetos estão atualizados para restauração.
+  AgroLens.BuildingBlocks.Contracts -> C:\Documents\Repositorios\sistemas-distribuidos\src\building-blocks\AgroLens.BuildingBlocks.Contracts\bin\Debug\net10.0\AgroLens.BuildingBlocks.Contracts.dll
+  AgroLens.Vision.Domain -> C:\Documents\Repositorios\sistemas-distribuidos\src\Vision\AgroLens.Vision.Domain\bin\Debug\net10.0\AgroLens.Vision.Domain.dll
+  AgroLens.BuildingBlocks.Messaging -> C:\Documents\Repositorios\sistemas-distribuidos\src\building-blocks\AgroLens.BuildingBlocks.Messaging\bin\Debug\net10.0\AgroLens.BuildingBlocks.Messaging.dll
+  AgroLens.Vision.Application -> C:\Documents\Repositorios\sistemas-distribuidos\src\Vision\AgroLens.Vision.Application\bin\Debug\net10.0\AgroLens.Vision.Application.dll
+  AgroLens.Vision.Application.UnitTests -> C:\Documents\Repositorios\sistemas-distribuidos\tests\vision\AgroLens.Vision.Application.UnitTests\bin\Debug\net10.0\AgroLens.Vision.Application.UnitTests.dll
+Execução de teste para C:\Documents\Repositorios\sistemas-distribuidos\tests\vision\AgroLens.Vision.Application.UnitTests\bin\Debug\net10.0\AgroLens.Vision.Application.UnitTests.dll (.NETCoreApp,Version=v10.0)
+1 arquivos de teste no total corresponderam ao padrão especificado.
+
+Aprovado!  – Com falha:     0, Aprovado:    53, Ignorado:     0, Total:    53, Duração: 232 ms - AgroLens.Vision.Application.UnitTests.dll (net10.0)
+EXIT=0 
