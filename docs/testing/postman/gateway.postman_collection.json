@@ -63,7 +63,30 @@
         "method": "GET",
         "header": [],
         "url": "{{gateway_base_url}}/app/index.html",
-        "description": "O Gateway usa UseStaticFiles sem UseDefaultFiles, por isso o arquivo é pedido explicitamente."
+        "description": "Pede o arquivo explicitamente. Desde a spec 08 o Gateway usa UseDefaultFiles, então /app/ também serve o index.html (request 3a)."
+      }
+    },
+    {
+      "name": "3a. GET /app/ anônimo",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('Content-Type text/html', function () {",
+              "    pm.expect(pm.response.headers.get('Content-Type')).to.include('text/html');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{gateway_base_url}}/app/",
+        "description": "Destino do redirect após o login (REDIRECT_URI do app.js). UseDefaultFiles antes de UseStaticFiles serve o index.html."
       }
     },
     {
