@@ -77,7 +77,7 @@ Legenda: `[ ]` pendente · `[x]` concluída · `[!]` bloqueada
   - *Checagem:* `dotnet test AgroLens.slnx` passa.
   - Commit: `test(monitoring): adiciona testes de falha parcial e arquitetura`
 
-- [~] **10. ADR 0012** _(Requisitos: 1, 3)_
+- [x] **10. ADR 0012** _(Requisitos: 1, 3)_
   - `docs/adr/0012-consulta-por-composicao.md`.
   - *Checagem:* `Test-Path docs/adr/0012-consulta-por-composicao.md`.
   - Commit: `docs(adr): registra consulta integrada por composicao`
@@ -98,3 +98,4 @@ Legenda: `[ ]` pendente · `[x]` concluída · `[!]` bloqueada
 | Data/hora | Tarefa | Situação | Observação |
 |---|---|---|---|
 | 2026-11 | 9 | concluída | `AgroLens.Monitoring.Api.IntegrationTests` 9/9 e `AgroLens.Monitoring.Architecture.Tests` 8/8 executados por projeto. `dotnet test AgroLens.slnx` passa, mas `dotnet sln list` mostra só 5 projetos: os `<Folder>` aninhados do `.slnx` são ignorados pelo SDK (defeito anterior, não corrigido aqui). Sem rota HTTP nova: nenhuma collection Postman a criar. |
+| 2026-12-03 | 10 | concluída | `docs/adr/0012-consulta-por-composicao.md` criado no formato dos ADRs 0010/0011; `docs/adr/` não tem índice. Sem superfície HTTP: nenhuma collection Postman a criar. |
