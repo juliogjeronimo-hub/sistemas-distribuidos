@@ -1,4 +1,5 @@
 using AgroLens.BuildingBlocks.Auth;
+using AgroLens.Monitoring.Api.Endpoints;
 using AgroLens.Monitoring.Api.Http;
 using AgroLens.Monitoring.Application.Abstractions;
 using AgroLens.Monitoring.Application.DependencyInjection;
@@ -27,6 +28,8 @@ app.UseAuthorization();
 
 app.MapHealthChecks("/health/live", new HealthCheckOptions { Predicate = _ => false });
 app.MapHealthChecks("/health/ready");
+
+app.MapTimelineEndpoints();
 
 app.Run();
 

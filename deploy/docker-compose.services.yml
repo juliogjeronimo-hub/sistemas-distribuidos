@@ -191,6 +191,37 @@ services:
     mem_limit: 256m
     restart: unless-stopped
 
+  # ─── Monitoring ──────────────────────────────────────────────────────────
+  # Composes Climate and Images into the /v1/timeline view. Stateless: no
+  # database. Source timeouts degrade the response instead of failing it, so
+  # it does not wait for Climate or Images to be healthy before starting.
+  monitoring:
+    build:
+      context: ../
+      dockerfile: src/Monitoring/AgroLens.Monitoring.Api/Dockerfile
+    container_name: agrolens-monitoring
+    environment:
+      Auth:ValidIssuer: "http://keycloak:8080/realms/agrolens"
+      Auth:Audience: "agrolens-api"
+      Auth:RequireHttpsMetadata: "false"
+      ASPNETCORE_ENVIRONMENT: "Development"
+      Monitoring:ClimateBaseUrl: "http://climate:8080"
+      Monitoring:ImagesBaseUrl: "http://images:8080"
+    networks:
+      - internal
+    depends_on:
+      keycloak:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/health/ready"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+    cpus: "0.5"
+    mem_limit: 256m
+    restart: unless-stopped
+
   # ─── Vision Worker ────────────────────────────────────────────────────────
   # Background worker that consumes ImageUploadedV1 events, runs YOLO and
   # Tesseract, and publishes analysis results (ImageAnalyzedV1 or
