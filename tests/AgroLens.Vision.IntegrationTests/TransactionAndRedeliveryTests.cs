@@ -1,3 +1,4 @@
+using AgroLens.BuildingBlocks.Contracts;
 using AgroLens.Vision.Application;
 using AgroLens.Vision.Application.Abstractions;
 using AgroLens.Vision.Application.Ports;
@@ -31,8 +32,9 @@ public sealed class TransactionAndRedeliveryTests(VisionContainersFixture contai
         Assert.Equal("LOTE 42", analysis.Ocr?.Text);
 
         Assert.Equal(1, await environment.CountInboxAsync(command.MessageId));
-        var outbox = await environment.WithContextAsync(context => context.OutboxMessages.SingleAsync());
-        Assert.Equal("ImageAnalyzedV1", outbox.Type);
+        await AssertStartedThenFinalAsync(environment, nameof(ImageAnalyzedV1));
+        var outbox = await environment.WithContextAsync(context =>
+            context.OutboxMessages.SingleAsync(m => m.Type == nameof(ImageAnalyzedV1)));
         Assert.Contains(command.MessageId.ToString(), outbox.Headers, StringComparison.Ordinal);
         Assert.Null(outbox.ProcessedAt);
     }
@@ -51,7 +53,8 @@ public sealed class TransactionAndRedeliveryTests(VisionContainersFixture contai
         Assert.Equal(1, environment.Engine.DetectCalls);
         Assert.Equal(1, await environment.CountAnalysesAsync(command.ImageId));
         Assert.Equal(1, await environment.CountInboxAsync(command.MessageId));
-        Assert.Equal(1, await environment.CountOutboxAsync());
+        Assert.Equal(1, await CountStartedAsync(environment));
+        Assert.Equal(1, await CountFinalAsync(environment));
     }
 
     [Fact]
@@ -69,7 +72,8 @@ public sealed class TransactionAndRedeliveryTests(VisionContainersFixture contai
         Assert.Equal(AnalysisOutcomeKind.ImageAlreadyAnalyzed, secondResult.Value.Kind);
         Assert.Equal(1, environment.Engine.DetectCalls);
         Assert.Equal(1, await environment.CountAnalysesAsync(imageId));
-        Assert.Equal(1, await environment.CountOutboxAsync());
+        Assert.Equal(1, await CountStartedAsync(environment));
+        Assert.Equal(1, await CountFinalAsync(environment));
         Assert.Equal(1, await environment.CountInboxAsync(first.MessageId));
         Assert.Equal(1, await environment.CountInboxAsync(second.MessageId));
     }
@@ -90,7 +94,7 @@ public sealed class TransactionAndRedeliveryTests(VisionContainersFixture contai
         await Assert.ThrowsAsync<DbUpdateException>(() => recorder.RecordOutcomeAsync(command, outcome, CancellationToken.None));
 
         Assert.Equal(0, await environment.CountAnalysesAsync());
-        Assert.Equal(0, await environment.CountOutboxAsync());
+        Assert.Equal(0, await CountFinalAsync(environment));
         Assert.Equal(1, await environment.CountInboxAsync());
     }
 
@@ -111,7 +115,7 @@ public sealed class TransactionAndRedeliveryTests(VisionContainersFixture contai
         Assert.True(result.IsFailure);
         Assert.Equal(AnalysisErrors.ImageAlreadyAnalyzedCode, result.Error.Code);
         Assert.Equal(1, await environment.CountAnalysesAsync(imageId));
-        Assert.Equal(1, await environment.CountOutboxAsync());
+        Assert.Equal(1, await CountFinalAsync(environment));
         Assert.Equal(0, await environment.CountInboxAsync(loser.MessageId));
     }
 
@@ -131,10 +135,13 @@ public sealed class TransactionAndRedeliveryTests(VisionContainersFixture contai
         var retried = await environment.ProcessAsync(command);
 
         Assert.Equal(AnalysisOutcomeKind.Completed, retried.Value.Kind);
-        Assert.Equal(2, environment.Engine.DetectCalls);
+        // The failure hits the Started commit, which runs before the engine, so the engine runs once in total.
+        Assert.Equal(1, environment.Engine.DetectCalls);
         Assert.Equal(1, await environment.CountAnalysesAsync(command.ImageId));
         Assert.Equal(1, await environment.CountInboxAsync(command.MessageId));
-        Assert.Equal(1, await environment.CountOutboxAsync());
+        Assert.Equal(1, await CountStartedAsync(environment));
+        Assert.Equal(1, await CountFinalAsync(environment));
+        await AssertStartedThenFinalAsync(environment, nameof(ImageAnalyzedV1));
     }
 
     private static async Task<AnalysisOutcome> AnalyzeAsync(IServiceProvider services, ProcessImageUploadedCommand command)
@@ -143,5 +150,20 @@ public sealed class TransactionAndRedeliveryTests(VisionContainersFixture contai
         var analysis = await analyzer.HandleAsync(
             new AnalyzeImageCommand(command.MessageId, command.ImageId, command.StorageKey, command.CorrelationId, command.Attempt));
         return analysis.Value;
+    }
+
+    private static Task<int> CountStartedAsync(VisionTestEnvironment environment) =>
+        environment.CountOutboxAsync(nameof(ImageProcessingStartedV1));
+
+    private static Task<int> CountFinalAsync(VisionTestEnvironment environment) =>
+        environment.WithContextAsync(context =>
+            context.OutboxMessages.CountAsync(m => m.Type == nameof(ImageAnalyzedV1) || m.Type == nameof(ImageAnalysisFailedV1)));
+
+    private static async Task AssertStartedThenFinalAsync(VisionTestEnvironment environment, string finalType)
+    {
+        var types = await environment.WithContextAsync(context =>
+            context.OutboxMessages.OrderBy(m => m.OccurredAt).Select(m => m.Type).ToListAsync());
+
+        Assert.Equal([nameof(ImageProcessingStartedV1), finalType], types);
     }
 }

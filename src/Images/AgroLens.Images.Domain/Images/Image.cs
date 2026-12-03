@@ -165,6 +165,13 @@ public sealed partial class Image
         return Result.Success();
     }
 
+    // Rehydrates persisted results on the read path. Status is not changed; writes must go through CompleteAnalysis.
+    public void RestoreAnalysisResults(IReadOnlyList<Detection> detections, OcrResult? ocr)
+    {
+        Detections = detections;
+        Ocr = ocr;
+    }
+
     public Result FailAnalysis(string reason, DateTimeOffset failedAt)
     {
         if (string.IsNullOrWhiteSpace(reason))

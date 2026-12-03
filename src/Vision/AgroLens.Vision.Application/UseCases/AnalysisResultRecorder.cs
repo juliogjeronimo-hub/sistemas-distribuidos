@@ -18,6 +18,28 @@ public sealed class AnalysisResultRecorder(
     private const string Producer = "vision";
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
 
+    public async Task<Result> RecordStartedAsync(ProcessImageUploadedCommand command, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(command);
+
+        var now = timeProvider.GetUtcNow();
+        await outbox.AddAsync(
+            new OutboxMessage
+            {
+                MessageId = Guid.CreateVersion7(),
+                OccurredAt = now,
+                CorrelationId = command.CorrelationId,
+                CausationId = command.MessageId.ToString(),
+                Type = nameof(ImageProcessingStartedV1),
+                Version = 1,
+                Producer = Producer,
+                Payload = JsonSerializer.Serialize(new ImageProcessingStartedV1(command.ImageId, now), JsonOptions),
+            },
+            cancellationToken);
+
+        return await unitOfWork.CommitAsync(cancellationToken);
+    }
+
     public async Task<Result> RecordOutcomeAsync(
         ProcessImageUploadedCommand command,
         AnalysisOutcome outcome,

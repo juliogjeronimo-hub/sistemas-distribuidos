@@ -49,8 +49,11 @@ public sealed class UploadPipelineFactory : WebApplicationFactory<Program>, IAsy
     {
         await Task.WhenAll(postgres.StartAsync(), rabbit.StartAsync());
 
-        using var scope = Services.CreateScope();
-        var context = scope.ServiceProvider.GetRequiredService<ImagesDbContext>();
+        var options = new DbContextOptionsBuilder<ImagesDbContext>()
+            .UseNpgsql(postgres.GetConnectionString())
+            .Options;
+
+        await using var context = new ImagesDbContext(options);
         await context.Database.MigrateAsync();
     }
 

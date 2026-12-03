@@ -54,13 +54,13 @@ internal sealed class RecordingUnitOfWork(
     InMemoryInboxStore inbox,
     InMemoryOutbox outbox) : IUnitOfWork
 {
-    public Func<Result> Behavior { get; set; } = Result.Success;
+    public Func<int, Result> Behavior { get; set; } = _ => Result.Success();
 
     public List<(int Analyses, int Inbox, int Outbox)> Commits { get; } = [];
 
     public Task<Result> CommitAsync(CancellationToken cancellationToken)
     {
         Commits.Add((analyses.Analyses.Count, inbox.Messages.Count, outbox.Messages.Count));
-        return Task.FromResult(Behavior());
+        return Task.FromResult(Behavior(Commits.Count));
     }
 }
