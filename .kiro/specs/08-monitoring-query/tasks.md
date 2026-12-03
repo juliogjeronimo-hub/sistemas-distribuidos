@@ -87,7 +87,7 @@ Legenda: `[ ]` pendente · `[x]` concluída · `[!]` bloqueada
   - *Checagem:* `Test-Path docs/experimentos/08-monitoring-query.md`.
   - Commit: `docs(monitoring): registra experimento de composicao e falha parcial`
 
-- [~] **12. Fechamento**
+- [x] **12. Fechamento**
   - Resumo de até 6 linhas; marcar no `docs/roadmap.md` os critérios de aceite da especificação cobertos.
   - Commit final, se restar algo: `chore(monitoring): conclui consulta integrada da fase 08`
 
@@ -97,6 +97,7 @@ Legenda: `[ ]` pendente · `[x]` concluída · `[!]` bloqueada
 
 | Data/hora | Tarefa | Situação | Observação |
 |---|---|---|---|
+| 2026-12-03 | 12 | concluída | `docs/roadmap.md` seção 7: três critérios da fase 08 marcados como cobertos, com nota das pendências (prints, p95 inconclusivo, ambiente do professor na 09). Critérios de aceite do `requirements.md` não marcados, seguindo a convenção das specs 06/07. Tarefa 8 sem linha própria neste registro. Sem superfície HTTP: nenhuma collection Postman a criar. |
 | 2026-11 | 9 | concluída | `AgroLens.Monitoring.Api.IntegrationTests` 9/9 e `AgroLens.Monitoring.Architecture.Tests` 8/8 executados por projeto. `dotnet test AgroLens.slnx` passa, mas `dotnet sln list` mostra só 5 projetos: os `<Folder>` aninhados do `.slnx` são ignorados pelo SDK (defeito anterior, não corrigido aqui). Sem rota HTTP nova: nenhuma collection Postman a criar. |
 | 2026-12-03 | 11 | concluída (prints pendentes) | Rodada 2 em ordem inversa (`fault` → `parallel` → `sequential`), com `docker stats` e RAM do host antes de cada uma; script ganhou `try/finally` no `unpause` e `stats-before/after.txt`. Falha parcial: 2 971 req, 0 `503`/`5xx`, 100 % `200` durante a queda (669 degradadas com 20 imagens) → confirmada. Paralelo × sequencial: p95 395 × 385 ms (rodada 1: 958 × 502 ms, host degradado) → inconclusiva, ganho teórico (Images ≤ ~40 ms) menor que a variação entre rodadas. Climate retomado (`paused=false`). Prints `docs/experimentos/img/08-*.png` com o usuário. Sem rota HTTP nova: nenhuma collection Postman a criar. |
 | 2026-12-03 | 10 | concluída | `docs/adr/0012-consulta-por-composicao.md` criado no formato dos ADRs 0010/0011; `docs/adr/` não tem índice. Sem superfície HTTP: nenhuma collection Postman a criar. |

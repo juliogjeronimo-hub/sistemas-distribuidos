@@ -152,10 +152,12 @@ Cada passo remete à spec onde está detalhado. Os critérios de aceite da seç�
 | Tesseract executado | 07 |
 | Resultados associados à imagem | 07 |
 | Backend consulta o InfluxDB do professor | 06, 09 |
-| Cliente consulta intervalo de data/hora | 08 |
-| Resposta com temperaturas e fotos do período | 08 |
-| Resultados mostrados, inclusive pendentes | 07, 08 |
+| Cliente consulta intervalo de data/hora | 08 (coberto) |
+| Resposta com temperaturas e fotos do período | 08 (coberto) |
+| Resultados mostrados, inclusive pendentes | 07, 08 (coberto na 08) |
 | Funciona com amostra local e com o ambiente do professor | 06, 09 |
+
+> **Fase 08 (2026-12-03):** os critérios marcados como cobertos têm evidência na validação ponta a ponta (tarefa 8), nos testes de integração e arquitetura do Monitoring e em `docs/experimentos/08-monitoring-query.md` (Climate parado: 100 % `200` degradados, nenhum `5xx`). Pendentes: prints da tela (`docs/experimentos/img/08-*.png`) e a comparação de p95 paralelo × sequencial, que ficou inconclusiva (395 × 385 ms, diferença menor que a variação entre rodadas). Somente a amostra local foi usada; o ambiente do professor fica para a spec 09.
 
 ## 8. Decisões
 
