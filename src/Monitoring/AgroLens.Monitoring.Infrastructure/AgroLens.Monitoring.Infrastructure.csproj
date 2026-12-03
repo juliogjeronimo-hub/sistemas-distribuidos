@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\AgroLens.Monitoring.Domain\AgroLens.Monitoring.Domain.csproj" />
+    <ProjectReference Include="..\AgroLens.Monitoring.Application\AgroLens.Monitoring.Application.csproj" />
+  </ItemGroup>
+
+</Project>

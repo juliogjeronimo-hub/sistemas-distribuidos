@@ -12,6 +12,12 @@
       <Project Path="src/Climate/AgroLens.Climate.Infrastructure/AgroLens.Climate.Infrastructure.csproj" />
       <Project Path="src/Climate/AgroLens.Climate.Api/AgroLens.Climate.Api.csproj" />
     </Folder>
+    <Folder Name="/src/Monitoring/">
+      <Project Path="src/Monitoring/AgroLens.Monitoring.Domain/AgroLens.Monitoring.Domain.csproj" />
+      <Project Path="src/Monitoring/AgroLens.Monitoring.Application/AgroLens.Monitoring.Application.csproj" />
+      <Project Path="src/Monitoring/AgroLens.Monitoring.Infrastructure/AgroLens.Monitoring.Infrastructure.csproj" />
+      <Project Path="src/Monitoring/AgroLens.Monitoring.Api/AgroLens.Monitoring.Api.csproj" />
+    </Folder>
     <Folder Name="/src/Vision/">
       <Project Path="src/Vision/AgroLens.Vision.Domain/AgroLens.Vision.Domain.csproj" />
       <Project Path="src/Vision/AgroLens.Vision.Application/AgroLens.Vision.Application.csproj" />
