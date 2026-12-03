@@ -103,6 +103,20 @@
         <div id="image-cards" class="cards"></div>
     </div>
 
+    <div class="section" id="upload-section" hidden>
+        <h2>Upload Image</h2>
+        <form id="upload-form" class="period-form">
+            <label>File
+                <input type="file" id="upload-file" accept="image/*" required>
+            </label>
+            <label>Captured at (America/Sao_Paulo)
+                <input type="datetime-local" id="upload-captured-at">
+            </label>
+            <button type="submit" id="btn-upload">Send photo</button>
+        </form>
+        <p class="status" id="upload-status"></p>
+    </div>
+
     <div class="section token-payload">
         <h3>Access Token Payload</h3>
         <pre id="token-payload">-- not authenticated --</pre>

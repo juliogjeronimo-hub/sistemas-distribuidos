@@ -42,6 +42,11 @@
     const temperatureChart = document.getElementById('temperature-chart');
     const temperatureRows = document.getElementById('temperature-rows');
     const imageCards = document.getElementById('image-cards');
+    const uploadSection = document.getElementById('upload-section');
+    const uploadForm = document.getElementById('upload-form');
+    const uploadFile = document.getElementById('upload-file');
+    const uploadCapturedAt = document.getElementById('upload-captured-at');
+    const uploadStatus = document.getElementById('upload-status');
 
     /**
      * PKCE helper functions using crypto.subtle
@@ -145,6 +150,7 @@
         btnMe.disabled = !isAuthenticated;
         btnImages.disabled = !isAuthenticated;
         btnTimeline.disabled = !isAuthenticated;
+        uploadSection.hidden = !hasRole('uploader');
 
         if (isAuthenticated) {
             authStatus.textContent = 'Authenticated';
@@ -154,6 +160,11 @@
             tokenPayload.textContent = '-- not authenticated --';
             tokenStatus.textContent = '';
         }
+    }
+
+    function hasRole(role) {
+        const payload = accessToken ? parseJwtPayload(accessToken) : null;
+        return Array.isArray(payload?.roles) && payload.roles.includes(role);
     }
 
     /**
@@ -723,6 +734,45 @@
         loadTimeline();
     }
 
+    function prefillCapturedAt() {
+        const file = uploadFile.files[0];
+        if (file) uploadCapturedAt.value = toSaoPauloInputValue(new Date(file.lastModified));
+    }
+
+    async function submitUpload(event) {
+        event.preventDefault();
+        const file = uploadFile.files[0];
+        if (!file) {
+            uploadStatus.textContent = 'Choose a file first.';
+            return;
+        }
+
+        const formData = new FormData();
+        formData.append('file', file);
+        const capturedAt = saoPauloInputToIso(uploadCapturedAt.value);
+        if (capturedAt) formData.append('capturedAt', capturedAt);
+
+        uploadStatus.textContent = 'Uploading...';
+        uploadStatus.classList.remove('error');
+        try {
+            const response = await fetch(`${GATEWAY_URL}/images/v1/images`, {
+                method: 'POST',
+                headers: { Accept: 'application/json', ...bearerHeaders() },
+                body: formData
+            });
+            const data = await response.json().catch(() => null);
+            displayResponse(response.status, data);
+
+            uploadStatus.classList.toggle('error', !response.ok);
+            uploadStatus.textContent = response.ok
+                ? `Upload accepted: HTTP ${response.status}`
+                : describeFailure(response.status, data);
+        } catch (error) {
+            uploadStatus.classList.add('error');
+            uploadStatus.textContent = `Upload failed: ${error.message}`;
+        }
+    }
+
     /**
      * Initialize event handlers
      */
@@ -733,6 +783,8 @@
         btnMe.addEventListener('click', () => apiRequest('/me'));
         btnImages.addEventListener('click', () => apiRequest('/images/v1/images'));
         periodForm.addEventListener('submit', queryTimeline);
+        uploadFile.addEventListener('change', prefillCapturedAt);
+        uploadForm.addEventListener('submit', submitUpload);
     }
 
     /**
