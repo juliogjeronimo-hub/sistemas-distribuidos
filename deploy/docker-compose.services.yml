@@ -207,6 +207,7 @@ services:
       ASPNETCORE_ENVIRONMENT: "Development"
       Monitoring:ClimateBaseUrl: "http://climate:8080"
       Monitoring:ImagesBaseUrl: "http://images:8080"
+      Monitoring:ParallelFetch: "${MONITORING_PARALLEL_FETCH:-true}"
     networks:
       - internal
     depends_on:

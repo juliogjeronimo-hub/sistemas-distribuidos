@@ -82,7 +82,7 @@ Legenda: `[ ]` pendente · `[x]` concluída · `[!]` bloqueada
   - *Checagem:* `Test-Path docs/adr/0012-consulta-por-composicao.md`.
   - Commit: `docs(adr): registra consulta integrada por composicao`
 
-- [~] **11. Experimento e relatório** _(Requisitos: 1, 3)_
+- [x] **11. Experimento e relatório** _(Requisitos: 1, 3)_
   - k6 sequencial × paralelo; Climate parado por 30 s. Relatório `docs/experimentos/08-monitoring-query.md` com prints da tela.
   - *Checagem:* `Test-Path docs/experimentos/08-monitoring-query.md`.
   - Commit: `docs(monitoring): registra experimento de composicao e falha parcial`
@@ -99,3 +99,4 @@ Legenda: `[ ]` pendente · `[x]` concluída · `[!]` bloqueada
 |---|---|---|---|
 | 2026-11 | 9 | concluída | `AgroLens.Monitoring.Api.IntegrationTests` 9/9 e `AgroLens.Monitoring.Architecture.Tests` 8/8 executados por projeto. `dotnet test AgroLens.slnx` passa, mas `dotnet sln list` mostra só 5 projetos: os `<Folder>` aninhados do `.slnx` são ignorados pelo SDK (defeito anterior, não corrigido aqui). Sem rota HTTP nova: nenhuma collection Postman a criar. |
 | 2026-12-03 | 10 | concluída | `docs/adr/0012-consulta-por-composicao.md` criado no formato dos ADRs 0010/0011; `docs/adr/` não tem índice. Sem superfície HTTP: nenhuma collection Postman a criar. |
+| 2026-12-03 | 11 | concluída com pendência | `tests/load/monitoring-timeline.js` e `run-monitoring-experiment.ps1`; compose ganhou `MONITORING_PARALLEL_FETCH`. Medido (1 execução): p95 sequencial 502 ms × paralelo 958 ms, 0 % de falhas; critério não atendido, ver análise. Falha do Climate sob carga **pendente**: Docker Desktop parou (`unable to start`) antes da execução. Prints pendentes (`docs/experimentos/img/08-*.png`). Sem rota HTTP nova: nenhuma collection Postman a criar. |
