@@ -1,5 +1,28 @@
 # Experimento 07: Processamento de Imagens com YOLO e Tesseract
 
+## Caminhos felizes com uma réplica (tarefa 6 da 07b)
+
+- **Data da execução:** 2026-12-03 (horário UTC dos timestamps).
+- **Ambiente:** compose completo com `docker compose -f docker-compose.yml -f docker-compose.services.yml -f docker-compose.override.yml`, uma réplica da Vision. Os containers `agrolens-images` e `agrolens-vision` foram reconstruídos com `--build`. Newman não foi usado.
+- **Execução:** collection Postman, pasta "Pipeline de análise E2E (task 06)". O upload foi feito com `bob_token` e a consulta `GET /v1/images/{id}` com `alice_token`.
+
+| Caminho | Arquivo | Status final | processingStartedAt | processedAt | Detecções | Tempo até início (s) | Tempo total (s) |
+|---|---|---|---|---|---|---|---|
+| 1: foto com alvo | Foto enviada pela usuária (5284 bytes, `image/jpeg`, não versionada) | `Completed` | 2026-12-03T02:02:13.407538Z | 2026-12-03T02:02:15.425795Z | 1 (`cup`, confiança 0.7336820363998413) | 0,261 | 2,279 |
+| 2: foto sem alvo | `files/e2e/dog-no-target.png` (76619 bytes, `image/png`) | `Completed` | 2026-12-03T02:16:13.656719Z | 2026-12-03T02:16:14.142904Z | 0 | 1,053 | 1,539 |
+
+- `uploadedAt`: 2026-12-03T02:02:13.146745Z (caminho 1) e 2026-12-03T02:16:12.603757Z (caminho 2).
+- Tempo até início = `processingStartedAt` menos `uploadedAt`. Tempo total = `processedAt` menos `uploadedAt`.
+- `ocr` é `null` nos dois caminhos. Esse resultado está fora do aceite e segue na TODO 3 da 09-correcoes.
+
+**Limitações:**
+- Os tempos vêm dos timestamps da API, não do intervalo de polling do Postman.
+- Há uma única execução por caminho.
+- OCR não foi avaliado.
+- Os caminhos de arquivo corrompido e de crash ficam fora deste registro (TODO 4 e 5 da 09-correcoes).
+
+Os valores antigos sem medição deste experimento permanecem pendentes na TODO 6 da 09-correcoes.
+
 ## Objetivo
 
 Validar dois aspectos críticos da arquitetura distribuída do Vision:
