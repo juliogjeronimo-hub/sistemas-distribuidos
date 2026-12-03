@@ -33,6 +33,15 @@
     const tokenPayload = document.getElementById('token-payload');
     const tokenStatus = document.getElementById('token-status');
     const httpResponse = document.getElementById('http-response');
+    const periodForm = document.getElementById('period-form');
+    const periodFrom = document.getElementById('period-from');
+    const periodTo = document.getElementById('period-to');
+    const btnTimeline = document.getElementById('btn-timeline');
+    const timelineStatus = document.getElementById('timeline-status');
+    const timelineSources = document.getElementById('timeline-sources');
+    const temperatureChart = document.getElementById('temperature-chart');
+    const temperatureRows = document.getElementById('temperature-rows');
+    const imageCards = document.getElementById('image-cards');
 
     /**
      * PKCE helper functions using crypto.subtle
@@ -135,6 +144,7 @@
         btnRefresh.disabled = !refreshToken || !isAuthenticated;
         btnMe.disabled = !isAuthenticated;
         btnImages.disabled = !isAuthenticated;
+        btnTimeline.disabled = !isAuthenticated;
 
         if (isAuthenticated) {
             authStatus.textContent = 'Authenticated';
@@ -409,6 +419,311 @@
     }
 
     /**
+     * Monitoring query: period form, temperature table and chart, image cards.
+     * Brazil abolished DST in 2019, so America/Sao_Paulo is a fixed UTC-03:00 offset.
+     */
+    const SAO_PAULO_OFFSET = '-03:00';
+    const POLL_INTERVAL_MS = 5000;
+    const POLL_WINDOW_MS = 120000;
+    const FINAL_STATUSES = ['Completed', 'Failed'];
+    const spDisplayFormat = new Intl.DateTimeFormat('en-GB', {
+        timeZone: 'America/Sao_Paulo',
+        year: 'numeric', month: '2-digit', day: '2-digit',
+        hour: '2-digit', minute: '2-digit', second: '2-digit',
+        hourCycle: 'h23'
+    });
+    const spInputFormat = new Intl.DateTimeFormat('en-CA', {
+        timeZone: 'America/Sao_Paulo',
+        year: 'numeric', month: '2-digit', day: '2-digit',
+        hour: '2-digit', minute: '2-digit',
+        hourCycle: 'h23'
+    });
+
+    const monitoring = {
+        pollTimer: null,
+        pollDeadline: 0,
+        lastQuery: null,
+        blobUrls: new Map(),
+        details: new Map()
+    };
+
+    function el(tag, attrs = {}, children = []) {
+        const node = document.createElement(tag);
+        for (const [name, value] of Object.entries(attrs)) {
+            node.setAttribute(name, value);
+        }
+        node.append(...[].concat(children));
+        return node;
+    }
+
+    function createSvgElement(tag, attrs = {}) {
+        const node = document.createElementNS('http://www.w3.org/2000/svg', tag);
+        for (const [name, value] of Object.entries(attrs)) {
+            node.setAttribute(name, value);
+        }
+        return node;
+    }
+
+    function bearerHeaders() {
+        return { Authorization: `Bearer ${accessToken}` };
+    }
+
+    function formatSaoPaulo(isoTimestamp) {
+        return spDisplayFormat.format(new Date(isoTimestamp));
+    }
+
+    function toSaoPauloInputValue(date) {
+        const parts = Object.fromEntries(
+            spInputFormat.formatToParts(date).map(part => [part.type, part.value]));
+        return `${parts.year}-${parts.month}-${parts.day}T${parts.hour}:${parts.minute}`;
+    }
+
+    function saoPauloInputToIso(inputValue) {
+        const date = new Date(`${inputValue}:00${SAO_PAULO_OFFSET}`);
+        return Number.isNaN(date.getTime()) ? null : date.toISOString();
+    }
+
+    function fillDefaultPeriod() {
+        const now = new Date();
+        periodTo.value = toSaoPauloInputValue(now);
+        periodFrom.value = toSaoPauloInputValue(new Date(now.getTime() - 60 * 60 * 1000));
+    }
+
+    function setTimelineStatus(message, isError = false) {
+        timelineStatus.textContent = message;
+        timelineStatus.classList.toggle('error', isError);
+    }
+
+    function describeFailure(status, data) {
+        const detail = data && typeof data === 'object' ? (data.detail || data.title) : null;
+        return `HTTP ${status}${detail ? `: ${detail}` : ''}`;
+    }
+
+    function describeNearest(match) {
+        if (!match) return 'No reading within tolerance';
+        return `${Number(match.reading.value).toFixed(1)} °C (Δ ${match.deltaSeconds} s)`;
+    }
+
+    function describeDetections(detections) {
+        if (detections.length === 0) return 'None';
+        return detections
+            .map(d => `${d.className} (${Math.round(d.confidence * 100)}%)`)
+            .join(', ');
+    }
+
+    function describeOcr(ocr) {
+        if (!ocr) return 'None';
+        return ocr.text || '(empty)';
+    }
+
+    function renderTemperatures(points) {
+        temperatureRows.replaceChildren(...points.map(point => el('tr', {}, [
+            el('td', {}, formatSaoPaulo(point.timestamp)),
+            el('td', {}, Number(point.value).toFixed(1)),
+            el('td', {}, point.sensor ?? '-')
+        ])));
+        renderChart(points);
+    }
+
+    function renderChart(points) {
+        temperatureChart.replaceChildren();
+        if (points.length === 0) return;
+
+        const width = 600;
+        const height = 180;
+        const pad = 20;
+        const times = points.map(point => Date.parse(point.timestamp));
+        const values = points.map(point => point.value);
+        const minT = Math.min(...times);
+        const maxT = Math.max(...times);
+        const minV = Math.min(...values);
+        const maxV = Math.max(...values);
+
+        const x = t => maxT === minT
+            ? width / 2
+            : pad + ((t - minT) / (maxT - minT)) * (width - 2 * pad);
+        const y = v => maxV === minV
+            ? height / 2
+            : height - pad - ((v - minV) / (maxV - minV)) * (height - 2 * pad);
+        const coords = points.map((point, i) => ({ x: x(times[i]), y: y(point.value) }));
+
+        temperatureChart.append(createSvgElement('polyline', {
+            points: coords.map(c => `${c.x},${c.y}`).join(' '),
+            fill: 'none',
+            stroke: '#0066cc',
+            'stroke-width': 2
+        }));
+        for (const c of coords) {
+            temperatureChart.append(createSvgElement('circle', { cx: c.x, cy: c.y, r: 3, fill: '#0066cc' }));
+        }
+
+        const label = createSvgElement('text', { x: pad, y: 14, 'font-size': 12 });
+        label.textContent = `${minV.toFixed(1)} to ${maxV.toFixed(1)} °C`;
+        temperatureChart.append(label);
+    }
+
+    function paintDetections(overlay, img, detections) {
+        overlay.replaceChildren();
+        if (!img.naturalWidth) return;
+        overlay.setAttribute('viewBox', `0 0 ${img.naturalWidth} ${img.naturalHeight}`);
+        for (const d of detections) {
+            const box = createSvgElement('rect', {
+                x: d.x, y: d.y, width: d.width, height: d.height,
+                fill: 'none', stroke: '#00c853', 'stroke-width': 3
+            });
+            const label = createSvgElement('text', {
+                x: d.x + 4, y: d.y + 18, fill: '#00c853', 'font-size': 18
+            });
+            label.textContent = d.className;
+            overlay.append(box, label);
+        }
+    }
+
+    async function fetchImageBlobUrl(image) {
+        if (!monitoring.blobUrls.has(image.id)) {
+            const response = await fetch(`${GATEWAY_URL}${image.contentUrl}`, { headers: bearerHeaders() });
+            if (!response.ok) throw new Error(`image content HTTP ${response.status}`);
+            monitoring.blobUrls.set(image.id, URL.createObjectURL(await response.blob()));
+        }
+        return monitoring.blobUrls.get(image.id);
+    }
+
+    async function fetchImageDetails(image) {
+        const cached = monitoring.details.get(image.id);
+        if (cached && cached.status === image.status) return cached.data;
+
+        const response = await fetch(`${GATEWAY_URL}/images/v1/images/${image.id}`, {
+            headers: { Accept: 'application/json', ...bearerHeaders() }
+        });
+        if (!response.ok) throw new Error(`image details HTTP ${response.status}`);
+        const data = await response.json();
+        monitoring.details.set(image.id, { status: image.status, data });
+        return data;
+    }
+
+    function createImageCard(image) {
+        const img = el('img', { alt: `Photo captured at ${formatSaoPaulo(image.capturedAt)}` });
+        const overlay = createSvgElement('svg');
+        const statusCell = el('dd', {}, image.status);
+        const detectionsCell = el('dd', {}, 'Loading...');
+        const ocrCell = el('dd', {}, 'Loading...');
+
+        const card = el('article', { class: 'card' }, [
+            el('div', { class: 'card-image' }, [img, overlay]),
+            el('dl', {}, [
+                el('dt', {}, 'Captured at (SP)'),
+                el('dd', {}, formatSaoPaulo(image.capturedAt)),
+                el('dt', {}, 'Status'),
+                statusCell,
+                el('dt', {}, 'Nearest temperature'),
+                el('dd', {}, describeNearest(image.nearestReading)),
+                el('dt', {}, 'Detections'),
+                detectionsCell,
+                el('dt', {}, 'OCR text'),
+                ocrCell
+            ])
+        ]);
+
+        hydrateImageCard(image, { img, overlay, statusCell, detectionsCell, ocrCell });
+        return card;
+    }
+
+    async function hydrateImageCard(image, view) {
+        try {
+            const [src, details] = await Promise.all([
+                fetchImageBlobUrl(image),
+                fetchImageDetails(image)
+            ]);
+
+            view.img.addEventListener('load', () =>
+                paintDetections(view.overlay, view.img, details.detections));
+            view.img.src = src;
+
+            view.statusCell.textContent = details.processingError
+                ? `${details.status}: ${details.processingError}`
+                : details.status;
+            view.detectionsCell.textContent = describeDetections(details.detections);
+            view.ocrCell.textContent = describeOcr(details.ocr);
+        } catch (error) {
+            console.error('Image card error:', error);
+            view.detectionsCell.textContent = `Unavailable: ${error.message}`;
+            view.ocrCell.textContent = 'Unavailable';
+        }
+    }
+
+    function renderImageCards(items) {
+        const wanted = new Set(items.map(item => item.image.id));
+        for (const [id, url] of monitoring.blobUrls) {
+            if (!wanted.has(id)) {
+                URL.revokeObjectURL(url);
+                monitoring.blobUrls.delete(id);
+            }
+        }
+        for (const id of monitoring.details.keys()) {
+            if (!wanted.has(id)) monitoring.details.delete(id);
+        }
+        imageCards.replaceChildren(...items.map(item => createImageCard({
+            ...item.image,
+            nearestReading: item.nearestReading
+        })));
+    }
+
+    function stopPolling() {
+        clearTimeout(monitoring.pollTimer);
+        monitoring.pollTimer = null;
+    }
+
+    function scheduleNextPoll(items) {
+        const hasPending = items.some(item => !FINAL_STATUSES.includes(item.image.status));
+        if (!hasPending) return;
+
+        if (Date.now() >= monitoring.pollDeadline) {
+            setTimelineStatus(`${timelineStatus.textContent} Images still processing after 2 min; query again to refresh.`);
+            return;
+        }
+        monitoring.pollTimer = setTimeout(loadTimeline, POLL_INTERVAL_MS);
+    }
+
+    async function loadTimeline() {
+        if (!monitoring.lastQuery) return;
+        const { from, to } = monitoring.lastQuery;
+
+        try {
+            const query = new URLSearchParams({ from, to });
+            const result = await apiRequest(`/monitoring/v1/timeline?${query}`);
+            if (!result.ok) {
+                setTimelineStatus(describeFailure(result.status, result.data), true);
+                return;
+            }
+
+            const data = result.data;
+            const truncated = data.imagesTruncated ? ' Only the first images of the period are shown.' : '';
+            setTimelineStatus(`${data.temperatures.length} readings, ${data.images.length} images.${truncated}`);
+            timelineSources.textContent = `Sources: climate ${data.sources.climate}, images ${data.sources.images}`;
+            renderTemperatures(data.temperatures);
+            renderImageCards(data.images);
+            scheduleNextPoll(data.images);
+        } catch (error) {
+            setTimelineStatus(`Request failed: ${error.message}`, true);
+        }
+    }
+
+    function queryTimeline(event) {
+        event.preventDefault();
+        const from = saoPauloInputToIso(periodFrom.value);
+        const to = saoPauloInputToIso(periodTo.value);
+        if (!from || !to) {
+            setTimelineStatus('Enter a valid period.', true);
+            return;
+        }
+
+        stopPolling();
+        monitoring.lastQuery = { from, to };
+        monitoring.pollDeadline = Date.now() + POLL_WINDOW_MS;
+        loadTimeline();
+    }
+
+    /**
      * Initialize event handlers
      */
     function initEventHandlers() {
@@ -417,6 +732,7 @@
         btnRefresh.addEventListener('click', () => refreshAccessToken().catch(() => {}));
         btnMe.addEventListener('click', () => apiRequest('/me'));
         btnImages.addEventListener('click', () => apiRequest('/images/v1/images'));
+        periodForm.addEventListener('submit', queryTimeline);
     }
 
     /**
@@ -433,6 +749,7 @@
 
         // Set up event handlers
         initEventHandlers();
+        fillDefaultPeriod();
 
         // Update UI
         updateAuthState();
