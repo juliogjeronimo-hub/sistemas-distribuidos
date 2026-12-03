@@ -95,17 +95,24 @@ $k6Args = @(
 if ($Mode -eq 'fault') { $k6Args += @('-e', 'FAULT_START_S=60', '-e', 'FAULT_END_S=90') }
 $k6Args += @('grafana/k6', 'run', '/script.js')
 
+docker stats --no-stream --format '{{.Name}} cpu={{.CPUPerc}} mem={{.MemUsage}}' *> (Join-Path $out 'stats-before.txt')
+
 $k6 = Start-Process -FilePath docker -PassThru -NoNewWindow -RedirectStandardOutput (Join-Path $out 'k6.log') -ArgumentList $k6Args
 
 if ($Mode -eq 'fault') {
-    Start-Sleep 60
-    (Get-Date).ToUniversalTime().ToString('o') | Out-File (Join-Path $out 'pause.txt')
-    docker pause agrolens-climate
-    Start-Sleep 30
-    docker unpause agrolens-climate
-    (Get-Date).ToUniversalTime().ToString('o') | Out-File (Join-Path $out 'unpause.txt')
+    try {
+        Start-Sleep 60
+        (Get-Date).ToUniversalTime().ToString('o') | Out-File (Join-Path $out 'pause.txt')
+        docker pause agrolens-climate
+        Start-Sleep 30
+    }
+    finally {
+        docker unpause agrolens-climate
+        (Get-Date).ToUniversalTime().ToString('o') | Out-File (Join-Path $out 'unpause.txt')
+    }
 }
 
 $k6.WaitForExit()
+docker stats --no-stream --format '{{.Name}} cpu={{.CPUPerc}} mem={{.MemUsage}}' *> (Join-Path $out 'stats-after.txt')
 docker logs agrolens-monitoring --tail 60 *> (Join-Path $out 'monitoring.log')
 'done' | Out-File (Join-Path $out 'done.txt')
