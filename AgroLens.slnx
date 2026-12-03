@@ -57,6 +57,8 @@
     </Folder>
     <Folder Name="/tests/monitoring/">
       <Project Path="tests/monitoring/AgroLens.Monitoring.Domain.UnitTests/AgroLens.Monitoring.Domain.UnitTests.csproj" />
+      <Project Path="tests/monitoring/AgroLens.Monitoring.Api.IntegrationTests/AgroLens.Monitoring.Api.IntegrationTests.csproj" />
+      <Project Path="tests/monitoring/AgroLens.Monitoring.Architecture.Tests/AgroLens.Monitoring.Architecture.Tests.csproj" />
     </Folder>
   </Folder>
 </Solution>

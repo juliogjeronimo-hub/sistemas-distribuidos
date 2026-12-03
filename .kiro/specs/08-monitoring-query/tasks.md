@@ -68,11 +68,11 @@ Legenda: `[ ]` pendente · `[x]` concluída · `[!]` bloqueada
   - *Checagem:* `Select-String src/Gateway/**/wwwroot/app/app.js -Pattern 'FormData'` retorna resultado.
   - Commit: `feat(gateway): adiciona envio de fotos ao cliente web`
 
-- [-] **8. Subir e validar ponta a ponta** _(Requisitos: 1–8)_
+- [x] **8. Subir e validar ponta a ponta** _(Requisitos: 1–8)_
   - Roteiro dos critérios de aceite no navegador e com `curl.exe`; parar Climate → degradado; parar os dois → 503.
   - Se falhar: `docker compose logs monitoring climate images --tail 40`.
 
-- [~] **9. Integração e arquitetura** _(Requisitos: 1, 3)_
+- [x] **9. Integração e arquitetura** _(Requisitos: 1, 3)_
   - `WebApplicationFactory` com fontes simuladas (ok/falha nas 4 combinações, 403 propagado); NetArchTest; matriz de autorização.
   - *Checagem:* `dotnet test AgroLens.slnx` passa.
   - Commit: `test(monitoring): adiciona testes de falha parcial e arquitetura`
@@ -97,4 +97,4 @@ Legenda: `[ ]` pendente · `[x]` concluída · `[!]` bloqueada
 
 | Data/hora | Tarefa | Situação | Observação |
 |---|---|---|---|
-| | | | |
+| 2026-11 | 9 | concluída | `AgroLens.Monitoring.Api.IntegrationTests` 9/9 e `AgroLens.Monitoring.Architecture.Tests` 8/8 executados por projeto. `dotnet test AgroLens.slnx` passa, mas `dotnet sln list` mostra só 5 projetos: os `<Folder>` aninhados do `.slnx` são ignorados pelo SDK (defeito anterior, não corrigido aqui). Sem rota HTTP nova: nenhuma collection Postman a criar. |
