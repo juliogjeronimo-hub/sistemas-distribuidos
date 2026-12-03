@@ -1,0 +1,19 @@
+  Determinando os projetos a serem restaurados...
+  Todos os projetos estão atualizados para restauração.
+  AgroLens.BuildingBlocks.Contracts -> C:\Documents\Repositorios\sistemas-distribuidos\src\building-blocks\AgroLens.BuildingBlocks.Contracts\bin\Release\net10.0\AgroLens.BuildingBlocks.Contracts.dll
+  AgroLens.Vision.Domain -> C:\Documents\Repositorios\sistemas-distribuidos\src\Vision\AgroLens.Vision.Domain\bin\Release\net10.0\AgroLens.Vision.Domain.dll
+  AgroLens.BuildingBlocks.Messaging -> C:\Documents\Repositorios\sistemas-distribuidos\src\building-blocks\AgroLens.BuildingBlocks.Messaging\bin\Release\net10.0\AgroLens.BuildingBlocks.Messaging.dll
+  AgroLens.BuildingBlocks.Messaging.RabbitMq -> C:\Documents\Repositorios\sistemas-distribuidos\src\building-blocks\AgroLens.BuildingBlocks.Messaging.RabbitMq\bin\Release\net10.0\AgroLens.BuildingBlocks.Messaging.RabbitMq.dll
+  AgroLens.Vision.Application -> C:\Documents\Repositorios\sistemas-distribuidos\src\Vision\AgroLens.Vision.Application\bin\Release\net10.0\AgroLens.Vision.Application.dll
+C:\Documents\Repositorios\sistemas-distribuidos\src\Vision\AgroLens.Vision.Infrastructure\Observability\VisionMetrics.cs(46,41): error CS0117: "AnalysisOutcomeKind" não contém uma definição para "Duplicate" [C:\Documents\Repositorios\sistemas-distribuidos\src\Vision\AgroLens.Vision.Infrastructure\AgroLens.Vision.Infrastructure.csproj]
+C:\Documents\Repositorios\sistemas-distribuidos\src\Vision\AgroLens.Vision.Infrastructure\Observability\VisionMetrics.cs(63,29): error CS0117: "AnalysisOutcomeKind" não contém uma definição para "Duplicate" [C:\Documents\Repositorios\sistemas-distribuidos\src\Vision\AgroLens.Vision.Infrastructure\AgroLens.Vision.Infrastructure.csproj]
+
+FALHA da compilação.
+
+C:\Documents\Repositorios\sistemas-distribuidos\src\Vision\AgroLens.Vision.Infrastructure\Observability\VisionMetrics.cs(46,41): error CS0117: "AnalysisOutcomeKind" não contém uma definição para "Duplicate" [C:\Documents\Repositorios\sistemas-distribuidos\src\Vision\AgroLens.Vision.Infrastructure\AgroLens.Vision.Infrastructure.csproj]
+C:\Documents\Repositorios\sistemas-distribuidos\src\Vision\AgroLens.Vision.Infrastructure\Observability\VisionMetrics.cs(63,29): error CS0117: "AnalysisOutcomeKind" não contém uma definição para "Duplicate" [C:\Documents\Repositorios\sistemas-distribuidos\src\Vision\AgroLens.Vision.Infrastructure\AgroLens.Vision.Infrastructure.csproj]
+    0 Aviso(s)
+    2 Erro(s)
+
+Tempo Decorrido 00:00:40.70
+EXIT=0 

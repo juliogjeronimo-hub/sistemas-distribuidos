@@ -1,0 +1,216 @@
+Compilação de 02/12/2026 14:36:02 iniciada.
+     1>Projeto "C:\Documents\Repositorios\sistemas-distribuidos\tests\vision\AgroLens.Vision.Application.UnitTests\AgroLens.Vision.Application.UnitTests.csproj" no nó 1 (Restore destino(s)).
+     1>_GetAllRestoreProjectPathItems:
+         Determinando os projetos a serem restaurados...
+     1>O projeto "C:\Documents\Repositorios\sistemas-distribuidos\tests\vision\AgroLens.Vision.Application.UnitTests\AgroLens.Vision.Application.UnitTests.csproj" (1) está compilando "C:\Documents\Repositorios\sistemas-distribuidos\src\Vision\AgroLens.Vision.Application\AgroLens.Vision.Application.csproj" (2:4) no nó 1 (_GenerateProjectRestoreGraph destino(s)).
+     2>AddPrunePackageReferences:
+         Loading prune package data from PrunePackageData folder
+         Failed to load prune package data from PrunePackageData folder, loading from targeting packs instead
+         Looking for targeting packs in C:\Program Files\dotnet\packs\Microsoft.NETCore.App.Ref
+         Pack directories found: C:\Program Files\dotnet\packs\Microsoft.NETCore.App.Ref\10.0.13
+     1>O projeto "C:\Documents\Repositorios\sistemas-distribuidos\tests\vision\AgroLens.Vision.Application.UnitTests\AgroLens.Vision.Application.UnitTests.csproj" (1) está compilando "C:\Documents\Repositorios\sistemas-distribuidos\src\building-blocks\AgroLens.BuildingBlocks.Contracts\AgroLens.BuildingBlocks.Contracts.csproj" (4:5) no nó 2 (_GenerateProjectRestoreGraph destino(s)).
+     4>AddPrunePackageReferences:
+         Loading prune package data from PrunePackageData folder
+     1>O projeto "C:\Documents\Repositorios\sistemas-distribuidos\tests\vision\AgroLens.Vision.Application.UnitTests\AgroLens.Vision.Application.UnitTests.csproj" (1) está compilando "C:\Documents\Repositorios\sistemas-distribuidos\src\building-blocks\AgroLens.BuildingBlocks.Messaging\AgroLens.BuildingBlocks.Messaging.csproj" (5:4) no nó 3 (_GenerateProjectRestoreGraph destino(s)).
+     5>AddPrunePackageReferences:
+         Loading prune package data from PrunePackageData folder
+     4>AddPrunePackageReferences:
+         Failed to load prune package data from PrunePackageData folder, loading from targeting packs instead
+     5>AddPrunePackageReferences:
+         Failed to load prune package data from PrunePackageData folder, loading from targeting packs instead
+     2>AddPrunePackageReferences:
+         Found package overrides file C:\Program Files\dotnet\packs\Microsoft.NETCore.App.Ref\10.0.13\data\PackageOverrides.txt
+     4>AddPrunePackageReferences:
+         Looking for targeting packs in C:\Program Files\dotnet\packs\Microsoft.NETCore.App.Ref
+     5>AddPrunePackageReferences:
+         Looking for targeting packs in C:\Program Files\dotnet\packs\Microsoft.NETCore.App.Ref
+     4>AddPrunePackageReferences:
+         Pack directories found: C:\Program Files\dotnet\packs\Microsoft.NETCore.App.Ref\10.0.13
+     5>AddPrunePackageReferences:
+         Pack directories found: C:\Program Files\dotnet\packs\Microsoft.NETCore.App.Ref\10.0.13
+         Found package overrides file C:\Program Files\dotnet\packs\Microsoft.NETCore.App.Ref\10.0.13\data\PackageOverrides.txt
+     4>AddPrunePackageReferences:
+         Found package overrides file C:\Program Files\dotnet\packs\Microsoft.NETCore.App.Ref\10.0.13\data\PackageOverrides.txt
+     2>Projeto de compilação pronto "C:\Documents\Repositorios\sistemas-distribuidos\src\Vision\AgroLens.Vision.Application\AgroLens.Vision.Application.csproj" (_GenerateProjectRestoreGraph destino(s)).
+     5>Projeto de compilação pronto "C:\Documents\Repositorios\sistemas-distribuidos\src\building-blocks\AgroLens.BuildingBlocks.Messaging\AgroLens.BuildingBlocks.Messaging.csproj" (_GenerateProjectRestoreGraph destino(s)).
+     4>Projeto de compilação pronto "C:\Documents\Repositorios\sistemas-distribuidos\src\building-blocks\AgroLens.BuildingBlocks.Contracts\AgroLens.BuildingBlocks.Contracts.csproj" (_GenerateProjectRestoreGraph destino(s)).
+     1>Restore:
+         A validação da cadeia de certificados X.509 usará o repositório de confiança padrão selecionado pelo .NET.
+         A validação da cadeia de certificados X.509 usará o repositório de confiança padrão selecionado pelo .NET.
+         O arquivo de ativos não foi alterado. Ignorando gravação de arquivo de ativos. Caminho: C:\Documents\Repositorios\sistemas-distribuidos\tests\vision\AgroLens.Vision.Application.UnitTests\obj\project.assets.json
+         O arquivo de ativos não foi alterado. Ignorando gravação de arquivo de ativos. Caminho: C:\Documents\Repositorios\sistemas-distribuidos\src\Vision\AgroLens.Vision.Application\obj\project.assets.json
+         O arquivo de ativos não foi alterado. Ignorando gravação de arquivo de ativos. Caminho: C:\Documents\Repositorios\sistemas-distribuidos\src\Vision\AgroLens.Vision.Domain\obj\project.assets.json
+         O arquivo de ativos não foi alterado. Ignorando gravação de arquivo de ativos. Caminho: C:\Documents\Repositorios\sistemas-distribuidos\src\building-blocks\AgroLens.BuildingBlocks.Messaging\obj\project.assets.json
+         C:\Documents\Repositorios\sistemas-distribuidos\tests\vision\AgroLens.Vision.Application.UnitTests\AgroLens.Vision.Application.UnitTests.csproj restaurado (em 55 ms).
+         C:\Documents\Repositorios\sistemas-distribuidos\src\Vision\AgroLens.Vision.Application\AgroLens.Vision.Application.csproj restaurado (em 54 ms).
+         C:\Documents\Repositorios\sistemas-distribuidos\src\Vision\AgroLens.Vision.Domain\AgroLens.Vision.Domain.csproj restaurado (em 54 ms).
+         C:\Documents\Repositorios\sistemas-distribuidos\src\building-blocks\AgroLens.BuildingBlocks.Messaging\AgroLens.BuildingBlocks.Messaging.csproj restaurado (em 54 ms).
+         O arquivo de ativos não foi alterado. Ignorando gravação de arquivo de ativos. Caminho: C:\Documents\Repositorios\sistemas-distribuidos\src\building-blocks\AgroLens.BuildingBlocks.Contracts\obj\project.assets.json
+         C:\Documents\Repositorios\sistemas-distribuidos\src\building-blocks\AgroLens.BuildingBlocks.Contracts\AgroLens.BuildingBlocks.Contracts.csproj restaurado (em 1 ms).
+         
+         Arquivos de configuração NuGet usados:
+             C:\Users\Júlio Jeronimo\AppData\Roaming\NuGet\NuGet.Config
+         
+         Feeds usados:
+             https://api.nuget.org/v3/index.json
+         Todos os projetos estão atualizados para restauração.
+     1>Projeto de compilação pronto "C:\Documents\Repositorios\sistemas-distribuidos\tests\vision\AgroLens.Vision.Application.UnitTests\AgroLens.Vision.Application.UnitTests.csproj" (Restore destino(s)).
+   1:7>Projeto "C:\Documents\Repositorios\sistemas-distribuidos\tests\vision\AgroLens.Vision.Application.UnitTests\AgroLens.Vision.Application.UnitTests.csproj" no nó 2 (VSTest destino(s)).
+     1>BuildProject:
+         Build iniciada, aguarde...
+   1:7>O projeto "C:\Documents\Repositorios\sistemas-distribuidos\tests\vision\AgroLens.Vision.Application.UnitTests\AgroLens.Vision.Application.UnitTests.csproj" (1:7) está compilando "C:\Documents\Repositorios\sistemas-distribuidos\tests\vision\AgroLens.Vision.Application.UnitTests\AgroLens.Vision.Application.UnitTests.csproj" (1:8) no nó 2 (destinos padrão).
+   1:8>O projeto "C:\Documents\Repositorios\sistemas-distribuidos\tests\vision\AgroLens.Vision.Application.UnitTests\AgroLens.Vision.Application.UnitTests.csproj" (1:8) está compilando "C:\Documents\Repositorios\sistemas-distribuidos\src\Vision\AgroLens.Vision.Domain\AgroLens.Vision.Domain.csproj" (3:6) no nó 4 (destinos padrão).
+     3>GenerateTargetFrameworkMonikerAttribute:
+       Ignorando o destino "GenerateTargetFrameworkMonikerAttribute" porque todos os arquivos de saída estão atualizados em relação aos arquivos de entrada.
+   1:8>O projeto "C:\Documents\Repositorios\sistemas-distribuidos\tests\vision\AgroLens.Vision.Application.UnitTests\AgroLens.Vision.Application.UnitTests.csproj" (1:8) está compilando "C:\Documents\Repositorios\sistemas-distribuidos\src\building-blocks\AgroLens.BuildingBlocks.Contracts\AgroLens.BuildingBlocks.Contracts.csproj" (4:7) no nó 2 (destinos padrão).
+     4>GenerateTargetFrameworkMonikerAttribute:
+       Ignorando o destino "GenerateTargetFrameworkMonikerAttribute" porque todos os arquivos de saída estão atualizados em relação aos arquivos de entrada.
+     3>CoreGenerateAssemblyInfo:
+       Ignorando o destino "CoreGenerateAssemblyInfo" porque todos os arquivos de saída estão atualizados em relação aos arquivos de entrada.
+     4>CoreGenerateAssemblyInfo:
+       Ignorando o destino "CoreGenerateAssemblyInfo" porque todos os arquivos de saída estão atualizados em relação aos arquivos de entrada.
+     3>_GenerateSourceLinkFile:
+         O arquivo de link de origem 'obj\Debug\net10.0\AgroLens.Vision.Domain.sourcelink.json' está atualizado.
+       CoreCompile:
+       Ignorando o destino "CoreCompile" porque todos os arquivos de saída estão atualizados em relação aos arquivos de entrada.
+     4>_GenerateSourceLinkFile:
+         O arquivo de link de origem 'obj\Debug\net10.0\AgroLens.BuildingBlocks.Contracts.sourcelink.json' está atualizado.
+     3>GenerateBuildDependencyFile:
+       Ignorando o destino "GenerateBuildDependencyFile" porque todos os arquivos de saída estão atualizados em relação aos arquivos de entrada.
+     4>CoreCompile:
+       Ignorando o destino "CoreCompile" porque todos os arquivos de saída estão atualizados em relação aos arquivos de entrada.
+     3>CopyFilesToOutputDirectory:
+         AgroLens.Vision.Domain -> C:\Documents\Repositorios\sistemas-distribuidos\src\Vision\AgroLens.Vision.Domain\bin\Debug\net10.0\AgroLens.Vision.Domain.dll
+     4>GenerateBuildDependencyFile:
+       Ignorando o destino "GenerateBuildDependencyFile" porque todos os arquivos de saída estão atualizados em relação aos arquivos de entrada.
+       CopyFilesToOutputDirectory:
+         AgroLens.BuildingBlocks.Contracts -> C:\Documents\Repositorios\sistemas-distribuidos\src\building-blocks\AgroLens.BuildingBlocks.Contracts\bin\Debug\net10.0\AgroLens.BuildingBlocks.Contracts.dll
+     3>Projeto de compilação pronto "C:\Documents\Repositorios\sistemas-distribuidos\src\Vision\AgroLens.Vision.Domain\AgroLens.Vision.Domain.csproj" (destinos padrão).
+     4>Projeto de compilação pronto "C:\Documents\Repositorios\sistemas-distribuidos\src\building-blocks\AgroLens.BuildingBlocks.Contracts\AgroLens.BuildingBlocks.Contracts.csproj" (destinos padrão).
+   1:8>O projeto "C:\Documents\Repositorios\sistemas-distribuidos\tests\vision\AgroLens.Vision.Application.UnitTests\AgroLens.Vision.Application.UnitTests.csproj" (1:8) está compilando "C:\Documents\Repositorios\sistemas-distribuidos\src\building-blocks\AgroLens.BuildingBlocks.Messaging\AgroLens.BuildingBlocks.Messaging.csproj" (5:6) no nó 1 (destinos padrão).
+     5>GenerateTargetFrameworkMonikerAttribute:
+       Ignorando o destino "GenerateTargetFrameworkMonikerAttribute" porque todos os arquivos de saída estão atualizados em relação aos arquivos de entrada.
+       CoreGenerateAssemblyInfo:
+       Ignorando o destino "CoreGenerateAssemblyInfo" porque todos os arquivos de saída estão atualizados em relação aos arquivos de entrada.
+       _GenerateSourceLinkFile:
+         O arquivo de link de origem 'obj\Debug\net10.0\AgroLens.BuildingBlocks.Messaging.sourcelink.json' está atualizado.
+       CoreCompile:
+       Ignorando o destino "CoreCompile" porque todos os arquivos de saída estão atualizados em relação aos arquivos de entrada.
+       GenerateBuildDependencyFile:
+       Ignorando o destino "GenerateBuildDependencyFile" porque todos os arquivos de saída estão atualizados em relação aos arquivos de entrada.
+       CopyFilesToOutputDirectory:
+         AgroLens.BuildingBlocks.Messaging -> C:\Documents\Repositorios\sistemas-distribuidos\src\building-blocks\AgroLens.BuildingBlocks.Messaging\bin\Debug\net10.0\AgroLens.BuildingBlocks.Messaging.dll
+     5>Projeto de compilação pronto "C:\Documents\Repositorios\sistemas-distribuidos\src\building-blocks\AgroLens.BuildingBlocks.Messaging\AgroLens.BuildingBlocks.Messaging.csproj" (destinos padrão).
+   1:8>O projeto "C:\Documents\Repositorios\sistemas-distribuidos\tests\vision\AgroLens.Vision.Application.UnitTests\AgroLens.Vision.Application.UnitTests.csproj" (1:8) está compilando "C:\Documents\Repositorios\sistemas-distribuidos\src\Vision\AgroLens.Vision.Application\AgroLens.Vision.Application.csproj" (2:6) no nó 3 (destinos padrão).
+     2>GenerateTargetFrameworkMonikerAttribute:
+       Ignorando o destino "GenerateTargetFrameworkMonikerAttribute" porque todos os arquivos de saída estão atualizados em relação aos arquivos de entrada.
+       CoreGenerateAssemblyInfo:
+       Ignorando o destino "CoreGenerateAssemblyInfo" porque todos os arquivos de saída estão atualizados em relação aos arquivos de entrada.
+       _GenerateSourceLinkFile:
+         O arquivo de link de origem 'obj\Debug\net10.0\AgroLens.Vision.Application.sourcelink.json' está atualizado.
+       CoreCompile:
+       Ignorando o destino "CoreCompile" porque todos os arquivos de saída estão atualizados em relação aos arquivos de entrada.
+       GenerateBuildDependencyFile:
+       Ignorando o destino "GenerateBuildDependencyFile" porque todos os arquivos de saída estão atualizados em relação aos arquivos de entrada.
+       CopyFilesToOutputDirectory:
+         AgroLens.Vision.Application -> C:\Documents\Repositorios\sistemas-distribuidos\src\Vision\AgroLens.Vision.Application\bin\Debug\net10.0\AgroLens.Vision.Application.dll
+     2>Projeto de compilação pronto "C:\Documents\Repositorios\sistemas-distribuidos\src\Vision\AgroLens.Vision.Application\AgroLens.Vision.Application.csproj" (destinos padrão).
+     1>GenerateTargetFrameworkMonikerAttribute:
+       Ignorando o destino "GenerateTargetFrameworkMonikerAttribute" porque todos os arquivos de saída estão atualizados em relação aos arquivos de entrada.
+       CoreGenerateAssemblyInfo:
+       Ignorando o destino "CoreGenerateAssemblyInfo" porque todos os arquivos de saída estão atualizados em relação aos arquivos de entrada.
+       _GenerateSourceLinkFile:
+         O arquivo de link de origem 'obj\Debug\net10.0\AgroLens.Vision.Application.UnitTests.sourcelink.json' está atualizado.
+       CoreCompile:
+       Ignorando o destino "CoreCompile" porque todos os arquivos de saída estão atualizados em relação aos arquivos de entrada.
+       _CopyOutOfDateSourceItemsToOutputDirectory:
+       Ignorando o destino "_CopyOutOfDateSourceItemsToOutputDirectory" porque todos os arquivos de saída estão atualizados em relação aos arquivos de entrada.
+       GenerateBuildDependencyFile:
+       Ignorando o destino "GenerateBuildDependencyFile" porque todos os arquivos de saída estão atualizados em relação aos arquivos de entrada.
+       GenerateBuildRuntimeConfigurationFiles:
+       Ignorando o destino "GenerateBuildRuntimeConfigurationFiles" porque todos os arquivos de saída estão atualizados em relação aos arquivos de entrada.
+       CopyFilesToOutputDirectory:
+         AgroLens.Vision.Application.UnitTests -> C:\Documents\Repositorios\sistemas-distribuidos\tests\vision\AgroLens.Vision.Application.UnitTests\bin\Debug\net10.0\AgroLens.Vision.Application.UnitTests.dll
+     1>Projeto de compilação pronto "C:\Documents\Repositorios\sistemas-distribuidos\tests\vision\AgroLens.Vision.Application.UnitTests\AgroLens.Vision.Application.UnitTests.csproj" (destinos padrão).
+     1>BuildProject:
+         Build concluído.
+         
+Execução de teste para C:\Documents\Repositorios\sistemas-distribuidos\tests\vision\AgroLens.Vision.Application.UnitTests\bin\Debug\net10.0\AgroLens.Vision.Application.UnitTests.dll (.NETCoreApp,Version=v10.0)
+1 arquivos de teste no total corresponderam ao padrão especificado.
+[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v2.8.1+ce9211e970 (64-bit .NET 10.0.13)
+[xUnit.net 00:00:00.54]   Discovering: AgroLens.Vision.Application.UnitTests
+[xUnit.net 00:00:00.95]   Discovered:  AgroLens.Vision.Application.UnitTests
+[xUnit.net 00:00:00.96]   Starting:    AgroLens.Vision.Application.UnitTests
+  Aprovado AgroLens.Vision.Application.UnitTests.AnalysisErrorMatrixTests.StageFailure_EmptyMessage_UsesCodeAsReason [8 ms]
+  Aprovado AgroLens.Vision.Application.UnitTests.StageRunnerTests.RunAsync_AdapterCancelsWithoutRequest_ReturnsUnexpectedInsteadOfTimeout [12 ms]
+  Aprovado AgroLens.Vision.Application.UnitTests.StageRunnerTests.RunAsync_ActionNeverCompletes_ReturnsStageTimeoutWhenStageTimeoutElapses [10 ms]
+  Aprovado AgroLens.Vision.Application.UnitTests.AnalysisErrorMatrixTests.StageFailure_PermanentCode_ReportsPermanent [10 ms]
+  Aprovado AgroLens.Vision.Application.UnitTests.AnalysisErrorMatrixTests.IsPermanent_MatrixCode_MatchesClassification(error: Image.NotFound: Image file 'photo.jpg' was not found., permanent: True) [3 ms]
+  Aprovado AgroLens.Vision.Application.UnitTests.AnalysisErrorMatrixTests.IsPermanent_MatrixCode_MatchesClassification(error: Image.Unreadable: Image file 'photo.jpg' could not be read: access denied, permanent: True) [< 1 ms]
+  Aprovado AgroLens.Vision.Application.UnitTests.AnalysisErrorMatrixTests.IsPermanent_MatrixCode_MatchesClassification(error: Image.Undecodable: Image content could not be decoded: invalid header, permanent: True) [< 1 ms]
+  Aprovado AgroLens.Vision.Application.UnitTests.AnalysisErrorMatrixTests.IsPermanent_MatrixCode_MatchesClassification(error: Analysis.InvalidResult: Analysis result is invalid: box outside image, permanent: True) [< 1 ms]
+  Aprovado AgroLens.Vision.Application.UnitTests.AnalysisErrorMatrixTests.IsPermanent_MatrixCode_MatchesClassification(error: Ocr.ProcessNotStarted: Could not start 'tesseract': executable not found, permanent: True) [< 1 ms]
+  Aprovado AgroLens.Vision.Application.UnitTests.AnalysisErrorMatrixTests.IsPermanent_MatrixCode_MatchesClassification(error: Analysis.ImageAlreadyAnalyzed: The image already has an analysis., permanent: True) [< 1 ms]
+  Aprovado AgroLens.Vision.Application.UnitTests.AnalysisErrorMatrixTests.IsPermanent_MatrixCode_MatchesClassification(error: Detect.Failed: Object detection failed: runtime error, permanent: False) [< 1 ms]
+  Aprovado AgroLens.Vision.Application.UnitTests.AnalysisErrorMatrixTests.IsPermanent_MatrixCode_MatchesClassification(error: Ocr.Failed: Tesseract exited with code 1: unreadable input, permanent: False) [< 1 ms]
+  Aprovado AgroLens.Vision.Application.UnitTests.AnalysisErrorMatrixTests.IsPermanent_MatrixCode_MatchesClassification(error: Ocr.Timeout: Tesseract did not finish within 5 seconds., permanent: False) [< 1 ms]
+  Aprovado AgroLens.Vision.Application.UnitTests.AnalysisErrorMatrixTests.IsPermanent_MatrixCode_MatchesClassification(error: Stage.Timeout: Stage did not finish within 5 seconds., permanent: False) [< 1 ms]
+  Aprovado AgroLens.Vision.Application.UnitTests.AnalysisErrorMatrixTests.IsPermanent_MatrixCode_MatchesClassification(error: Stage.Unexpected: Unexpected stage failure: adapter threw, permanent: False) [< 1 ms]
+  Aprovado AgroLens.Vision.Application.UnitTests.AnalysisErrorMatrixTests.IsPermanent_UnknownCode_IsTransient [< 1 ms]
+  Aprovado AgroLens.Vision.Application.UnitTests.StageRunnerTests.RunCheckAsync_CheckSucceeds_ReturnsTrue [22 ms]
+  Aprovado AgroLens.Vision.Application.UnitTests.StageRunnerTests.RunAsync_ExternalCancellation_ThrowsInsteadOfReturningFailure [5 ms]
+  Aprovado AgroLens.Vision.Application.UnitTests.StageRunnerTests.RunAsync_AdapterThrows_ReturnsTransientUnexpectedFailureAndLogsStage [1 ms]
+  Aprovado AgroLens.Vision.Application.UnitTests.AnalysisErrorMatrixTests.Matrix_EveryErrorCodeConstant_IsClassified [17 ms]
+  Aprovado AgroLens.Vision.Application.UnitTests.AnalysisErrorMatrixTests.IsPermanent_NullError_ThrowsArgumentNullException [< 1 ms]
+  Aprovado AgroLens.Vision.Application.UnitTests.StageRunnerTests.RunCheckAsync_CheckFails_ReturnsFailureWithSameError [2 ms]
+  Aprovado AgroLens.Vision.Application.UnitTests.StageRunnerTests.RunAsync_ActionSucceeds_ReturnsValueAndRecordsStageDuration [8 ms]
+  Aprovado AgroLens.Vision.Application.UnitTests.StageRunnerTests.RunAsync_ActionReturnsFailure_ReturnsStageFailureWithSameError [1 ms]
+  Aprovado AgroLens.Vision.Application.UnitTests.AnalyzeImageHandlerTests.HandleAsync_OcrFailsOnRetryAttempt_ReturnsFailedAtOcr [13 ms]
+  Aprovado AgroLens.Vision.Application.UnitTests.AnalyzeImageHandlerTests.HandleAsync_EmptyStorageKey_ReturnsValidationFailure [3 ms]
+  Aprovado AgroLens.Vision.Application.UnitTests.AnalyzeImageHandlerTests.HandleAsync_MissingFile_FailsAtLoadWithoutRetry [1 ms]
+  Aprovado AgroLens.Vision.Application.UnitTests.AnalyzeImageHandlerTests.HandleAsync_DetectorFails_RequestsRetryAndSkipsOcr [1 ms]
+  Aprovado AgroLens.Vision.Application.UnitTests.AnalyzeImageHandlerTests.HandleAsync_NoDetectionPassesFilter_CompletesWithoutRunningOcr [1 ms]
+  Aprovado AgroLens.Vision.Application.UnitTests.AnalyzeImageHandlerTests.HandleAsync_DetectStageTimeoutOnLastAttempt_ReturnsRetriesExhausted [89 ms]
+  Aprovado AgroLens.Vision.Application.UnitTests.ProcessImageUploadedHandlerTests.HandleAsync_SecondMessageIdForSameImage_DoesNotDuplicateAnalysis [222 ms]
+  Aprovado AgroLens.Vision.Application.UnitTests.ProcessImageUploadedHandlerTests.HandleAsync_UniqueIndexRejectsConcurrentAnalysis_ReturnsImageAlreadyAnalyzed [1 ms]
+  Aprovado AgroLens.Vision.Application.UnitTests.ProcessImageUploadedHandlerTests.HandleAsync_MessageAlreadyInInbox_SkipsEngineAndWrites [3 ms]
+  Aprovado AgroLens.Vision.Application.UnitTests.DecoratorChainTests.AddVisionApplication_AnalyzeImageHandler_IsWrappedByLoggingThenMetrics [160 ms]
+  Aprovado AgroLens.Vision.Application.UnitTests.VisionOptionsTests.Validate_BlankClassName_Fails [1 ms]
+  Aprovado AgroLens.Vision.Application.UnitTests.VisionOptionsTests.Validate_MinConfidenceOutsideUnitInterval_Fails(confidence: -0,01) [< 1 ms]
+  Aprovado AgroLens.Vision.Application.UnitTests.VisionOptionsTests.Validate_MinConfidenceOutsideUnitInterval_Fails(confidence: 1,01) [< 1 ms]
+  Aprovado AgroLens.Vision.Application.UnitTests.VisionOptionsTests.Validate_MinConfidenceOutsideUnitInterval_Fails(confidence: NaN) [< 1 ms]
+  Aprovado AgroLens.Vision.Application.UnitTests.VisionOptionsTests.Validate_NonPositiveStageTimeout_Fails(seconds: 0) [< 1 ms]
+  Aprovado AgroLens.Vision.Application.UnitTests.VisionOptionsTests.Validate_NonPositiveStageTimeout_Fails(seconds: -5) [< 1 ms]
+  Aprovado AgroLens.Vision.Application.UnitTests.VisionOptionsTests.Validate_Defaults_Succeeds [< 1 ms]
+  Aprovado AgroLens.Vision.Application.UnitTests.VisionOptionsTests.Validate_EmptyClasses_Fails [< 1 ms]
+  Aprovado AgroLens.Vision.Application.UnitTests.VisionOptionsTests.Validate_ZeroMaxRetries_Succeeds [< 1 ms]
+  Aprovado AgroLens.Vision.Application.UnitTests.VisionOptionsTests.Validate_NegativeMaxRetries_Fails [< 1 ms]
+  Aprovado AgroLens.Vision.Application.UnitTests.AnalyzeImageHandlerTests.HandleAsync_DetectStageTimeout_RequestsRetryAtDetect [42 ms]
+  Aprovado AgroLens.Vision.Application.UnitTests.AnalyzeImageHandlerTests.HandleAsync_OcrFailsOnFirstAttempt_ReturnsFailedAtOcrWithoutRetry [1 ms]
+  Aprovado AgroLens.Vision.Application.UnitTests.AnalyzeImageHandlerTests.HandleAsync_CorruptedImage_FailsAtDecodeWithoutDetecting [1 ms]
+  Aprovado AgroLens.Vision.Application.UnitTests.VisionOptionsTests.Defaults_Pilot_MatchesSpecSettings [4 ms]
+  Aprovado AgroLens.Vision.Application.UnitTests.AnalyzeImageHandlerTests.HandleAsync_TargetDetected_CompletesAndRunsOcr [1 ms]
+  Aprovado AgroLens.Vision.Application.UnitTests.ImageAnalysisPipelineTests.RunAsync_FileEmpty_ReturnsPermanentLoadFailureWithoutDecodeDetectOrOcr [1 ms]
+  Aprovado AgroLens.Vision.Application.UnitTests.AnalyzeImageHandlerTests.Constructor_HasNoPersistenceOrPublishingDependencies [1 ms]
+  Aprovado AgroLens.Vision.Application.UnitTests.ImageAnalysisPipelineTests.RunAsync_ImageUndecodable_ReturnsPermanentDecodeFailureWithoutDetectOrOcr [1 ms]
+  Aprovado AgroLens.Vision.Application.UnitTests.ImageAnalysisPipelineTests.RunAsync_DetectFails_SkipsOcr [< 1 ms]
+  Aprovado AgroLens.Vision.Application.UnitTests.ImageAnalysisPipelineTests.RunAsync_FileMissing_ReturnsPermanentLoadFailureWithoutDecodeDetectOrOcr [1 ms]
+  Aprovado AgroLens.Vision.Application.UnitTests.ImageAnalysisPipelineTests.RunAsync_DetectionsOutsideFilter_SkipsOcr [1 ms]
+  Aprovado AgroLens.Vision.Application.UnitTests.ImageAnalysisPipelineTests.RunAsync_OcrFails_ReturnsFailureAtOcrStage [1 ms]
+  Aprovado AgroLens.Vision.Application.UnitTests.ImageAnalysisPipelineTests.RunAsync_DetectionWithTarget_RunsOcrAfterDetect [1 ms]
+  Aprovado AgroLens.Vision.Application.UnitTests.ProcessImageUploadedHandlerTests.HandleAsync_TargetDetected_CommitsAnalysisInboxAndOutboxInOneTransaction [29 ms]
+  Aprovado AgroLens.Vision.Application.UnitTests.ProcessImageUploadedHandlerTests.HandleAsync_PermanentFailure_RecordsFailureEventWithInbox [7 ms]
+[xUnit.net 00:00:01.41]   Finished:    AgroLens.Vision.Application.UnitTests
+  Aprovado AgroLens.Vision.Application.UnitTests.ProcessImageUploadedHandlerTests.HandleAsync_TransientFailure_RecordsNothingSoRedeliveryRunsAgain [1 ms]
+
+Execução de Teste Bem-sucedida.
+Total de testes: 60
+     Aprovados: 60
+Tempo total: 2,4233 Segundos
+     1>Projeto de compilação pronto "C:\Documents\Repositorios\sistemas-distribuidos\tests\vision\AgroLens.Vision.Application.UnitTests\AgroLens.Vision.Application.UnitTests.csproj" (VSTest destino(s)).
+
+Compilação com êxito.
+    0 Aviso(s)
+    0 Erro(s)
+
+Tempo Decorrido 00:00:12.60

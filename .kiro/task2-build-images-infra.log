@@ -1,0 +1,15 @@
+  Determinando os projetos a serem restaurados...
+  Todos os projetos estão atualizados para restauração.
+  AgroLens.BuildingBlocks.Contracts -> C:\Documents\Repositorios\sistemas-distribuidos\src\building-blocks\AgroLens.BuildingBlocks.Contracts\bin\Debug\net10.0\AgroLens.BuildingBlocks.Contracts.dll
+  AgroLens.Images.Domain -> C:\Documents\Repositorios\sistemas-distribuidos\src\Images\AgroLens.Images.Domain\bin\Debug\net10.0\AgroLens.Images.Domain.dll
+  AgroLens.BuildingBlocks.Messaging -> C:\Documents\Repositorios\sistemas-distribuidos\src\building-blocks\AgroLens.BuildingBlocks.Messaging\bin\Debug\net10.0\AgroLens.BuildingBlocks.Messaging.dll
+  AgroLens.Images.Application -> C:\Documents\Repositorios\sistemas-distribuidos\src\Images\AgroLens.Images.Application\bin\Debug\net10.0\AgroLens.Images.Application.dll
+  AgroLens.BuildingBlocks.Messaging.RabbitMq -> C:\Documents\Repositorios\sistemas-distribuidos\src\building-blocks\AgroLens.BuildingBlocks.Messaging.RabbitMq\bin\Debug\net10.0\AgroLens.BuildingBlocks.Messaging.RabbitMq.dll
+  AgroLens.Images.Infrastructure -> C:\Documents\Repositorios\sistemas-distribuidos\src\Images\AgroLens.Images.Infrastructure\bin\Debug\net10.0\AgroLens.Images.Infrastructure.dll
+
+Compilação com êxito.
+    0 Aviso(s)
+    0 Erro(s)
+
+Tempo Decorrido 00:00:09.29
+BUILD_EXIT=0 

@@ -1,0 +1,15 @@
+  Determinando os projetos a serem restaurados...
+  Todos os projetos estão atualizados para restauração.
+  AgroLens.Vision.Domain -> C:\Documents\Repositorios\sistemas-distribuidos\src\Vision\AgroLens.Vision.Domain\bin\Debug\net10.0\AgroLens.Vision.Domain.dll
+  AgroLens.BuildingBlocks.Contracts -> C:\Documents\Repositorios\sistemas-distribuidos\src\building-blocks\AgroLens.BuildingBlocks.Contracts\bin\Debug\net10.0\AgroLens.BuildingBlocks.Contracts.dll
+  AgroLens.BuildingBlocks.Messaging -> C:\Documents\Repositorios\sistemas-distribuidos\src\building-blocks\AgroLens.BuildingBlocks.Messaging\bin\Debug\net10.0\AgroLens.BuildingBlocks.Messaging.dll
+  AgroLens.Vision.Application -> C:\Documents\Repositorios\sistemas-distribuidos\src\Vision\AgroLens.Vision.Application\bin\Debug\net10.0\AgroLens.Vision.Application.dll
+C:\Documents\Repositorios\sistemas-distribuidos\tests\vision\AgroLens.Vision.Application.UnitTests\AnalysisHarness.cs(36,32): error CA1822: O membro 'Command' não acessa os dados da instância e pode ser marcado como estático (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/quality-rules/ca1822) [C:\Documents\Repositorios\sistemas-distribuidos\tests\vision\AgroLens.Vision.Application.UnitTests\AgroLens.Vision.Application.UnitTests.csproj]
+
+FALHA da compilação.
+
+C:\Documents\Repositorios\sistemas-distribuidos\tests\vision\AgroLens.Vision.Application.UnitTests\AnalysisHarness.cs(36,32): error CA1822: O membro 'Command' não acessa os dados da instância e pode ser marcado como estático (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/quality-rules/ca1822) [C:\Documents\Repositorios\sistemas-distribuidos\tests\vision\AgroLens.Vision.Application.UnitTests\AgroLens.Vision.Application.UnitTests.csproj]
+    0 Aviso(s)
+    1 Erro(s)
+
+Tempo Decorrido 00:00:07.03
