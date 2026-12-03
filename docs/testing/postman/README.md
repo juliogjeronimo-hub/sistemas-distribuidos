@@ -7,10 +7,10 @@ Collections que exercitam segurança distribuída (JWT validado no Gateway e no 
 | `AgroLens.postman_environment.json` | Environment "AgroLens" com URLs, clients e variáveis de token |
 | `auth.postman_collection.json` | Discovery OIDC, `client_credentials`, `GET /me` por perfil, pasta `Tokens (usuários)` (PKCE) |
 | `gateway.postman_collection.json` | Health, `/app/index.html`, rota inexistente, `X-Correlation-Id` |
-| `images.postman_collection.json` | Matriz de autorização, upload, validação, consulta e acesso direto (`5001`) |
+| `images.postman_collection.json` | Matriz de autorização, upload, validação, consulta, acesso direto (`5001`) e pipeline E2E `Pipeline de análise E2E (task 06)` (automatizada). Pastas manuais: `Arquivo corrompido (manual)` e `Crash do Vision (manual)` |
 | `climate.postman_collection.json` | Temperaturas do InfluxDB (spec 06): matriz de autorização, validação do intervalo, formato da resposta, acesso direto (`5002`) e falha da fonte (pasta manual) |
 | `vision.postman_collection.json` | Worker Vision (spec 07): `/health/live`, `/health/ready` e `/metrics` direto no serviço (`5004`) e falha injetada do banco (pasta manual) |
-| `files/` | Arquivos de amostra para upload (`large-11mb.jpg` é gerado por script). `files/e2e/` tem as fotos do pipeline E2E: `cup-with-target.jpg`, `dog-no-target.png` e `corrupt-decode.jpg` |
+| `files/` | Arquivos de amostra para upload (`large-11mb.jpg` é gerado por script). `files/e2e/` tem as fotos do pipeline E2E: `cup-with-target.jpg` e `dog-no-target.png` (pipeline automatizado) e `corrupt-decode.jpg` (usado só pela pasta `Arquivo corrompido (manual)`) |
 | `scripts/` | `make-large-file.bat` e `run-newman.bat` |
 
 ## Pré-requisitos
@@ -30,7 +30,7 @@ Collections que exercitam segurança distribuída (JWT validado no Gateway e no 
 
 1. `auth`: grava `cli_token`, `alice_token` e `bob_token`.
 2. `gateway`: usa `cli_token` no request 7.
-3. `images`: usa os três tokens; o upload grava `image_id`, `captured_at`, `from` e `to`, usados pelas consultas seguintes. A pasta `Pipeline de análise E2E (task 06)` envia duas fotos (`files/e2e/`) e aguarda o resultado de cada uma; depende de o serviço Vision estar no ar (container `agrolens-vision`), porque a análise acontece nele; a collection `vision` não precisa rodar antes (o Images só enfileira o upload). A pasta `Arquivo corrompido (manual)` (upload e espera do `files/e2e/corrupt-decode.jpg`, status `Failed`) e a pasta `Crash do Vision (manual)` não entram no Newman.
+3. `images`: usa os três tokens; o upload grava `image_id`, `captured_at`, `from` e `to`, usados pelas consultas seguintes. A pasta `Pipeline de análise E2E (task 06)` tem quatro requests: upload da foto com alvo, upload da foto sem alvo, espera pelo status `Completed` de cada uma (polling de até 120 s). Ela depende de o serviço Vision estar no ar (container `agrolens-vision`), porque a análise acontece nele; a collection `vision` não precisa rodar antes (o Images só enfileira o upload). Ela roda pelo Newman. A pasta `Arquivo corrompido (manual)` (upload de `files/e2e/corrupt-decode.jpg` e espera pelo status `Failed`) e a pasta `Crash do Vision (manual)` não rodam pelo Newman.
 4. `climate`: usa os três tokens. Não depende da `images`.
 5. `vision`: não usa token e não depende das demais.
 
@@ -175,7 +175,7 @@ set BOB_TOKEN=<token de bob>
 docs\testing\postman\scripts\run-newman.bat
 ```
 
-O script executa `auth` (sem a pasta `Tokens (usuários)`), `gateway`, `images`, `climate` (sem a pasta `Falha da fonte (manual)`) e `vision` (sem a pasta `Falha injetada (manual)`), repassando o environment exportado da `auth` (com `cli_token`) às demais. A collection `images` roda com `--timeout-request 30000` por causa do achado A4 e com `--timeout-script 150000`, porque as esperas da pasta `Pipeline de análise E2E (task 06)` podem levar até 120 s dentro de um teste. A pasta `Crash do Vision (manual)` é excluída do `images` (com `--folder` para cada pasta automatizada), porque depende de derrubar o container do Vision. O script grava a saída em `docs/testing/postman/newman.log` (ignorado pelo git). O terminal pode devolver saída vazia; leia o log com um editor.
+O script executa `auth` (sem a pasta `Tokens (usuários)`), `gateway`, `images`, `climate` (sem a pasta `Falha da fonte (manual)`) e `vision` (sem a pasta `Falha injetada (manual)`), repassando o environment exportado da `auth` (com `cli_token`) às demais. A collection `images` roda com `--timeout-request 30000` por causa do achado A4 e com `--timeout-script 150000`. O polling das esperas da pasta `Pipeline de análise E2E (task 06)` usa até 120 s dentro do script, e o limite de 150 s cobre essa espera. Para `images`, o script passa `--folder` com as seis pastas automatizadas: `Autorização`, `Upload (bob)`, `Consulta (alice)`, `Consulta (bob, A1)`, `Direto no serviço (5001)` e `Pipeline de análise E2E (task 06)`. As pastas `Arquivo corrompido (manual)` e `Crash do Vision (manual)` ficam de fora: a primeira é executada à mão após o upload do `corrupt-decode.jpg`, e a segunda depende de derrubar o container do Vision. O script grava a saída em `docs/testing/postman/newman.log` (ignorado pelo git). O terminal pode devolver saída vazia; leia o log com um editor.
 
 ## Arquivo grande
 
@@ -244,3 +244,7 @@ Observações de ambiente:
 ### `vision`
 
 Não executada: o compose não foi subido nesta tarefa (implementação do pipeline e do consumidor). Os endpoints foram verificados apenas pela compilação e pelos testes automatizados; rode a collection após `docker compose up --build vision` e registre aqui a data e o resultado.
+
+### `images`: pipeline E2E (03/12/2026)
+
+A pipeline E2E de caminhos felizes (pasta `Pipeline de análise E2E (task 06)`) foi executada manualmente pelo Postman em 2026-12-03. Os valores medidos estão em `docs/experimentos/07-vision-processing.md`, seção "Caminhos felizes com uma réplica (tarefa 6 da 07b)".
