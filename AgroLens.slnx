@@ -55,5 +55,8 @@
       <Project Path="tests/vision/AgroLens.Vision.Infrastructure.UnitTests/AgroLens.Vision.Infrastructure.UnitTests.csproj" />
       <Project Path="tests/vision/FakeTesseract/FakeTesseract.csproj" />
     </Folder>
+    <Folder Name="/tests/monitoring/">
+      <Project Path="tests/monitoring/AgroLens.Monitoring.Domain.UnitTests/AgroLens.Monitoring.Domain.UnitTests.csproj" />
+    </Folder>
   </Folder>
 </Solution>
